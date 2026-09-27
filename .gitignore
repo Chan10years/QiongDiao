@@ -10,3 +10,12 @@ test-results/
 !.env.example
 data/
 backups/
+
+# Planning artwork stays local; commit the planning documents only.
+/系统策划案/图片/
+/系统策划案/**/*.png
+/系统策划案/**/*.jpg
+/系统策划案/**/*.jpeg
+/系统策划案/**/*.webp
+/系统策划案/**/*.gif
+/系统策划案/**/*.svg
