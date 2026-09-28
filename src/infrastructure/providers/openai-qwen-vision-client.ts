@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { isDeepSeekBaseUrl } from "@/src/infrastructure/providers/deepseek-compatibility";
 
 import type {
   QwenVisionCompletionClient,
@@ -12,8 +13,10 @@ export interface OpenAIQwenVisionClientOptions {
 
 export class OpenAIQwenVisionClient implements QwenVisionCompletionClient {
   private readonly client: OpenAI;
+  private readonly deepSeek: boolean;
 
   constructor(options: OpenAIQwenVisionClientOptions) {
+    this.deepSeek = isDeepSeekBaseUrl(options.baseURL);
     this.client = new OpenAI({
       apiKey: options.apiKey,
       baseURL: options.baseURL,
@@ -23,6 +26,7 @@ export class OpenAIQwenVisionClient implements QwenVisionCompletionClient {
   async complete(request: QwenVisionCompletionRequest): Promise<string> {
     const response = await this.client.chat.completions.create({
       model: request.model,
+      ...(this.deepSeek ? { reasoning_effort: "none" as const } : {}),
       messages: [
         {
           role: "user",

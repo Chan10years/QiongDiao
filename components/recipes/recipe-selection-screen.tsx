@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 
 import { RecipeCard } from "@/components/recipes/recipe-card";
@@ -29,7 +29,11 @@ interface DragState {
   startY: number;
 }
 
-export function RecipeSelectionScreen({
+export function RecipeSelectionScreen({ recipeSet, ...props }: RecipeSelectionScreenProps) {
+  return <RecipeSelectionDeck key={recipeSet.id} recipeSet={recipeSet} {...props} />;
+}
+
+function RecipeSelectionDeck({
   sessionId,
   expectedVersion,
   recipeSet,
@@ -65,10 +69,6 @@ export function RecipeSelectionScreen({
   );
 
   const currentRecipe = deck[cursor];
-  useEffect(() => {
-    setCursor(0);
-    setWarningAcknowledgements(new Set());
-  }, [recipeSet.id]);
   const exhausted = currentRecipe === undefined;
   const currentWarnAcknowledged =
     currentRecipe !== undefined &&

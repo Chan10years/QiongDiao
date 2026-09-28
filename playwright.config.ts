@@ -25,6 +25,7 @@ export default defineConfig({
   reporter: "html",
   use: {
     baseURL,
+    ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}),
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
@@ -35,11 +36,12 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm db:migrate && pnpm db:seed && pnpm dev --hostname 127.0.0.1 --port ${port}`,
+    command: `node --import tsx scripts/db-migrate.ts && node --import tsx scripts/db-seed.ts && node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port ${port}`,
     url: baseURL,
     reuseExistingServer: false,
     env: {
       APP_BASE_URL: baseURL,
+      NEXT_DIST_DIR: ".next-e2e",
       HOSTNAME: "127.0.0.1",
       PORT: String(port),
       DATABASE_PATH: databasePath,

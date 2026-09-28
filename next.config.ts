@@ -8,7 +8,8 @@ const mobileDevOrigins = (process.env.MOBILE_DEV_ORIGINS ?? "")
   .filter((origin) => origin.length > 0);
 
 const nextConfig: NextConfig = {
-  ...(mobileDevOrigins.length > 0 ? { allowedDevOrigins: mobileDevOrigins } : {}),
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
+  allowedDevOrigins: ["127.0.0.1", "localhost", ...mobileDevOrigins],
 };
 
 export default nextConfig;

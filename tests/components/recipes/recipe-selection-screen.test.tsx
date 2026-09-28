@@ -159,7 +159,9 @@ describe("recipe selection swipe deck", () => {
 
     await user.click(screen.getByRole("button", { name: "生成三套配方" }));
 
-    expect(await screen.findByRole("heading", { name: "选择一套配方" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "这一批，先从一张开始。" }),
+    ).toBeInTheDocument();
     expect(client.generateRecipeSet).toHaveBeenCalledWith({ sessionId, expectedVersion: 2 });
     expect(client.generateRecipeSet).toHaveBeenCalledTimes(1);
 
@@ -167,7 +169,7 @@ describe("recipe selection swipe deck", () => {
     expect(screen.getByRole("heading", { name: "B 创意方案" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "A 保守方案" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "C 升级方案" })).not.toBeInTheDocument();
-    expect(screen.getByText(/第 1 \/ 3 套/)).toBeInTheDocument();
+    expect(screen.getByLabelText("当前第 1 套，共 3 套")).toBeInTheDocument();
     expect(screen.getByText("推荐方案")).toBeInTheDocument();
     expect(screen.getByText(/先降温再分次加入，突出香气变化。/)).toBeInTheDocument();
 
@@ -176,14 +178,14 @@ describe("recipe selection swipe deck", () => {
 
     expect(screen.getByRole("heading", { name: "C 升级方案" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "B 创意方案" })).not.toBeInTheDocument();
-    expect(screen.getByText(/第 2 \/ 3 套/)).toBeInTheDocument();
+    expect(screen.getByLabelText("当前第 2 套，共 3 套")).toBeInTheDocument();
     expect(client.selectRecipe).not.toHaveBeenCalled();
     expect(client.generateRecipeSet).toHaveBeenCalledTimes(1);
 
     await user.click(screen.getByRole("button", { name: "不要这杯" }));
 
     expect(screen.getByRole("heading", { name: "A 保守方案" })).toBeInTheDocument();
-    expect(screen.getByText(/第 3 \/ 3 套/)).toBeInTheDocument();
+    expect(screen.getByLabelText("当前第 3 套，共 3 套")).toBeInTheDocument();
     expect(client.selectRecipe).not.toHaveBeenCalled();
   });
 
@@ -194,12 +196,14 @@ describe("recipe selection swipe deck", () => {
     });
 
     render(<SessionShell sessionId={sessionId} client={client} />);
-    expect(await screen.findByRole("heading", { name: "选择一套配方" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "这一批，先从一张开始。" }),
+    ).toBeInTheDocument();
     const swipeArea = screen.getByRole("region", { name: "配方卡片滑动区" });
 
     swipeElement(swipeArea, -24);
     expect(screen.getByRole("heading", { name: "B 创意方案" })).toBeInTheDocument();
-    expect(screen.getByText(/第 1 \/ 3 套/)).toBeInTheDocument();
+    expect(screen.getByLabelText("当前第 1 套，共 3 套")).toBeInTheDocument();
 
     swipeElement(swipeArea, -120);
     expect(screen.getByRole("heading", { name: "C 升级方案" })).toBeInTheDocument();
@@ -224,7 +228,7 @@ describe("recipe selection swipe deck", () => {
     });
 
     render(<SessionShell sessionId={sessionId} client={client} />);
-    await screen.findByRole("heading", { name: "选择一套配方" });
+    await screen.findByRole("heading", { name: "这一批，先从一张开始。" });
 
     await user.click(screen.getByRole("button", { name: "选这杯" }));
 
@@ -236,7 +240,7 @@ describe("recipe selection swipe deck", () => {
       warningAcknowledged: false,
     });
     expect(
-      await screen.findByRole("heading", { name: "第 1 步：先降温，再分次加入白酒。" }),
+      await screen.findByRole("heading", { name: "先降温，再分次加入白酒。" }),
     ).toBeInTheDocument();
   });
 
@@ -256,7 +260,7 @@ describe("recipe selection swipe deck", () => {
     });
 
     render(<SessionShell sessionId={sessionId} client={client} />);
-    await screen.findByRole("heading", { name: "选择一套配方" });
+    await screen.findByRole("heading", { name: "这一批，先从一张开始。" });
 
     // 先拒绝推荐 B，让 WARN 卡 C 成为当前卡。
     await user.click(screen.getByRole("button", { name: "不要这杯" }));
@@ -302,7 +306,7 @@ describe("recipe selection swipe deck", () => {
     });
 
     render(<SessionShell sessionId={sessionId} client={client} />);
-    await screen.findByRole("heading", { name: "选择一套配方" });
+    await screen.findByRole("heading", { name: "这一批，先从一张开始。" });
 
     await user.click(screen.getByRole("button", { name: "不要这杯" }));
     await user.click(screen.getByRole("button", { name: "不要这杯" }));
@@ -329,7 +333,7 @@ describe("recipe selection swipe deck", () => {
     });
 
     render(<SessionShell sessionId={sessionId} client={client} />);
-    await screen.findByRole("heading", { name: "选择一套配方" });
+    await screen.findByRole("heading", { name: "这一批，先从一张开始。" });
 
     expect(screen.getByRole("button", { name: "不要这杯" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "选这杯" })).toBeInTheDocument();
@@ -363,14 +367,16 @@ describe("recipe selection swipe deck", () => {
 
     render(<SessionShell sessionId={sessionId} client={client} />);
 
-    expect(await screen.findByRole("heading", { name: "选择一套配方" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "这一批，先从一张开始。" }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "B 创意方案" })).not.toBeInTheDocument();
     expect(screen.getByText("已隐藏 1 个 BLOCK 方案，仅保留审计摘要。")).toBeInTheDocument();
     expect(screen.getByText(/含有不可接受的组合。/)).toBeInTheDocument();
 
     // BLOCK 卡不入 deck，服务端顺序中剩余 [C, A]，C 是首卡且为 WARN。
     expect(screen.getByRole("heading", { name: "C 升级方案" })).toBeInTheDocument();
-    expect(screen.getByText(/第 1 \/ 2 套/)).toBeInTheDocument();
+    expect(screen.getByLabelText("当前第 1 套，共 2 套")).toBeInTheDocument();
 
     const acceptButton = screen.getByRole("button", { name: "选这杯" });
     expect(acceptButton).toBeDisabled();

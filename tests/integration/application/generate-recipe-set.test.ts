@@ -786,7 +786,7 @@ describe("generateRecipeSet", () => {
       await flushAsyncWork();
       expect(qwenClient.requests).toHaveLength(2);
       expect(clock.now().getTime()).toBe(10_500);
-      expect(qwenClient.leaseRemainingMs).toEqual([61_000, 61_000]);
+      expect(qwenClient.leaseRemainingMs).toEqual([121_000, 121_000]);
 
       qwenClient.releaseSecond();
       await expect(first).resolves.toMatchObject({ replayed: false });
@@ -880,7 +880,7 @@ describe("generateRecipeSet", () => {
         "adjust",
         "adjust",
       ]);
-      expect(qwenClient.leaseRemainingMs).toEqual([61_000, 61_000, 61_000]);
+      expect(qwenClient.leaseRemainingMs).toEqual([121_000, 121_000, 121_000]);
       expect(fallbackProvider.generateCalls).toBe(1);
       expect(result.response.data.recipeSet.sourceMode).toBe("fallback");
       expect(result.response.data.recipeSet.degraded).toBe(true);
@@ -2131,7 +2131,7 @@ describe("generateRecipeSet", () => {
       ).rejects.toMatchObject({ code: "IDEMPOTENCY_KEY_REUSED" });
       expect(generateCalls).toBe(1);
 
-      clock.advance(61_001);
+      clock.advance(121_001);
       const retried = await generateRecipeSet(dependencies, input);
       expect(retried.replayed).toBe(false);
       expect(generateCalls).toBe(2);
@@ -2249,7 +2249,7 @@ describe("generateRecipeSet", () => {
     }
   });
 
-  it("covers the Qwen worst-case two-request budget with a real 60.5-second lease check before takeover", async () => {
+  it("covers the Qwen worst-case two-request budget with a real 120.5-second lease check before takeover", async () => {
     const context = await createReadyContext();
     const candidateSet = baseCandidateSet();
     const primaryProvider = new BlockingRecipeProvider(candidateSet, candidateSet.recipes[0]!);
@@ -2268,7 +2268,7 @@ describe("generateRecipeSet", () => {
         sleep: async () => {
           waitCalls += 1;
           if (waitCalls <= 5) {
-            clock.advance(12_100);
+            clock.advance(24_100);
           }
         },
       },
@@ -2291,11 +2291,11 @@ describe("generateRecipeSet", () => {
 
       expect(primaryProvider.generateCalls).toBe(1);
       expect(pendingRecord?.leaseOwner).not.toBeNull();
-      expect(pendingRecord?.leaseExpiresAt?.getTime()).toBe(61_000);
+      expect(pendingRecord?.leaseExpiresAt?.getTime()).toBe(121_000);
       expect(await secondOutcome).toMatchObject({
         error: { code: "IDEMPOTENCY_IN_PROGRESS" },
       });
-      expect(clock.now().getTime()).toBe(60_500);
+      expect(clock.now().getTime()).toBe(120_500);
       expect(primaryProvider.generateCalls).toBe(1);
       primaryProvider.release();
       await expect(first).resolves.toMatchObject({ replayed: false });
@@ -2324,7 +2324,7 @@ describe("generateRecipeSet", () => {
         leaseDurationMs: 1_000,
         maxWaitAttempts: 6,
         sleep: async () => {
-          clock.advance(12_500);
+          clock.advance(25_000);
         },
         leaseOwnerFactory: () => leaseOwners.shift() ?? "owner-c",
       },
