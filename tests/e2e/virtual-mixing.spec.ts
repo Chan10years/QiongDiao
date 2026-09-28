@@ -7,6 +7,7 @@ import type { VirtualSession } from "@/src/domain/virtual/model";
 
 async function setAmount(page: Page, name: string, amount: number) {
   const slider = page.getByRole("slider", { name: `${name}用量滑杆` });
+  await expect(slider).toBeEnabled();
   await slider.evaluate((element, value) => {
     const input = element as HTMLInputElement;
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
@@ -111,10 +112,17 @@ async function addDrink(page: Page, name: string) {
   await dialog.getByRole("button", { name: "保存饮品", exact: true }).click();
   await expect(dialog).toBeHidden();
 }
+async function startWithDefaultModel(page: Page) {
+  await page.getByRole("button", { name: "开始调饮", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "AI 模型配置" })
+    .getByRole("button", { name: "沿用项目默认配置" })
+    .click();
+}
 async function begin(page: Page) {
   await page.goto("/");
   await expect(page).toHaveTitle(/海南风味/);
-  await page.getByRole("button", { name: "开始调饮", exact: true }).click();
+  await startWithDefaultModel(page);
   await expect(page.getByRole("heading", { name: "拍下你的饮品" })).toBeVisible();
   await expect(page.getByRole("button", { name: "拍一张", exact: true })).toBeVisible();
   await screenshot(page, "capture-mobile");
@@ -420,7 +428,7 @@ test("completed photo recognition brings in the glass and bottom panel without a
     await route.fulfill({ response });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "开始调饮" }).click();
+  await startWithDefaultModel(page);
   const buffer = await sharp({
     create: { width: 40, height: 40, channels: 3, background: "#4397ab" },
   })
@@ -447,7 +455,7 @@ test("upload remains a real image and recognition failure permits manual confirm
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "开始调饮" }).click();
+  await startWithDefaultModel(page);
   const buffer = await sharp({
     create: { width: 40, height: 40, channels: 3, background: "#4397ab" },
   })
@@ -469,7 +477,7 @@ test("replacing a photo clears old recognition and accepts the same file again",
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "开始调饮" }).click();
+  await startWithDefaultModel(page);
   const buffer = await sharp({
     create: { width: 40, height: 40, channels: 3, background: "#4397ab" },
   })
@@ -522,8 +530,26 @@ test("home AI configuration reaches recognition without entering the session sna
     visionModel: "test-vision-model",
     recipeModel: "test-recipe-model",
   });
+  await expect(page.getByRole("alert").filter({ hasText: "未能识别这张照片" })).toBeVisible();
   const session = await page.request.get(request.url().replace(/\/recognition$/, ""));
   expect(JSON.stringify((await session.json()).data)).not.toContain("test-only-key");
+});
+
+test("starting without a personal model opens settings before creating a session", async ({
+  page,
+}) => {
+  await page.goto("/");
+  let creates = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith("/api/virtual/sessions")) creates++;
+  });
+  await page.getByRole("button", { name: "开始调饮" }).click();
+  const dialog = page.getByRole("dialog", { name: "AI 模型配置" });
+  await expect(dialog).toBeVisible();
+  expect(creates).toBe(0);
+  await dialog.getByRole("button", { name: "沿用项目默认配置" }).click();
+  await expect(page.getByRole("heading", { name: "拍下你的饮品" })).toBeVisible();
+  expect(creates).toBe(1);
 });
 
 test("entry moves camera to center, glass right and hints down without replacing the scene", async ({
@@ -540,7 +566,7 @@ test("entry moves camera to center, glass right and hints down without replacing
   page.on("request", (request) => {
     if (request.method() === "POST" && request.url().endsWith("/api/virtual/sessions")) creates++;
   });
-  await page.getByRole("button", { name: "开始调饮" }).click();
+  await startWithDefaultModel(page);
   await expect(page.locator("main")).toHaveAttribute("data-entry-phase", "capture");
   await expect
     .poll(() =>
@@ -564,7 +590,7 @@ test("entry moves camera to center, glass right and hints down without replacing
   await screenshot(page, "entry-return-mobile");
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.getByRole("button", { name: "开始调饮" }).focus();
-  await page.getByRole("button", { name: "开始调饮" }).click();
+  await startWithDefaultModel(page);
   await screenshot(page, "entry-capture-desktop");
   expect(await page.locator("main").evaluate((element) => element.scrollLeft)).toBe(0);
   expect(creates).toBe(1);
@@ -578,7 +604,7 @@ test("entry moves camera to center, glass right and hints down without replacing
   );
   await page.getByRole("button", { name: "返回首页" }).click();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.getByRole("button", { name: "开始调饮" }).click();
+  await startWithDefaultModel(page);
   await expect(page.getByRole("button", { name: "拍一张", exact: true })).toBeVisible();
   expect(
     await page.locator(".home-camera").evaluate((element) => element.getAnimations().length),

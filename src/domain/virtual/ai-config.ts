@@ -3,6 +3,8 @@ import { z } from "zod";
 export const VirtualAiConfigSchema = z
   .object({
     baseUrl: z
+      .string()
+      .trim()
       .url()
       .max(300)
       .refine((value) => {

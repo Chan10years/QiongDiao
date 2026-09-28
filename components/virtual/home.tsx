@@ -36,6 +36,12 @@ export function IslandHome({
   children?: ReactNode;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [startAfterSettings, setStartAfterSettings] = useState(false);
+  function start() {
+    if (aiConfig) return onStart();
+    setStartAfterSettings(true);
+    setSettingsOpen(true);
+  }
   return (
     <main
       className={["island-app", "island-home", capture && "is-capturing", hasPhoto && "has-photo"]
@@ -51,11 +57,15 @@ export function IslandHome({
       {!capture && (
         <button
           className="home-settings"
-          onClick={() => setSettingsOpen(true)}
+          data-configured={Boolean(aiConfig)}
+          onClick={() => {
+            setStartAfterSettings(false);
+            setSettingsOpen(true);
+          }}
           aria-label="配置 AI 模型"
+          title="配置 AI 模型"
         >
-          <Settings2 size={18} />
-          AI 模型{aiConfig ? " · 已配置" : ""}
+          <Settings2 size={22} />
         </button>
       )}
       {capture && (
@@ -72,7 +82,7 @@ export function IslandHome({
       <div className="home-objects">
         <button
           className="home-glass"
-          onClick={onStart}
+          onClick={start}
           disabled={busy || capture}
           aria-label="开始调饮"
           aria-hidden={capture}
@@ -116,9 +126,16 @@ export function IslandHome({
       {settingsOpen && (
         <AiSettings
           config={aiConfig}
-          onSave={onSaveAiConfig}
+          onSave={(config) => {
+            onSaveAiConfig(config);
+            if (startAfterSettings) onStart();
+          }}
           onReset={onResetAiConfig}
-          onClose={() => setSettingsOpen(false)}
+          onUseDefault={startAfterSettings ? onStart : undefined}
+          onClose={() => {
+            setSettingsOpen(false);
+            setStartAfterSettings(false);
+          }}
         />
       )}
     </main>

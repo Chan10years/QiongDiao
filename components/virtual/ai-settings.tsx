@@ -8,11 +8,13 @@ export function AiSettings({
   config,
   onSave,
   onReset,
+  onUseDefault,
   onClose,
 }: {
   config: VirtualAiConfig | null;
   onSave: (config: VirtualAiConfig) => void;
   onReset: () => void;
+  onUseDefault?: () => void;
   onClose: () => void;
 }) {
   const [draft, setDraft] = useState(
@@ -82,11 +84,22 @@ export function AiSettings({
             onChange={(event) => setDraft({ ...draft, recipeModel: event.target.value })}
           />
         </label>
-        <p className="ai-settings-note">配置只保存在当前浏览器标签页；不填写时使用项目默认配置。</p>
+        <p className="ai-settings-note">密钥仅保存在当前浏览器标签页。你也可以沿用项目默认配置。</p>
         {error && <p role="alert">{error}</p>}
         <button className="primary" type="submit">
           保存配置
         </button>
+        {onUseDefault && (
+          <button
+            type="button"
+            onClick={() => {
+              onUseDefault();
+              onClose();
+            }}
+          >
+            沿用项目默认配置
+          </button>
+        )}
         {config && (
           <button
             type="button"

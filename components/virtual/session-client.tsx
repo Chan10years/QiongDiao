@@ -46,6 +46,7 @@ export function VirtualSessionClient({ id }: { id?: string }) {
     try {
       const parsed = VirtualAiConfigSchema.safeParse(JSON.parse(saved));
       if (parsed.success) queueMicrotask(() => setAiConfig(parsed.data));
+      else sessionStorage.removeItem(AI_CONFIG_STORAGE_KEY);
     } catch {
       sessionStorage.removeItem(AI_CONFIG_STORAGE_KEY);
     }

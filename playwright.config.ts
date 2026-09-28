@@ -10,6 +10,8 @@ const uploadDirectory = path.join(runtimeDirectory, "uploads");
 // Allow an isolated port when another local run already owns the default.
 const port = Number(process.env.E2E_PORT ?? 3187);
 const baseURL = `http://127.0.0.1:${port}`;
+// Each run needs a fresh Next dev cache; a reused cache can serve stale route manifests.
+const distDir = `.next-e2e-${port}-${process.pid}`;
 
 function cleanupRuntimeDirectory(): void {
   rmSync(runtimeDirectory, { recursive: true, force: true });
@@ -39,10 +41,10 @@ export default defineConfig({
   webServer: {
     command: `node --import tsx scripts/db-migrate.ts && node --import tsx scripts/db-seed.ts && node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port ${port}`,
     url: baseURL,
-    reuseExistingServer: false,
+    reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === "true",
     env: {
       APP_BASE_URL: baseURL,
-      NEXT_DIST_DIR: `.next-e2e-${port}`,
+      NEXT_DIST_DIR: distDir,
       HOSTNAME: "127.0.0.1",
       PORT: String(port),
       DATABASE_PATH: databasePath,
