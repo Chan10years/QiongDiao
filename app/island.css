@@ -305,6 +305,10 @@
   color: #477478;
   font-size: 13px;
 }
+.ai-settings-dialog button.ai-settings-preset {
+  width: 100%;
+  background: #e4f6ee;
+}
 .home-objects {
   position: absolute;
   left: 50%;

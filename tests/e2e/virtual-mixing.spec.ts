@@ -506,8 +506,14 @@ test("home AI configuration reaches recognition without entering the session sna
   await page.goto("/");
   await page.getByRole("button", { name: "配置 AI 模型" }).click();
   const dialog = page.getByRole("dialog", { name: "AI 模型配置" });
-  await dialog.getByLabel("API 地址").fill("http://127.0.0.1:3187");
+  await expect(dialog.getByLabel("API 密钥")).toHaveValue("");
   await dialog.getByLabel("API 密钥").fill("test-only-key");
+  await dialog.getByRole("button", { name: "一键填充 DeepSeek V4.1 Flash" }).click();
+  await expect(dialog.getByLabel("API 地址")).toHaveValue("https://api.deepseek.com");
+  await expect(dialog.getByLabel("图片识别模型")).toHaveValue("deepseek-flash");
+  await expect(dialog.getByLabel("调配与资料模型")).toHaveValue("deepseek-flash");
+  await expect(dialog.getByLabel("API 密钥")).toHaveValue("test-only-key");
+  await dialog.getByLabel("API 地址").fill("http://127.0.0.1:3187");
   await dialog.getByLabel("图片识别模型").fill("test-vision-model");
   await dialog.getByLabel("调配与资料模型").fill("test-recipe-model");
   await dialog.getByRole("button", { name: "保存配置" }).click();

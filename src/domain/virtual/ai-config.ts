@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+// DeepSeek exposes V4.1 Flash through this shorter API model identifier.
+export const DEEPSEEK_V41_FLASH_PRESET = {
+  baseUrl: "https://api.deepseek.com",
+  visionModel: "deepseek-flash",
+  recipeModel: "deepseek-flash",
+} as const;
+
 export const VirtualAiConfigSchema = z
   .object({
     baseUrl: z

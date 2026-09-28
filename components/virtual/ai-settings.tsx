@@ -1,8 +1,12 @@
 "use client";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { RotateCcw, X } from "lucide-react";
-import { VirtualAiConfigSchema, type VirtualAiConfig } from "@/src/domain/virtual/ai-config";
+import { RotateCcw, Sparkles, X } from "lucide-react";
+import {
+  DEEPSEEK_V41_FLASH_PRESET,
+  VirtualAiConfigSchema,
+  type VirtualAiConfig,
+} from "@/src/domain/virtual/ai-config";
 
 export function AiSettings({
   config,
@@ -46,6 +50,17 @@ export function AiSettings({
           </button>
         </header>
         <p>识别照片与调配建议会使用此处的模型设置。</p>
+        <button
+          className="ai-settings-preset"
+          type="button"
+          onClick={() => {
+            setDraft((current) => ({ ...current, ...DEEPSEEK_V41_FLASH_PRESET }));
+            setError("");
+          }}
+        >
+          <Sparkles size={18} />
+          一键填充 DeepSeek V4.1 Flash
+        </button>
         <label>
           API 地址
           <input
@@ -84,7 +99,9 @@ export function AiSettings({
             onChange={(event) => setDraft({ ...draft, recipeModel: event.target.value })}
           />
         </label>
-        <p className="ai-settings-note">密钥仅保存在当前浏览器标签页。你也可以沿用项目默认配置。</p>
+        <p className="ai-settings-note">
+          API 密钥请自行填写，仅保存在当前浏览器标签页。你也可以沿用项目默认配置。
+        </p>
         {error && <p role="alert">{error}</p>}
         <button className="primary" type="submit">
           保存配置
