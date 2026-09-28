@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { RotateCcw, ArrowLeft, ArrowRight, Sparkles, Check, House } from "lucide-react";
 import { Glass } from "./glass";
 import { Scene } from "./scene";
@@ -22,7 +21,6 @@ export function PortionTable({ result }: { result: MixResult }) {
   );
 }
 export function ResultView({ session, execute, busy, run }: ScreenProps) {
-  const router = useRouter();
   const result = session.result!;
   const [animation, setAnimation] = useState(0);
   const [play, setPlay] = useState(false);
@@ -137,7 +135,14 @@ export function ResultView({ session, execute, busy, run }: ScreenProps) {
             <ArrowLeft />
             返回调整
           </button>
-          <button disabled={busy || play} onClick={() => router.push("/")}>
+          <button
+            disabled={busy || play}
+            onClick={() => {
+              // The live flow changes history without remounting; reload home to reset its session.
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+              window.location.assign("/");
+            }}
+          >
             <House />
             返回初始页
           </button>

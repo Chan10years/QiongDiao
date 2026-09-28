@@ -129,6 +129,51 @@ async function begin(page: Page) {
   await page.getByRole("button", { name: "手动补充饮品" }).click();
   await expect(page.getByRole("heading", { name: "是这些饮品吗？" })).toBeVisible();
 }
+for (const restored of [false, true]) {
+  test(`return home starts an empty mix (${restored ? "restored" : "uninterrupted"} session)`, async ({
+    page,
+    request,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await begin(page);
+    await addDrink(page, "重新开始测试饮品");
+    await page.getByRole("button", { name: "没问题，继续" }).click();
+    const estimated = page.waitForResponse((response) =>
+      response.url().endsWith("/estimate-attributes"),
+    );
+    await page.getByRole("button", { name: "仅使用我的饮品" }).click();
+    await estimated;
+    await setAmount(page, "重新开始测试饮品", 120);
+    await expect(page.locator(".save-status")).toHaveText("已保存");
+    await page.getByRole("button", { name: "按配比调饮" }).click();
+    await expect(page.getByRole("heading", { name: "这一杯，会是什么味道？" })).toBeVisible({
+      timeout: 12000,
+    });
+    const oldId = new URL(page.url()).pathname.split("/").at(-1)!;
+    if (restored) await page.reload();
+    await page.getByRole("button", { name: "返回初始页" }).click();
+    await expect(page.getByRole("button", { name: "开始调饮", exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await screenshot(page, `reset-home-${restored ? "restored" : "uninterrupted"}`);
+    const created = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/virtual/sessions") && response.request().method() === "POST",
+    );
+    await startWithDefaultModel(page);
+    const fresh: VirtualSession = (await (await created).json()).data;
+    expect(fresh.id).not.toBe(oldId);
+    expect(fresh.state).toBe("SCAN");
+    expect(fresh.materials).toEqual([]);
+    expect(fresh.draft.portions).toEqual([]);
+    expect(fresh.result).toBeNull();
+    await expect(page.getByRole("heading", { name: "拍下你的饮品" })).toBeVisible();
+    const old = (await (await request.get(`/api/virtual/sessions/${oldId}`)).json()).data;
+    expect(old.state).toBe("RESULT");
+    expect(errors).toEqual([]);
+  });
+}
+
 test("manual journey, capacity, recovery, unavailable AI and subjective feedback", async ({
   page,
 }) => {
