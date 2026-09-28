@@ -42,7 +42,7 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       APP_BASE_URL: baseURL,
-      NEXT_DIST_DIR: ".next-e2e",
+      NEXT_DIST_DIR: `.next-e2e-${port}`,
       HOSTNAME: "127.0.0.1",
       PORT: String(port),
       DATABASE_PATH: databasePath,
