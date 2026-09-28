@@ -7,7 +7,8 @@ import { defineConfig, devices } from "@playwright/test";
 const runtimeDirectory = mkdtempSync(path.join(tmpdir(), "qiandiao-e2e-"));
 const databasePath = path.join(runtimeDirectory, "app.db");
 const uploadDirectory = path.join(runtimeDirectory, "uploads");
-const port = 3187;
+// Allow an isolated port when another local run already owns the default.
+const port = Number(process.env.E2E_PORT ?? 3187);
 const baseURL = `http://127.0.0.1:${port}`;
 
 function cleanupRuntimeDirectory(): void {

@@ -6,7 +6,8 @@ import { randomUUID } from "node:crypto";
 import type { VirtualSession } from "@/src/domain/virtual/model";
 
 async function setAmount(page: Page, name: string, amount: number) {
-  await page.getByRole("slider", { name: `${name}用量滑杆` }).evaluate((element, value) => {
+  const slider = page.getByRole("slider", { name: `${name}用量滑杆` });
+  await slider.evaluate((element, value) => {
     const input = element as HTMLInputElement;
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
       input,
@@ -15,6 +16,7 @@ async function setAmount(page: Page, name: string, amount: number) {
     input.dispatchEvent(new Event("input", { bubbles: true }));
     input.dispatchEvent(new Event("change", { bubbles: true }));
   }, amount);
+  await expect(slider).toHaveValue(String(amount));
 }
 
 async function expectUnclippedInjector(page: Page) {
