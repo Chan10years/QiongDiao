@@ -403,37 +403,7 @@ export const recipeTemplates = sqliteTable(
     check("recipe_templates_strategy_check", sql`${table.strategy} IN (${strategySql})`),
   ],
 );
-export const virtualSessions = sqliteTable("virtual_sessions", {
-  id: text("id").primaryKey(),
-  version: integer("version").notNull(),
-  snapshotJson: text("snapshot_json").notNull(),
-});
-export const virtualRequests = sqliteTable("virtual_requests", {
-  requestId: text("request_id").primaryKey(),
-  fingerprint: text("fingerprint").notNull(),
-  owner: text("owner").notNull(),
-  expiresAt: integer("expires_at").notNull(),
-  responseJson: text("response_json"),
-});
-export const virtualResults = sqliteTable("virtual_results", {
-  id: text("id").primaryKey(),
-  sessionId: text("session_id")
-    .notNull()
-    .references(() => virtualSessions.id),
-  snapshotJson: text("snapshot_json").notNull(),
-});
-export const virtualImages = sqliteTable("virtual_images", {
-  id: text("id").primaryKey(),
-  sessionId: text("session_id")
-    .notNull()
-    .references(() => virtualSessions.id),
-  objectKey: text("object_key").notNull(),
-});
 export const schema = {
-  virtualSessions,
-  virtualRequests,
-  virtualResults,
-  virtualImages,
   sessions,
   images,
   ingredients,

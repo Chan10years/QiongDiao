@@ -89,7 +89,7 @@ describe("completed screen", () => {
 
     render(<SessionShell sessionId={sessionId} client={client} />);
 
-    expect(await screen.findByRole("heading", { name: /贵州风味，已被你喝出来。/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "调饮完成" })).toBeInTheDocument();
 
     // 完成状态恢复：加载当前配方用于展示，不触发任何写操作。
     await waitFor(() => {

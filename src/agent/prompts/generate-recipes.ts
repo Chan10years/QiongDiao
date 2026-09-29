@@ -130,7 +130,6 @@ export function buildAdjustRecipePrompt(input: RecipeAdjustmentInput): string {
 export function buildRepairPrompt(
   operation: "generate" | "adjust",
   invalidResponse: string,
-  validationError?: string,
 ): string {
   const schema =
     operation === "generate" ? RECIPE_CANDIDATE_SET_JSON_SCHEMA : RECIPE_CANDIDATE_JSON_SCHEMA;
@@ -138,8 +137,6 @@ export function buildRepairPrompt(
     "上一次输出无法通过 JSON 解析或结构校验，请只修复格式和结构问题。",
     "不要增加解释，不要输出 Markdown 代码围栏，不要改变已要求的策略数量。",
     `当前操作：${operation === "generate" ? "generate 必须恰好 A/B/C 三套" : "adjust 必须只返回一个 RecipeCandidate"}`,
-    ...(validationError ? ["具体校验错误：", validationError.slice(0, 1200)] : []),
-    "UUID 字段必须符合标准 UUID 格式与版本位；recommendedRecipeId 必须引用返回的配方 ID。",
     "目标 JSON Schema：",
     JSON.stringify(schema),
     "待修复输出：",

@@ -147,7 +147,7 @@ describe("satisfaction screen", () => {
 
     render(<SessionShell sessionId={sessionId} client={client} />);
 
-    expect(await screen.findByRole("heading", { name: "这一杯，满意吗？" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "满意吗？" })).toBeInTheDocument();
     expect(client.getAdjustmentState).toHaveBeenCalledWith(sessionId);
 
     // 满意优先：选择前不显示四维滑杆、备注或提交按钮。
