@@ -20,6 +20,7 @@ import { DrizzleRecipeRepository } from "@/src/infrastructure/repositories/drizz
 import { DrizzleSessionRepository } from "@/src/infrastructure/repositories/drizzle-session-repository";
 import { FallbackRecipeProvider } from "@/src/infrastructure/providers/fallback-recipe-provider";
 import { QwenRecipeProvider } from "@/src/infrastructure/providers/qwen-recipe-provider";
+import { isDeepSeekBaseUrl } from "@/src/infrastructure/providers/deepseek-compatibility";
 import type {
   QwenCompletionClient,
   QwenCompletionRequest,
@@ -28,8 +29,10 @@ import type {
 
 export class OpenAIQwenRecipeClient implements QwenCompletionClient {
   private readonly client: OpenAI;
+  private readonly deepSeek: boolean;
 
   constructor(options: { apiKey: string; baseURL: string }) {
+    this.deepSeek = isDeepSeekBaseUrl(options.baseURL);
     this.client = new OpenAI({
       apiKey: options.apiKey,
       baseURL: options.baseURL,
@@ -42,14 +45,19 @@ export class OpenAIQwenRecipeClient implements QwenCompletionClient {
         model: request.model,
         messages: [{ role: "user", content: request.prompt }],
         temperature: 0,
-        response_format: {
-          type: "json_schema",
-          json_schema: {
-            name: request.operation === "generate" ? "recipe_candidate_set" : "recipe_candidate",
-            strict: true,
-            schema: request.jsonSchema as Record<string, unknown>,
-          },
-        },
+        ...(this.deepSeek ? { reasoning_effort: "none" as const } : {}),
+        // DeepSeek Chat Completions accepts JSON object mode, then local validation enforces the schema.
+        response_format: this.deepSeek
+          ? { type: "json_object" }
+          : {
+              type: "json_schema",
+              json_schema: {
+                name:
+                  request.operation === "generate" ? "recipe_candidate_set" : "recipe_candidate",
+                strict: true,
+                schema: request.jsonSchema as Record<string, unknown>,
+              },
+            },
       },
       {
         maxRetries: 0,

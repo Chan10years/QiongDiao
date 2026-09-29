@@ -170,7 +170,7 @@ export class QwenRecipeProvider implements OutcomeAwareRecipeProvider {
           },
         ],
       };
-    } catch {
+    } catch (error) {
       const invalidOutputStage: RecipeProvenanceStage = {
         phase: "generate",
         attempt: 0,
@@ -183,7 +183,11 @@ export class QwenRecipeProvider implements OutcomeAwareRecipeProvider {
       try {
         repairedResponse = await this.request(
           "generate",
-          buildRepairPrompt("generate", initialResponse),
+          buildRepairPrompt(
+            "generate",
+            initialResponse,
+            error instanceof Error ? error.message : undefined,
+          ),
           RECIPE_CANDIDATE_SET_JSON_SCHEMA,
         );
       } catch {
@@ -310,7 +314,7 @@ export class QwenRecipeProvider implements OutcomeAwareRecipeProvider {
           },
         ],
       };
-    } catch {
+    } catch (error) {
       const invalidOutputStage: RecipeProvenanceStage = {
         phase: "repair",
         attempt: 0,
@@ -323,7 +327,11 @@ export class QwenRecipeProvider implements OutcomeAwareRecipeProvider {
       try {
         repairedResponse = await this.request(
           "adjust",
-          buildRepairPrompt("adjust", initialResponse),
+          buildRepairPrompt(
+            "adjust",
+            initialResponse,
+            error instanceof Error ? error.message : undefined,
+          ),
           RECIPE_CANDIDATE_JSON_SCHEMA,
         );
       } catch {

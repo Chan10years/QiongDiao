@@ -175,7 +175,7 @@ describe("final drink photo", () => {
       });
     });
 
-    expect(await screen.findByRole("heading", { name: "调饮完成" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /贵州风味，已被你喝出来。/ })).toBeInTheDocument();
     expect(screen.getByText(/V1/)).toBeInTheDocument();
   });
 
@@ -207,7 +207,7 @@ describe("final drink photo", () => {
       });
     });
     expect(client.uploadFinalDrinkImage).not.toHaveBeenCalled();
-    expect(await screen.findByRole("heading", { name: "调饮完成" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /贵州风味，已被你喝出来。/ })).toBeInTheDocument();
   });
 
   it("keeps retry and skip exits when the upload fails, and skipping still completes", async () => {
@@ -246,7 +246,7 @@ describe("final drink photo", () => {
         }),
       );
     });
-    expect(await screen.findByRole("heading", { name: "调饮完成" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /贵州风味，已被你喝出来。/ })).toBeInTheDocument();
   });
 
   it("retries the saved feedback without re-uploading the same photo", async () => {
@@ -275,6 +275,6 @@ describe("final drink photo", () => {
       expect(client.saveFeedback).toHaveBeenCalledTimes(2);
     });
     expect(client.uploadFinalDrinkImage).toHaveBeenCalledTimes(1);
-    expect(await screen.findByRole("heading", { name: "调饮完成" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /贵州风味，已被你喝出来。/ })).toBeInTheDocument();
   });
 });
