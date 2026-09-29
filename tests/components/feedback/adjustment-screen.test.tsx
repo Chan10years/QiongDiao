@@ -153,7 +153,7 @@ describe("adjustment screen", () => {
     expect(await screen.findByRole("heading", { name: "清爽调整版" })).toBeInTheDocument();
     // proposal 与 current recipe 分开展示：当前仍是 V1，方案是 V2。
     expect(screen.getByText(/基于 V1/)).toBeInTheDocument();
-    expect(screen.getByText("→ V2")).toBeInTheDocument();
+    expect(screen.getByText(/调整方案 · V2/)).toBeInTheDocument();
     expect(screen.getByText(/安全通过/)).toBeInTheDocument();
     expect(screen.getByText(/白酒 · 30 ml/)).toBeInTheDocument();
 
@@ -169,7 +169,7 @@ describe("adjustment screen", () => {
 
     // 接受后 currentStep 重置并回到 MIXING，展示 V2 的第一步。
     expect(
-      await screen.findByRole("heading", { name: "先加入冰块并降温。" }),
+      await screen.findByRole("heading", { name: "第 1 步：先加入冰块并降温。" }),
     ).toBeInTheDocument();
     expect(client.acceptAdjustment).toHaveBeenCalledTimes(1);
   });
@@ -198,7 +198,7 @@ describe("adjustment screen", () => {
       });
     });
     expect(
-      await screen.findByRole("heading", { name: "先加入冰块并降温。" }),
+      await screen.findByRole("heading", { name: "第 1 步：先加入冰块并降温。" }),
     ).toBeInTheDocument();
   });
 
@@ -259,7 +259,7 @@ describe("adjustment screen", () => {
     // 接受失败时 proposal 保留，不偷偷进入 MIXING。
     expect(screen.getByRole("heading", { name: "清爽调整版" })).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "先加入冰块并降温。" }),
+      screen.queryByRole("heading", { name: "第 1 步：先加入冰块并降温。" }),
     ).not.toBeInTheDocument();
   });
 });

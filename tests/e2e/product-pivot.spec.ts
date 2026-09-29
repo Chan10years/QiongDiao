@@ -15,7 +15,7 @@ async function createTestImage(): Promise<Buffer> {
 }
 
 async function startSession(page: Page): Promise<void> {
-  await page.goto("/legacy");
+  await page.goto("/");
   await page.getByRole("button", { name: "开始调饮" }).click();
   await expect(page.getByRole("heading", { name: "你想喝什么感觉？" })).toBeVisible();
 }
@@ -92,7 +92,7 @@ async function finishMixing(page: Page): Promise<void> {
 }
 
 test("opens a new mobile session at the preferences step", async ({ page }) => {
-  await page.goto("/legacy");
+  await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "黔调" })).toBeVisible();
   await page.getByRole("button", { name: "开始调饮" }).click();
