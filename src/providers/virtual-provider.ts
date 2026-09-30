@@ -41,7 +41,6 @@ export interface VirtualProvider {
   estimateAttributes(materials: Drink[]): Promise<AppearanceOutput>;
   propose(
     session: VirtualSession,
-    taste: boolean,
     validate: (proposal: ProposalOutput) => void,
   ): Promise<ProposalOutput>;
 }

@@ -1,3 +1,4 @@
+import { ExperienceStore } from "./experience-store";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { parseEnv } from "@/src/config/env";
@@ -29,6 +30,7 @@ function createRuntime() {
       : provider;
   return {
     env,
+    experiences: new ExperienceStore(handle.db),
     repository,
     provider,
     providerFor,

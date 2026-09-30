@@ -11,9 +11,10 @@
   --ink: #243036;
   --muted: #826d60;
   --line: rgb(58 31 43 / 16%);
-  --kai: "LXGW WenKai TC", "霞鹜文楷 TC", "霞鹜文楷", "Kaiti SC", "STKaiti", serif;
-  --serif: "Noto Serif SC", "Songti SC", serif;
-  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-app: "Douyin Sans", "Noto Sans SC", sans-serif;
+  --kai: var(--font-app);
+  --serif: var(--font-app);
+  --mono: var(--font-app);
   --accent-text: #6d302b;
   --success-text: #4f684f;
   --warning-text: #70400e;
@@ -61,6 +62,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--kai);
+  font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
 

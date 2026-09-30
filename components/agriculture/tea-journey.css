@@ -1,0 +1,818 @@
+.tea-world {
+  min-height: 100svh;
+  color: #096d77;
+  font-family: var(--font-app);
+  background: #9de6f2;
+  background-image: linear-gradient(135deg, #c6f2eb, #85d7e3);
+}
+.tea-page {
+  position: relative;
+  isolation: isolate;
+  max-width: 520px;
+  min-height: 100svh;
+  margin: auto;
+  padding: 30px 22px 14px;
+  overflow: hidden;
+  background: #74dcf2 url("/art/agriculture/tea/backdrop.png") center / cover no-repeat;
+}
+.tea-header {
+  position: relative;
+  z-index: 2;
+  min-height: 73px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.tea-header > button {
+  position: absolute;
+  top: 0;
+  left: -7px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #fff9e5;
+  color: #087d82;
+  cursor: pointer;
+}
+.tea-header > button svg {
+  width: 23px;
+  height: 23px;
+}
+.tea-header h1 {
+  font-family: inherit;
+  font-size: 25px;
+  line-height: 1.3;
+  letter-spacing: 0.13em;
+  font-weight: 700;
+  margin: 0 0 7px;
+}
+.tea-header span {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: #207c80;
+}
+.tea-story-space {
+  position: relative;
+  height: 218px;
+  margin-top: 0;
+}
+.tea-bird {
+  position: absolute;
+  right: -26px;
+  top: -20px;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  animation: tea-arrive 0.7s ease-out;
+  z-index: 2;
+}
+.tea-bird img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tea-perch {
+  position: absolute;
+  right: -34px;
+  top: 28px;
+  width: 125px;
+  height: 115px;
+  pointer-events: none;
+}
+.tea-perch img {
+  width: 100%;
+  height: 100%;
+}
+.tea-speech {
+  position: absolute;
+  top: 68px;
+  left: 8px;
+  right: 58px;
+  min-height: 108px;
+  padding: 19px 34px 21px 20px;
+  animation: tea-arrive 0.3s ease-out;
+}
+.tea-speech-frame {
+  position: absolute;
+  inset: -15px 0 0;
+  width: 100%;
+  height: calc(100% + 15px);
+  overflow: visible;
+  pointer-events: none;
+}
+.tea-speech-frame path {
+  fill: #fff9e7;
+  stroke: #107f84;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.tea-speech p {
+  position: relative;
+  margin: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.85;
+  letter-spacing: 0.02em;
+  color: #155e68;
+}
+.tea-speech > button {
+  position: absolute;
+  right: 0;
+  top: 1px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: #08777e;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  z-index: 3;
+  cursor: pointer;
+}
+.tea-speech > button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+.tea-scene-title {
+  font-family: inherit;
+  font-size: 21px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #086e79;
+  text-align: center;
+  margin: 0 0 8px;
+}
+.tea-scene-title:after {
+  content: "";
+  display: block;
+  margin: 9px auto 0;
+  width: 28px;
+  height: 6px;
+  border-bottom: 3px solid #269e9d;
+  border-radius: 50%;
+}
+.tea-landscape {
+  touch-action: none;
+  display: block;
+  width: calc(100% + 44px);
+  margin: 0 -22px;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tea-pickable,
+.tea-roll,
+.tea-kettle {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+.tea-pickable:active,
+.tea-roll:active,
+.tea-kettle:active {
+  cursor: grabbing;
+}
+.tea-pickable:focus-visible,
+.tea-roll:focus-visible,
+.tea-kettle:focus-visible {
+  filter: drop-shadow(0 0 5px #ffd86a);
+  outline: 2px dashed #118e86;
+  outline-offset: 4px;
+}
+.tea-branch {
+  transform-origin: 190px 320px;
+  transition: transform 0.35s;
+}
+.tea-branch.tugged {
+  transform: rotate(1.8deg);
+}
+.tea-pickable[data-detached="false"] > g {
+  transform-box: view-box;
+  transform-origin: -90px 33px;
+  animation: tea-leaf-sway 4s ease-in-out infinite;
+}
+.tea-pickable:active > g {
+  animation: none;
+}
+.tea-caption {
+  min-height: 26px;
+  text-align: center;
+  font-size: 12px;
+  color: #855f33;
+  letter-spacing: 0.09em;
+}
+.tea-finish {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 12px;
+  padding: 0;
+}
+.tea-finish a,
+.tea-finish button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 2px solid #279b9d;
+  border-radius: 24px;
+  background: #fffced;
+  color: #12585d;
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #126f731c;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background 0.18s,
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.tea-finish .tea-finish-primary {
+  background: #007d89;
+  color: #fffced;
+  border-color: #007d89;
+  box-shadow: 0 3px 0 #075963;
+}
+.tea-finish svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke-width: 2;
+}
+.tea-finish .tea-finish-restart {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-height: 44px;
+  padding: 8px 17px;
+  border: 1px solid #a3b9a480;
+  background: #fffcedeb;
+  box-shadow: none;
+  color: #477478;
+  font-size: 12px;
+  font-weight: 500;
+}
+.tea-finish-restart svg {
+  width: 14px;
+  height: 14px;
+}
+@media (hover: hover) {
+  .tea-finish-secondary:hover,
+  .tea-finish .tea-finish-restart:hover {
+    background: #e4f6e9;
+  }
+  .tea-finish .tea-finish-primary:hover {
+    background: #006c76;
+  }
+}
+.tea-finish a:active,
+.tea-finish button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.tea-save-error {
+  font-size: 13px;
+  text-align: center;
+}
+.tea-save-error button {
+  margin: 8px;
+  background: #fff6dd;
+  border: 1px solid #327f74;
+  border-radius: 10px;
+  padding: 8px;
+}
+.tea-key-help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tea-page:has(.tea-landscape [role="button"]:focus-visible) .tea-key-help {
+  position: relative;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  font-size: 12px;
+  margin: 6px 0;
+}
+.tea-world button:focus-visible,
+.tea-world a:focus-visible {
+  outline: 2px solid #157f78;
+  outline-offset: 3px;
+}
+.tea-wash {
+  animation: tea-mist 0.85s infinite;
+}
+.tea-sun {
+  animation: tea-mist 2s ease-in-out infinite;
+}
+@keyframes tea-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) rotate(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tea-mist {
+  50% {
+    opacity: 0.45;
+    transform: translateY(-6px);
+  }
+}
+@keyframes tea-leaf-sway {
+  50% {
+    rotate: 2deg;
+  }
+}
+@media (min-width: 700px) {
+  .tea-page {
+    max-width: 460px;
+    box-shadow: 0 0 85px #1e948926;
+  }
+  .tea-story-space {
+    height: 218px;
+  }
+  .tea-speech p {
+    font-size: 13px;
+  }
+  .tea-landscape {
+    max-height: 494.5px;
+  }
+}
+@media (max-width: 360px) {
+  .tea-page {
+    padding-top: 22px;
+  }
+  .tea-story-space {
+    height: 247px;
+  }
+  .tea-bird {
+    right: -21px;
+    width: 91px;
+    height: 91px;
+  }
+  .tea-perch {
+    top: 0;
+  }
+  .tea-speech {
+    left: 0;
+    right: 42px;
+    padding: 19px 32px 20px 18px;
+  }
+  .tea-speech p {
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .tea-header h1 {
+    font-size: 23px;
+  }
+  .tea-scene-title {
+    font-size: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tea-world *,
+  .tea-world *:before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* These percentages come from the 862 × 1824 reference, not from viewport height. */
+.tea-page--illustrated {
+  container-type: inline-size;
+  padding: 0;
+  min-height: 0;
+  aspect-ratio: 862 / 1824;
+  background-image: url("/art/agriculture/tea/backdrop-reference.png");
+  background-size: 100% 100%;
+}
+.tea-page--illustrated .tea-header {
+  position: absolute;
+  inset: 0;
+  display: block;
+  min-height: 0;
+  pointer-events: none;
+}
+.tea-page--illustrated .tea-header > div {
+  position: absolute;
+  top: 7.4%;
+  left: 29%;
+  width: 42%;
+  line-height: 1;
+}
+.tea-page--illustrated .tea-header h1 {
+  font-size: 5.57cqw;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  margin-bottom: 1cqw;
+}
+.tea-page--illustrated .tea-header span {
+  font-size: 2.78cqw;
+  letter-spacing: 0.1em;
+}
+.tea-page--illustrated .tea-header > button {
+  top: 3.83%;
+  left: 3.36%;
+  width: 9.28%;
+  height: auto;
+  aspect-ratio: 1;
+  min-width: 36px;
+  min-height: 36px;
+  pointer-events: auto;
+}
+.tea-page--illustrated .tea-header > button svg {
+  width: 55%;
+  height: 55%;
+}
+.tea-page--illustrated .tea-story-space {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  margin: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.tea-page--illustrated .tea-bird {
+  /* Align the feet inside the transparent PNG with the branch, not the image edges. */
+  left: 74.9%;
+  top: 9.25%;
+  right: auto;
+  width: 24.5%;
+  height: 8.8%;
+  pointer-events: auto;
+  transform-origin: 55% 100%;
+}
+.tea-page--illustrated .tea-bird img {
+  object-fit: fill;
+}
+.tea-page--illustrated .tea-perch {
+  left: 66.1%;
+  top: 10.2%;
+  right: auto;
+  width: 36%;
+  height: 13.3%;
+}
+.tea-page--illustrated .tea-speech {
+  left: 27.84%;
+  top: 14.3%;
+  right: auto;
+  width: 46.4%;
+  min-height: 9.4%;
+  box-sizing: border-box;
+  padding: 3.1cqw max(34px, 5cqw) 2.5cqw 4cqw;
+  border-radius: 7cqw;
+  border: 0;
+  box-shadow: none;
+  pointer-events: auto;
+}
+.tea-page--illustrated .tea-speech:before {
+  right: 6%;
+  top: -1.6cqw;
+  width: 4cqw;
+  height: 4cqw;
+}
+.tea-page--illustrated .tea-speech p {
+  font-size: max(12px, 2.95cqw);
+  line-height: 1.6;
+  letter-spacing: 0.05em;
+}
+.tea-page--illustrated .tea-speech > button {
+  /* Keep the icon inside the curved rim while retaining its 44px touch target. */
+  top: 0.5cqw;
+  right: 1cqw;
+}
+.tea-page--illustrated .tea-speech-frame {
+  inset: -1.75cqw 0 0;
+  height: calc(100% + 1.75cqw);
+}
+.tea-page--illustrated .tea-landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+}
+.tea-page--illustrated .tea-branch {
+  transform-origin: 120px 1480px;
+}
+.tea-page--illustrated .tea-caption {
+  position: absolute;
+  top: 91%;
+  left: 38%;
+  right: 8%;
+  pointer-events: none;
+}
+.tea-page--illustrated .tea-save-error {
+  position: absolute;
+  bottom: 12%;
+  left: 35%;
+  z-index: 4;
+  padding: 10px;
+  background: #fff9e7;
+}
+.tea-page--illustrated:has(.tea-landscape [role="button"]:focus-visible) .tea-key-help {
+  position: absolute;
+  z-index: 4;
+  top: 30%;
+  left: 28%;
+  right: 5%;
+  padding: 8px;
+  background: #fff9e7;
+  border-radius: 8px;
+}
+.tea-foreground {
+  /* CSS blur is Gaussian; keep the source crisp so display density can change independently. */
+  filter: blur(7px);
+  pointer-events: none;
+}
+
+/* Scene motion wraps each object, leaving its local interaction coordinates intact. */
+.tea-harvest-tree.is-leaving {
+  animation: tea-tree-exit 0.85s ease-in forwards;
+}
+.tea-harvest-basket.is-leaving {
+  animation: tea-basket-exit 0.85s ease-in forwards;
+}
+.tea-pack-table {
+  animation: tea-table-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tea-pack-tray {
+  animation: tea-tray-enter 0.65s 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tea-pack-ball-arrival {
+  animation: tea-tray-enter 0.65s 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tea-packing-scene.is-packed .tea-pack-ball-arrival {
+  animation: none;
+}
+.tea-packing-scene.is-packed .tea-pack-tray {
+  animation: tea-tray-exit 0.7s 1.5s ease-in-out both;
+}
+.tea-packing-scene.is-packed .tea-pack-rack {
+  animation: tea-rack-exit 0.7s 1.5s ease-in-out both;
+}
+.tea-packing-scene.is-packed .tea-pack-ball-position {
+  animation: tea-bundle-to-cup 4.5s ease-in-out forwards;
+}
+.tea-cup-enter {
+  animation: tea-cup-enter 0.7s 2.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tea-bound-warm {
+  filter: sepia(0.4) saturate(0.85);
+}
+.tea-kettle-tilt {
+  transition: transform 0.22s ease-out;
+}
+.tea-liquid-light {
+  stop-color: #e8efd3;
+  transition: stop-color 1.8s ease;
+}
+.tea-liquid-deep {
+  stop-color: #d7d79b;
+  transition: stop-color 1.8s ease;
+}
+.tea-liquid.is-steeping .tea-liquid-light {
+  stop-color: #f3d685;
+}
+.tea-liquid.is-steeping .tea-liquid-deep {
+  stop-color: #c48c35;
+}
+.tea-stream-glints {
+  animation: tea-flow-glints 0.8s linear infinite;
+}
+.tea-impact-ring {
+  animation: tea-impact-expand 1.3s ease-out infinite;
+  transform-origin: 0 0;
+}
+.tea-impact-shimmer {
+  animation: tea-impact-shimmer 1.1s ease-in-out infinite alternate;
+}
+.tea-vapour {
+  transform-box: view-box;
+  transform-origin: 181px 246px;
+  animation: tea-vapour-rise 5.8s ease-in-out infinite;
+}
+.tea-vapour-one {
+  animation-delay: -1.6s;
+}
+.tea-vapour-two {
+  animation-duration: 6.7s;
+  animation-delay: -4.2s;
+}
+.tea-vapour-three {
+  animation-duration: 7.3s;
+  animation-delay: -2.9s;
+}
+@keyframes tea-flow-glints {
+  to {
+    stroke-dashoffset: -64;
+  }
+}
+@keyframes tea-impact-expand {
+  0% {
+    transform: scale(0.22);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.9, 1.3);
+    opacity: 0;
+  }
+}
+@keyframes tea-impact-shimmer {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 0.65;
+  }
+}
+@keyframes tea-vapour-rise {
+  0% {
+    transform: translate(0, 5px) scaleX(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  65% {
+    transform: translate(3px, -4px) scaleX(1.1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(-2px, -14px) scaleX(1.3);
+    opacity: 0;
+  }
+}
+.tea-page--pouring .tea-finish {
+  position: absolute;
+  z-index: 4;
+  bottom: 4.6%;
+  left: 8%;
+  width: 84%;
+}
+.tea-page--pouring .tea-bird {
+  animation: none;
+}
+.tea-page--pouring[data-completed="true"] .tea-header > div {
+  left: 20%;
+  width: 60%;
+}
+.tea-kettle:focus-visible {
+  outline: none;
+}
+@keyframes tea-tray-exit {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-1100px);
+  }
+}
+@keyframes tea-rack-exit {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(1300px);
+  }
+}
+@keyframes tea-cup-enter {
+  from {
+    transform: translateX(900px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes tea-bundle-to-cup {
+  0%,
+  10% {
+    transform: translate(623px, 1190px) scale(1);
+    filter: none;
+  }
+  30%,
+  68% {
+    transform: translate(431px, 912px) scale(1.45);
+    filter: sepia(0.4) saturate(0.85);
+  }
+  82% {
+    transform: translate(275px, 1030px) scale(0.334);
+    filter: sepia(0.4) saturate(0.85);
+  }
+  94%,
+  100% {
+    transform: translate(273.8px, 1284.2px) scale(0.334);
+    filter: sepia(0.4) saturate(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tea-packing-scene.is-packed .tea-pack-tray,
+  .tea-packing-scene.is-packed .tea-pack-rack {
+    visibility: hidden;
+  }
+  .tea-packing-scene.is-packed .tea-pack-ball-position {
+    transform: translate(273.8px, 1284.2px) scale(0.334);
+    filter: sepia(0.4) saturate(0.85);
+  }
+}
+.tea-pack-rack {
+  animation: tea-rack-enter 0.65s 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tea-pack-foreground {
+  animation: tea-foreground-enter 0.55s 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tea-pack-ball {
+  cursor: pointer;
+  touch-action: manipulation;
+  outline: none;
+}
+.tea-pack-ball[aria-disabled="true"] {
+  cursor: default;
+}
+.tea-pack-ball:focus-visible {
+  filter: drop-shadow(0 0 5px #fff4a5);
+}
+.tea-pack-ball-art.is-packed {
+  animation: tea-pack-knot 0.45s ease-out;
+}
+@keyframes tea-tree-exit {
+  to {
+    transform: translateX(-650px);
+  }
+}
+@keyframes tea-basket-exit {
+  to {
+    transform: translateX(650px);
+  }
+}
+@keyframes tea-table-enter {
+  from {
+    transform: translateY(1300px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes tea-tray-enter {
+  from {
+    transform: translateX(-950px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes tea-rack-enter {
+  from {
+    /* Keep the whole rack below the 1824px scene during the entrance delay. */
+    transform: translateY(1300px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes tea-pack-knot {
+  40% {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes tea-foreground-enter {
+  from {
+    transform: translateX(-500px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}

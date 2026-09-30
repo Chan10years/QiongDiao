@@ -1,4 +1,5 @@
 import { evaluateSafety } from "@/src/safety/evaluate-safety";
+import { SAFETY_RULES } from "@/src/safety/rules/catalog";
 import {
   getCup,
   VirtualError,
@@ -8,7 +9,15 @@ import {
   type Portion,
 } from "./model";
 
+// Virtual mixing no longer collects or evaluates allergen information.
+const virtualSafetyRules = SAFETY_RULES.filter((rule) => rule.ruleId !== "SAFETY_ALLERGEN");
+
 export function validatePortions(materials: Drink[], portions: Portion[]) {
+  if (
+    materials.some((item) => item.liquid !== true) ||
+    portions.some((item) => item.amountGrams !== undefined)
+  )
+    throw new VirtualError("LIQUID_REQUIRED", "仅支持按毫升计量的液体，请重新选择材料。", 400);
   const ids = new Set(portions.map((item) => item.materialId));
   if (
     ids.size !== portions.length ||
@@ -52,12 +61,13 @@ const srgb = (value: number) =>
 
 export function estimateMix(materials: Drink[], draft: DraftInput, executable = true): Estimate {
   validatePortions(materials, draft.portions);
-  const active = draft.portions
+  const allActive = draft.portions
     .filter((item) => item.amountMl > 0)
     .map((portion) => ({
       ...portion,
       drink: materials.find((drink) => drink.id === portion.materialId)!,
     }));
+  const active = allActive;
   const totalMl = active.reduce((sum, item) => sum + item.amountMl, 0);
   const cup = getCup(draft.cupId);
   if (executable && totalMl === 0) throw new VirtualError("EMPTY_MIX", "请先添加用量。");
@@ -66,21 +76,23 @@ export function estimateMix(materials: Drink[], draft: DraftInput, executable = 
       "CAPACITY_EXCEEDED",
       `当前总量 ${totalMl} ml，杯容量 ${cup.capacityMl} ml。`,
     );
-  if (active.some(({ drink }) => !drink.confirmed || drink.liquid !== true))
+  if (allActive.some(({ drink }) => !drink.confirmed || drink.liquid === null))
     throw new VirtualError("SAFETY_BLOCKED", "请先确认所有有效配料都是可饮用的液体。");
   if (active.some(({ drink }) => drink.alcohol === null || drink.abv === null))
     throw new VirtualError("ABV_REQUIRED", "请先确认饮品是否含酒精及瓶身酒精度。");
-  const safety = evaluateSafety({
-    ingredients: active.map(({ drink, amountMl }) => ({
-      name: drink.name,
-      canonicalName: drink.name,
-      category: drink.category,
-      volumeMl: amountMl,
-      abv: drink.abv,
-      confirmed: true,
-      allergen: Boolean(drink.attributes.allergens?.length),
-    })),
-  });
+  const safety = evaluateSafety(
+    {
+      ingredients: allActive.map(({ drink, amountMl }) => ({
+        name: drink.name,
+        canonicalName: drink.name,
+        category: drink.category,
+        volumeMl: amountMl,
+        abv: drink.abv,
+        confirmed: true,
+      })),
+    },
+    virtualSafetyRules,
+  );
   if (executable && safety.level === "BLOCK")
     throw new VirtualError(
       "SAFETY_BLOCKED",
@@ -89,11 +101,11 @@ export function estimateMix(materials: Drink[], draft: DraftInput, executable = 
       safety.hits,
     );
   const missingAttributes: string[] = [];
-  const known = (key: "color" | "opacity" | "flavors" | "allergens") => {
+  const known = (key: "color" | "opacity" | "flavors") => {
     const missing = active.filter(({ drink }) => drink.attributes[key] === null);
     for (const { drink } of missing)
       missingAttributes.push(
-        `${drink.name}：${{ color: "颜色", opacity: "透明度", flavors: "风味", allergens: "过敏原资料" }[key]}未知`,
+        `${drink.name}：${{ color: "颜色", opacity: "透明度", flavors: "风味" }[key]}未知`,
       );
     return active.length > 0 && missing.length === 0;
   };
@@ -120,7 +132,6 @@ export function estimateMix(materials: Drink[], draft: DraftInput, executable = 
       )
     : null;
   known("flavors");
-  known("allergens");
   const flavors = new Map<string, number>();
   for (const { drink, amountMl } of active)
     for (const tag of drink.attributes.flavors ?? [])
@@ -131,6 +142,7 @@ export function estimateMix(materials: Drink[], draft: DraftInput, executable = 
     .map(([tag]) => tag);
   return {
     totalMl,
+    totalGrams: 0, // Retained only for compatibility with stored results.
     fillRatio: totalMl / cup.capacityMl,
     estimatedColor,
     estimatedOpacity,

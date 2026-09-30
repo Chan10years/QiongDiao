@@ -8,8 +8,13 @@ import {
   SlidersHorizontal,
   RotateCcw,
 } from "lucide-react";
-import { PreferencesEditor } from "./preferences";
-import { cups, getCup, type DraftInput, type Portion } from "@/src/domain/virtual/model";
+import {
+  cups,
+  getCup,
+  portionAmount,
+  type DraftInput,
+  type Portion,
+} from "@/src/domain/virtual/model";
 import { estimateMix, shrinkToCapacity } from "@/src/domain/virtual/estimate";
 import { CupTransition } from "./cup-transition";
 import { Scene } from "./scene";
@@ -150,16 +155,21 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
       target = draft.portions.map((p) =>
         !selectedId ||
         p.materialId === selectedId ||
-        poured.some((done) => done.materialId === p.materialId && done.amountMl > 0)
+        poured.some((done) => done.materialId === p.materialId && portionAmount(done) > 0)
           ? p
           : { ...p, amountMl: 0 },
       );
     }
     const initial = ai ? [] : poured;
+    estimateMix(session.materials, { ...draft, portions: target });
     setCollapsed(true);
     if (
       target.some(
-        (p) => p.amountMl > (initial.find((old) => old.materialId === p.materialId)?.amountMl ?? 0),
+        (p) =>
+          portionAmount(p) >
+          (initial.find((old) => old.materialId === p.materialId)
+            ? portionAmount(initial.find((old) => old.materialId === p.materialId)!)
+            : 0),
       )
     ) {
       await new Promise<void>((resolve) => {
@@ -172,8 +182,10 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
     setInjection(null);
     const next = draft.portions.findIndex(
       (p) =>
-        p.amountMl > 0 &&
-        !target.some((done) => done.materialId === p.materialId && done.amountMl === p.amountMl),
+        portionAmount(p) > 0 &&
+        !target.some(
+          (done) => done.materialId === p.materialId && portionAmount(done) === portionAmount(p),
+        ),
     );
     if (!ai && next >= 0) {
       setFocusedPortion(next);
@@ -196,7 +208,7 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
       amountMl: poured.find((done) => done.materialId === p.materialId)?.amountMl ?? 0,
     }));
   const liquid = estimateMix(session.materials, { ...draft, portions: displayed }, false);
-  const started = poured.some((p) => p.amountMl > 0);
+  const started = poured.some((p) => portionAmount(p) > 0);
   function portionCard(index: number) {
     const original = draft.portions[index];
     const portion =
@@ -209,9 +221,9 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
         portion={portion}
         capacity={cup.capacityMl}
         disabled={busy || over || conflict}
-        confirmed={poured.some((p) => p.materialId === portion.materialId && p.amountMl > 0)}
+        confirmed={poured.some((p) => p.materialId === portion.materialId && portionAmount(p) > 0)}
         onConfirm={() => {
-          if (portion.amountMl > 0) run(() => simulate(false, portion.materialId));
+          if (portionAmount(portion) > 0) run(() => simulate(false, portion.materialId));
         }}
         onChange={(ml) => amount(portion.materialId, ml)}
         onSave={() => {
@@ -356,7 +368,7 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
             onClick={() =>
               run(async () => {
                 await flush();
-                await execute("navigate", { target: "CONFIRM" });
+                await execute("navigate", { target: "LOCAL_SELECTION" });
               })
             }
             aria-label="调整饮品"
@@ -372,13 +384,6 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
             重新调配
           </button>
         )}
-        <PreferencesEditor
-          value={draft.preferences}
-          alcoholic={session.materials.some((d) => d.alcohol)}
-          onChange={(preferences) => {
-            if (!busy) edit({ ...draft, preferences });
-          }}
-        />
         {saveError && (
           <div role="alert" className="save-error">
             <p>{saveError}</p>

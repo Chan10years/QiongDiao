@@ -1,0 +1,188 @@
+.origin-page {
+  max-width: 520px;
+}
+.origin-page .tea-header {
+  z-index: 4;
+}
+.origin-page .tea-header > div {
+  left: 20%;
+  width: 60%;
+}
+.origin-page[data-completed="true"] .tea-header h1 {
+  font-size: 4.6cqw;
+}
+.origin-object {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+.origin-object:active {
+  cursor: grabbing;
+}
+.origin-object:focus-visible {
+  filter: drop-shadow(0 0 8px #fff3a1);
+}
+.origin-object:focus-visible > circle,
+.origin-object:focus-visible > rect,
+.origin-object:focus-visible > ellipse {
+  stroke: #087d82;
+  stroke-width: 4;
+  stroke-dasharray: 10 8;
+}
+.origin-pick[data-detached="false"] {
+  filter: drop-shadow(0 0 7px #fff4aa);
+}
+.origin-page .origin-caption {
+  position: absolute;
+  top: 84%;
+  left: 14%;
+  right: 14%;
+  color: #63552d;
+  text-align: center;
+  font-size: max(12px, 3cqw);
+  line-height: 1.6;
+  pointer-events: none;
+}
+.origin-caption strong {
+  display: block;
+  font-weight: 600;
+  font-size: max(14px, 3.8cqw);
+}
+.origin-caption span {
+  display: block;
+  margin-top: 4px;
+  font-size: max(11px, 2.7cqw);
+}
+.origin-page .origin-finish {
+  position: absolute;
+  top: 84%;
+  left: 7%;
+  right: 7%;
+  z-index: 5;
+  gap: 8px;
+}
+.origin-page .origin-finish a {
+  min-height: 46px;
+  font-size: max(13px, 3.1cqw);
+  padding: 9px 10px;
+}
+.origin-save-error {
+  position: absolute;
+  z-index: 6;
+  top: 76%;
+  left: 12%;
+  right: 12%;
+  padding: 12px;
+  text-align: center;
+  border-radius: 18px;
+  background: #fff9e7;
+  color: #12585d;
+  font-size: 13px;
+}
+.origin-save-error p {
+  margin: 0 0 8px;
+}
+.origin-save-error button {
+  font: inherit;
+  background: #087d82;
+  color: #fff9e7;
+  border: 0;
+  border-radius: 20px;
+  padding: 10px 16px;
+  min-height: 44px;
+}
+.origin-branch-tug {
+  transform: rotate(1.8deg);
+  transform-origin: 100px 1450px;
+  transition: transform 0.15s;
+}
+.origin-harvest-out {
+  animation: origin-harvest-out 0.5s ease-in forwards;
+}
+.origin-process-arrive {
+  animation: origin-arrive 0.5s ease-out both;
+}
+.origin-falling-beans {
+  animation: origin-fall 0.65s ease-in infinite;
+}
+.origin-roasting {
+  animation: origin-warm 1.2s ease-in-out infinite alternate;
+}
+.origin-crushing {
+  animation: origin-crush 0.65s ease-in-out infinite;
+}
+.origin-flesh-travel {
+  transition: transform 0.7s ease-in-out;
+}
+.origin-seed-out {
+  animation: origin-seed 0.65s ease-out both;
+}
+.origin-drying-light,
+.origin-steam {
+  animation: origin-breathe 1.8s ease-in-out infinite;
+}
+.origin-stream {
+  animation: origin-breathe 0.7s ease-in-out infinite;
+}
+@keyframes origin-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes origin-harvest-out {
+  to {
+    opacity: 0;
+    translate: -130px 0;
+  }
+}
+@keyframes origin-fall {
+  from {
+    translate: 0 -100px;
+    opacity: 0.7;
+  }
+  to {
+    translate: 0 60px;
+    opacity: 0;
+  }
+}
+@keyframes origin-warm {
+  to {
+    filter: sepia(0.15) drop-shadow(0 0 15px #edba6470);
+  }
+}
+@keyframes origin-crush {
+  50% {
+    rotate: 8deg;
+    scale: 0.92;
+  }
+}
+@keyframes origin-seed {
+  from {
+    translate: 180px -220px;
+    scale: 0.7;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes origin-breathe {
+  50% {
+    opacity: 0.65;
+  }
+}
+@media (min-width: 700px) {
+  .origin-page {
+    max-width: 460px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .origin-page *,
+  .origin-page *::before,
+  .origin-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

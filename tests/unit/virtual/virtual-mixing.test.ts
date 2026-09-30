@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { ExperienceStore } from "@/src/infrastructure/virtual/experience-store";
+import { normalizeSession } from "@/src/domain/virtual/compatibility";
 import { randomUUID } from "node:crypto";
 import { createDatabase, type DatabaseHandle } from "@/src/infrastructure/db/client";
 import { DrizzleVirtualRepository } from "@/src/infrastructure/virtual/repository";
@@ -26,6 +28,34 @@ const portions = (a: number, b: number) => [
   { materialId: "b", amountMl: b },
 ];
 describe("deterministic virtual estimates", () => {
+  it("does not infer allergen warnings or request allergen data", () => {
+    const milk = { ...drink("milk"), name: "牛奶" };
+    for (const allergens of [null, ["milk"]]) {
+      milk.attributes.allergens = allergens;
+      const estimate = estimateMix([milk], {
+        cupId: "straight_300",
+        preferences: null,
+        portions: [{ materialId: milk.id, amountMl: 100 }],
+      });
+      expect(estimate.safety.hits.some((hit) => hit.ruleId === "SAFETY_ALLERGEN")).toBe(false);
+      expect(estimate.missingAttributes.some((item) => item.includes("过敏原"))).toBe(false);
+      expect(estimate.missingAttributes).toContain("牛奶：颜色未知");
+    }
+  });
+  it("rejects solids and gram portions", () => {
+    const draft = {
+      cupId: "straight_300" as const,
+      preferences: null,
+      portions: [{ materialId: "a", amountMl: 100 }],
+    };
+    expect(() => estimateMix([{ ...drink("a"), liquid: false }], draft)).toThrow(/仅支持/);
+    expect(() =>
+      estimateMix([drink("a")], {
+        ...draft,
+        portions: [{ materialId: "a", amountMl: 0, amountGrams: 20 }],
+      }),
+    ).toThrow(/仅支持/);
+  });
   it("preserves unknown values and ignores zero-volume ingredients", () => {
     const a = drink("a");
     a.attributes = {
@@ -145,11 +175,28 @@ function setup(provider?: VirtualProvider) {
     }),
   };
   const service = new VirtualSessionService(repo, ai);
-  const session = repo.create(randomUUID());
+  const experiences = new ExperienceStore(db.db);
+  const experience = experiences.create();
+  const session = repo.create(randomUUID(), undefined, experience.id);
   const call = (s: VirtualSession, action: string, body = {}) =>
     service.execute(s.id, action, { requestId: randomUUID(), expectedVersion: s.version, ...body });
-  return { db, repo, service, session, call };
+  return { db, repo, service, session, call, experiences, experience };
 }
+it("persists farm origin and rejects reuse of a creation key for a different farm", () => {
+  const c = setup();
+  const key = randomUUID();
+  const session = c.repo.create(key, "coffee");
+  expect(c.repo.get(session.id).presetId).toBe("coffee");
+  expect(c.repo.create(key, "coffee").id).toBe(session.id);
+  expect(() => c.repo.create(key, "tea")).toThrow(/请求标识/);
+});
+it("rejects manually submitted solids", async () => {
+  const c = setup();
+  const s = await c.call(c.session, "manual");
+  await expect(
+    c.call(s, "add-drink", { name: "红豆", liquid: false, alcohol: false, abv: 0 }),
+  ).rejects.toThrow();
+});
 async function workbench(context: ReturnType<typeof setup>) {
   let s = await context.call(context.session, "manual");
   for (const name of ["饮品甲", "饮品乙"])
@@ -293,68 +340,94 @@ describe("virtual session transactions and iteration", () => {
     await expect(ai).rejects.toMatchObject({ code: "VERSION_CONFLICT" });
     expect(c.repo.get(s.id).draft.portions[0].amountMl).toBe(20);
   });
-  it("only adopts V2 after acceptance, then bases V3 on V2", async () => {
-    let step = 0;
+  it("retires taste adjustment commands", async () => {
+    const c = setup();
+    const s = await result(c);
+    for (const action of ["taste-feedback", "taste-proposals", "accept-taste"])
+      await expect(c.call(s, action)).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+  it("normalizes legacy taste state without rewriting the original", async () => {
+    const c = setup();
+    const s = await result(c);
+    s.state = "TASTE_FEEDBACK";
+    delete s.experienceId;
+    expect(normalizeSession(s).state).toBe("RESULT");
+    expect(s.state).toBe("TASTE_FEEDBACK");
+    s.materials[0].liquid = false;
+    expect(normalizeSession(s).recoveryRequired).toBe(true);
+  });
+  it("removes obsolete allergen notices from historical results only on read", async () => {
+    const s = await result(setup());
+    s.result!.missingAttributes = ["牛奶：过敏原资料未知", "牛奶：颜色未知"];
+    s.result!.safety.hits = [
+      { ruleId: "SAFETY_ALLERGEN", ruleVersion: 1, level: "WARN", reason: "obsolete" },
+    ];
+    s.result!.safety.level = "WARN";
+    const normalized = normalizeSession(s);
+    expect(normalized.result!.missingAttributes).toEqual(["牛奶：颜色未知"]);
+    expect(normalized.result!.safety.hits).toEqual([]);
+    expect(normalized.result!.safety.level).toBe("ALLOW");
+    expect(s.result!.safety.level).toBe("WARN");
+  });
+});
+
+it("unlocks only the final step, survives reads, and is isolated and idempotent", () => {
+  const c = setup();
+  expect(c.experience.liquidIds).toEqual([]);
+  expect(() => c.experiences.advance(c.experience.id, "coffee", 2)).toThrow();
+  for (let i = 0; i < 2; i++) {
+    c.experiences.advance(c.experience.id, "coffee", i);
+    expect(c.experiences.get(c.experience.id).liquidIds).toEqual([]);
+  }
+  c.experiences.advance(c.experience.id, "coffee", 2);
+  c.experiences.advance(c.experience.id, "coffee", 2);
+  c.experiences.advance(c.experience.id, "coffee", 0);
+  expect(c.experiences.get(c.experience.id).liquidIds).toEqual(["hainan-coffee"]);
+  expect(c.experiences.create().liquidIds).toEqual([]);
+  expect(() => c.experiences.advance(c.experience.id, "pandan", 0)).toThrow();
+});
+it("allows only unlocked liquids without photo and blocks locked recipes", async () => {
+  const c = setup();
+  await expect(
+    c.call(c.session, "material-selection", {
+      recommendationSetId: c.session.recommendationSetId,
+      selectedCatalogIds: ["hainan-coffee"],
+    }),
+  ).rejects.toThrow();
+  await expect(
+    c.call(c.session, "load-recipe", { recipeId: "pandan-coconut" }),
+  ).rejects.toMatchObject({ code: "RECIPE_LOCKED" });
+  for (let i = 0; i < 3; i++) c.experiences.advance(c.experience.id, "coffee", i);
+  let s = c.repo.create(randomUUID(), undefined, c.experience.id);
+  s = await c.call(s, "material-selection", {
+    recommendationSetId: s.recommendationSetId,
+    selectedCatalogIds: ["hainan-coffee"],
+  });
+  s = await c.call(s, "mix-draft", {
+    cupId: "straight_300",
+    preferences: null,
+    portions: [{ materialId: "hainan-coffee", amountMl: 150 }],
+  });
+  s = await c.call(s, "simulations", { draftVersion: s.draft.version });
+  expect(s.result?.totalMl).toBe(150);
+  expect(s.imageId).toBeNull();
+});
+it("rejects AI invented materials and grams", async () => {
+  for (const portion of [
+    { materialId: "invented", amountMl: 100 },
+    { materialId: "a", amountMl: 0, amountGrams: 30 },
+  ]) {
     const c = setup({
       recognize: async () => [],
       estimateAttributes: async () => ({ items: [] }),
-      propose: async (s) => ({
-        portions: s.draft.portions.map((p, i) => ({
-          ...p,
-          amountMl: i === 0 ? 80 - step * 10 : 120 + step++ * 10,
-        })),
+      propose: async () => ({
+        portions: [portion],
         reason: "test",
         unusedReasons: {},
         unmetGoals: [],
       }),
     });
-    let s = await result(c);
-    for (const version of [1, 2]) {
-      const old = s.result!;
-      s = await c.call(s, "navigate", { target: "TASTE_FEEDBACK" });
-      s = await c.call(s, "taste-feedback", {
-        resultId: old.id,
-        recipeId: old.recipeId,
-        tasted: true,
-        consistency: "same",
-        deltas: { sweetness: -1, acidity: 0, body: 0, alcoholIntensity: 0 },
-        notes: "",
-      });
-      s = await c.call(s, "taste-proposals", { feedbackId: s.feedback!.id });
-      expect(s.result!.recipeVersion).toBe(version);
-      const request = {
-        requestId: randomUUID(),
-        expectedVersion: s.version,
-        proposalId: s.proposal!.id,
-      };
-      s = await c.service.execute(s.id, "accept-taste", request);
-      expect(s.result!.recipeVersion).toBe(version + 1);
-      expect(s.result!.parentRecipeId).toBe(old.recipeId);
-      expect(await c.service.execute(s.id, "accept-taste", request)).toEqual(s);
-    }
-  });
-  it("does not generate unchanged, uncertain, or foreign-baseline feedback", async () => {
-    const c = setup();
-    let s = await result(c);
-    s = await c.call(s, "navigate", { target: "TASTE_FEEDBACK" });
-    const body = {
-      resultId: s.result!.id,
-      recipeId: s.result!.recipeId,
-      tasted: true,
-      consistency: "same",
-      deltas: { sweetness: 0, acidity: 0, body: 0, alcoholIntensity: 0 },
-      notes: "",
-    };
-    await expect(
-      c.call(s, "taste-feedback", { ...body, resultId: randomUUID() }),
-    ).rejects.toMatchObject({ code: "PROPOSAL_STALE" });
-    s = await c.call(s, "taste-feedback", body);
-    await expect(
-      c.call(s, "taste-proposals", { feedbackId: s.feedback!.id }),
-    ).rejects.toMatchObject({ code: "NO_CHANGE" });
-    s = await c.call(s, "taste-feedback", { ...body, consistency: "uncertain" });
-    await expect(
-      c.call(s, "taste-proposals", { feedbackId: s.feedback!.id }),
-    ).rejects.toMatchObject({ code: "BASIS_UNCERTAIN" });
-  });
+    const s = await workbench(c);
+    await expect(c.call(s, "mix-proposals", { draftVersion: s.draft.version })).rejects.toThrow();
+  }
 });

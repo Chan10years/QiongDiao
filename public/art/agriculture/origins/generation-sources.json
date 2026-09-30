@@ -1,0 +1,71 @@
+{
+  "generator": "built-in image_gen",
+  "styleReference": "/art/agriculture/tea/shrub-reference.png",
+  "assets": [
+    {
+      "name": "coffee-branch",
+      "prompt": "One leafy coffee branch growing diagonally upward from bottom left toward upper right. Glossy broad green leaves, several exposed brown branch tips pointing right for separate draggable fruit attachments. NO berries or fruit, NO basket, no landscape. Large silhouette.",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a0f21f-df8f-7352-81e5-df9e5e70bcab\\exec-a4d3ad11-1433-403d-b1d0-237e1189ad6a.png"
+    },
+    {
+      "name": "coffee-cherry",
+      "prompt": "ONE ripe red coffee cherry, single oval glossy red fruit with tiny short brown stem on top, no leaves. Large centered isolated object.",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a0f21f-df8f-7352-81e5-df9e5e70bcab\\exec-1a7bc126-8fe0-4928-a2cf-9947170f0ab2.png"
+    },
+    {
+      "name": "coffee-bean",
+      "prompt": "ONE unroasted pale olive-green coffee bean seed, distinct central crease, isolated large centered object, no fruit or leaves.",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a0f21f-df8f-7352-81e5-df9e5e70bcab\\exec-7ed18170-928a-4dc1-a456-b81988cfc3a7.png"
+    },
+    {
+      "name": "coffee-grounds",
+      "prompt": "ONE small low mound of finely ground dark brown coffee powder, softly granular, broad oval footprint, isolated.",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a0f21f-df8f-7352-81e5-df9e5e70bcab\\exec-caffe245-0fd3-4dee-9bfd-1e16eee84c03.png"
+    },
+    {
+      "name": "coffee-roaster",
+      "prompt": "ONE small friendly teal and copper coffee roasting appliance, three quarter front view, big OPEN oval hopper centered at top, rounded copper roasting chamber below with a large dark glass viewing window, short feet, no text or controls. Opening clearly visible, no beans inside, no scenery.",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a0f21f-df8f-7352-81e5-df9e5e70bcab\\exec-24e3998c-7922-4256-a081-951795cf0a6c.png"
+    },
+    {
+      "name": "coffee-dripper",
+      "prompt": "ONE cream ceramic coffee dripper with subtle teal rim, open elliptical mouth seen slightly from above, white paper filter INSIDE, empty brown-free interior, conical body tapering down to short spout, flat support ring at bottom. NO cup, no coffee, no water, no stand.",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a0f21f-df8f-7352-81e5-df9e5e70bcab\\exec-1927d640-67f0-41b7-a9d2-ba54d295f7ad.png"
+    },
+    {
+      "name": "lychee-branch",
+      "prompt": "ONE leafy lychee tree branch growing diagonally from bottom left toward upper right, long narrow green leaflets, exposed brown twig ends on right for fruit attachments. NO fruit, no basket, no scene.",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a0f21f-df8f-7352-81e5-df9e5e70bcab\\exec-713601b5-31ec-4dcc-bfbc-b45c12e310a6.png"
+    },
+    {
+      "name": "lychee-cluster",
+      "prompt": "ONE hanging cluster of THREE ripe pink-red lychees with small connecting stems at top, clearly recognisable bumpy rind. No leaves, no basket. Compact isolated object.",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a0f21f-df8f-7352-81e5-df9e5e70bcab\\exec-68847edd-7a1b-4e2a-a9cb-1a7b8b9945e3.png"
+    },
+    {
+      "name": "lychee-shell",
+      "prompt": "ONE whole ripe lychee fruit, round red-pink bumpy rind, straight-on centered view, no leaves, no stem, no opening. It will be clipped into two halves in code.",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a0f21f-df8f-7352-81e5-df9e5e70bcab\\exec-1fb9b411-fa5c-45f7-93c2-d2d06dd41efe.png"
+    },
+    {
+      "name": "lychee-flesh",
+      "prompt": "ONE peeled lychee flesh, pearl-white translucent plump round shape, small opening at top with a hollow brownish cavity where seed was removed, no shell, no seed, isolated.",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a0f21f-df8f-7352-81e5-df9e5e70bcab\\exec-64c552ca-ba9c-48fa-9f68-d76f424e4a2c.png"
+    },
+    {
+      "name": "lychee-seed",
+      "prompt": "ONE smooth shiny dark chestnut-brown lychee seed, oval tapered shape, no shell or flesh, isolated.",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a0f21f-df8f-7352-81e5-df9e5e70bcab\\exec-f1931387-ac91-403d-ad8b-4f7c3d382c88.png"
+    },
+    {
+      "name": "lychee-juicer",
+      "prompt": "ONE small teal juicer appliance, three-quarter front view. Large OPEN top hopper, transparent central processing chamber, rounded teal base. A short spout extends LEFT from lower chamber into small integrated cream mesh filter. No fruit, juice, cup, labels, hands or backdrop. Opening must be accessible for pouring flesh in. Coherent simple friendly machine.",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a0f21f-df8f-7352-81e5-df9e5e70bcab\\exec-8affd090-d944-4c55-8fb4-b14bd0ec1849.png"
+    },
+    {
+      "name": "empty-basket",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a0f21f-df8f-7352-81e5-df9e5e70bcab\\exec-c6f3af0b-0c5a-41f9-9a1e-5dbe08ae474e.png",
+      "prompt": "Remove all leaves and contents from the existing tea basket. Preserve shape and viewpoint; transparent background."
+    }
+  ]
+}

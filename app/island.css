@@ -16,8 +16,8 @@
   --island-paper: #fffced;
   --island-mint: #cef3e6;
   --island-muted: #477478;
-  --island-body: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
-  --island-display: "Douyin Sans", "Noto Sans SC", sans-serif;
+  --island-body: var(--font-app);
+  --island-display: var(--font-app);
   color: var(--island-ink);
   font-family: var(--island-body);
   font-size: 16px;
@@ -1364,7 +1364,6 @@
   min-width: 0;
   min-height: 0;
   position: relative;
-  animation: stage-enter 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 /* The foreground tabletop follows the cup's resting plane, independent of the sheet. */
 .scene-stage::before {
@@ -1378,9 +1377,11 @@
   border-radius: 50% 50% 0 0 / 90px 90px 0 0;
   border-top: 6px solid #d7f4df;
   background: #b5e7d4;
+  animation: tabletop-enter 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .scene-stage > * {
   position: relative;
+  animation: stage-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) 600ms both;
 }
 .island-scene .island-header {
   position: relative;
@@ -1474,7 +1475,7 @@
   border-radius: 22px 22px 14px 14px;
   background: #e0f7ec;
   box-shadow: 0 -4px 22px #0c635a14;
-  animation: sheet-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  animation: tabletop-enter 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .island-app .sheet-handle {
   flex: 0 0 44px;
@@ -1691,6 +1692,310 @@
   border: 0;
   background: none;
 }
+/* Material selection uses one compact hierarchy inside the existing bottom sheet. */
+.selection-page .scene-panel {
+  background: #fffced;
+  border-color: #62aaa0;
+}
+.selection-page .sheet-heading {
+  flex: 0 0 auto;
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 20px;
+  background: #eef5df;
+  border-bottom: 1px solid #d1dfc4;
+}
+.selection-page .scene-panel-scroll {
+  padding: 16px;
+  scrollbar-gutter: auto;
+  scrollbar-width: thin;
+}
+.selection-section + .selection-section {
+  margin-top: 18px;
+}
+.selection-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.selection-page .selection-section-heading h2 {
+  font-size: 17px;
+}
+.selection-section-heading > span {
+  color: #63827b;
+  font-size: 11px;
+}
+.selection-page .recommendation-grid {
+  grid-template-columns: 1fr;
+  gap: 9px;
+  margin: 0;
+}
+.island-app.selection-page .recommendation-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 22px;
+  gap: 12px;
+  min-height: 96px;
+  padding: 8px 12px 8px 8px;
+  border: 1.5px solid #c9dbbd;
+  border-radius: 18px;
+  background: #f4f4df;
+  text-align: left;
+  box-shadow: none;
+}
+.selection-page .recommendation-card[aria-pressed="true"] {
+  border-color: #188781;
+  background: #e2f1d9;
+}
+.selection-page .selection-drink-art {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: #fffbed;
+}
+.selection-drink-art img {
+  width: 82px;
+  height: 72px;
+  max-width: none;
+  object-fit: contain;
+}
+.selection-page .selection-drink-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.selection-drink-copy strong {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.selection-drink-copy small {
+  color: #65817b;
+  line-height: 1.4;
+}
+.selection-page .recommendation-card[data-origin="true"] .selection-drink-copy {
+  padding-bottom: 20px;
+}
+.selection-page .selection-origin {
+  position: absolute;
+  left: 98px;
+  bottom: 10px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #e9dba6;
+  color: #736233;
+  font-size: 10px;
+}
+.selection-check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #87afa0;
+  border-radius: 50%;
+  background: #fffced;
+  color: #fffced;
+}
+[aria-pressed="true"] > .selection-check {
+  border-color: #16867f;
+  background: #16867f;
+}
+.selection-add-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.selection-page .selection-add-actions > button {
+  min-height: 46px;
+  padding: 9px 8px;
+  gap: 7px;
+  border: 1.5px solid #9fbfaf;
+  border-radius: 14px;
+  background: #fffef5;
+  font-size: 14px;
+}
+.selection-personal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.selection-personal-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #e7efdb;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.selection-page .selection-actions {
+  margin-top: 18px;
+}
+.selection-page .selection-actions > button {
+  width: 100%;
+  border-radius: 16px;
+  font-size: 16px;
+}
+.selection-page .selection-actions > button:not(.primary) {
+  border-color: transparent;
+  background: transparent;
+  font-size: 13px;
+}
+.selection-page .selection-footnote {
+  margin: 10px 0 0;
+  color: #78867a;
+  font-size: 10px;
+  text-align: center;
+  line-height: 1.6;
+}
+.selection-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #eff1dc;
+  font-size: 13px;
+}
+.selection-empty a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #007d89;
+}
+.selection-recipes > button {
+  width: 100%;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.result-page .scene-panel {
+  background: #fffced;
+  border-color: #62aaa0;
+}
+.result-page .sheet-handle {
+  background: #eef5df;
+  border-bottom-color: #d1dfc4;
+}
+.result-page .scene-panel-scroll {
+  padding: 14px 16px;
+  scrollbar-width: thin;
+  scrollbar-gutter: auto;
+}
+.result-page .result-information > section {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+.result-page .result-information h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.result-page .result-information .result-origin {
+  margin: 0 0 12px;
+  color: #628078;
+  font-size: 11px;
+}
+.result-page .result-information .result-flavor-card {
+  padding: 12px 14px;
+  background: #edf2dd;
+  border-radius: 16px;
+}
+.result-page .flavor-tags {
+  gap: 6px;
+  margin: 8px 0;
+}
+.result-page .flavor-tags > span {
+  padding: 3px 10px;
+  background: #d3e8ce;
+  font-size: 12px;
+  color: #26736b;
+}
+.result-page .result-estimate-note {
+  margin: 0;
+  color: #647e72;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.result-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.result-section-heading > span {
+  font-size: 12px;
+  color: #628078;
+  white-space: nowrap;
+}
+.result-page .result-portions > div {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) auto 48px;
+  gap: 10px;
+  min-height: 60px;
+  padding: 12px 0 20px;
+  border: 0;
+  font-size: 14px;
+}
+.result-page .result-portions > div::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7px;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(to right, #409c88 var(--portion-share), #e3e9d5 var(--portion-share));
+}
+.result-page .result-portions strong {
+  white-space: nowrap;
+}
+.result-page .result-portions > div > span:last-child {
+  font-size: 12px;
+  color: #648178;
+}
+.result-page .result-information .result-abv {
+  display: flex;
+  justify-content: space-between;
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: #648178;
+}
+.result-abv strong {
+  color: #236e69;
+}
+.result-page .result-information .island-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+.result-page .result-information .island-actions > button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  font-size: 13px;
+  gap: 6px;
+  border-width: 1.5px;
+}
+.result-page .result-information .island-actions > .primary {
+  grid-column: 1 / -1;
+  font-size: 16px;
+}
+.result-page .result-information .island-actions svg {
+  width: 18px;
+  height: 18px;
+}
 .scene-panel .taste-content details {
   margin-top: 12px;
 }
@@ -1722,6 +2027,14 @@
   to {
     transform: translateX(0);
     opacity: 1;
+  }
+}
+@keyframes tabletop-enter {
+  from {
+    transform: translateY(100dvh);
+  }
+  to {
+    transform: translateY(0);
   }
 }
 @keyframes cup-exit-left {

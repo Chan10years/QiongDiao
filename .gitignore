@@ -2,6 +2,9 @@ node_modules/
 .next/
 .next-e2e/
 .next-e2e-*/
+.next-agriculture-build/
+.next-tea-packing/
+.next-tea-reference/
 out/
 dist/
 coverage/

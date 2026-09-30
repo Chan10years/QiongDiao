@@ -1,6 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
+import { CircleLink } from "../agriculture/circle-transition";
 import {
   ArrowLeft,
   ArrowRight,
@@ -24,6 +25,7 @@ export function IslandHome({
   onSaveAiConfig,
   onResetAiConfig,
   children,
+  presetName,
 }: {
   capture: boolean;
   hasPhoto: boolean;
@@ -34,6 +36,7 @@ export function IslandHome({
   onSaveAiConfig: (config: VirtualAiConfig) => void;
   onResetAiConfig: () => void;
   children?: ReactNode;
+  presetName?: string;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [startAfterSettings, setStartAfterSettings] = useState(false);
@@ -52,9 +55,15 @@ export function IslandHome({
       <div className="island-background" aria-hidden="true" />
       <header className="home-brand">
         <h1>{capture ? "拍下你的饮品" : "海南风味"}</h1>
+        {presetName && <p className="farm-origin">来自农园：{presetName}</p>}
         {!capture && <Waves size={36} />}
       </header>
       {!capture && (
+        <CircleLink href="/" className="farm-home-map">
+          返回农业地图
+        </CircleLink>
+      )}
+      {(!capture || presetName) && (
         <button
           className="home-settings"
           data-configured={Boolean(aiConfig)}

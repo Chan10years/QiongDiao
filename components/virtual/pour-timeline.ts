@@ -1,4 +1,4 @@
-import type { Portion } from "@/src/domain/virtual/model";
+import { portionAmount, preparationPortions, type Portion } from "@/src/domain/virtual/model";
 
 export const POUR_STEP_MS = 3000;
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -8,8 +8,10 @@ const smooth = (value: number) => {
   return t * t * t * (t * (t * 6 - 15) + 10);
 };
 export function pourFrame(portions: Portion[], initial: Portion[], elapsed: number) {
-  const base = new Map(initial.map((p) => [p.materialId, p.amountMl]));
-  const steps = portions.filter((p) => p.amountMl > (base.get(p.materialId) ?? 0));
+  const base = new Map(initial.map((p) => [p.materialId, portionAmount(p)]));
+  const steps = preparationPortions(portions).filter(
+    (p) => portionAmount(p) > (base.get(p.materialId) ?? 0),
+  );
   const index = Math.min(Math.floor(elapsed / POUR_STEP_MS), steps.length);
   const time = elapsed % POUR_STEP_MS;
   const done = index === steps.length;
@@ -44,9 +46,9 @@ export function pourFrame(portions: Portion[], initial: Portion[], elapsed: numb
       ...p,
       amountMl:
         order < 0 || order < index
-          ? p.amountMl
+          ? portionAmount(p)
           : order === index
-            ? start + (p.amountMl - start) * fraction
+            ? start + (portionAmount(p) - start) * fraction
             : start,
     };
   });

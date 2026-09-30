@@ -1,20 +1,18 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getExperience } from "../agriculture/experience-client";
+import Link from "next/link";
 import { X } from "lucide-react";
 import { FLOW_VERSION, type VirtualSession } from "@/src/domain/virtual/model";
 import { IslandHome } from "./home";
 import { Scene } from "./scene";
 import { Capture, Confirm, Selection } from "./capture-confirm";
 import { Workbench } from "./workbench";
-import { ResultView, TasteView } from "./result-taste";
+import { ResultView } from "./result-taste";
 import { VirtualAiConfigSchema, type VirtualAiConfig } from "@/src/domain/virtual/ai-config";
+import { getFarmPreset, type PresetId } from "@/src/domain/agriculture/presets";
 const AI_CONFIG_STORAGE_KEY = "virtual-ai-config";
-const aiActions = new Set([
-  "recognition",
-  "estimate-attributes",
-  "mix-proposals",
-  "taste-proposals",
-]);
+const aiActions = new Set(["recognition", "estimate-attributes", "mix-proposals"]);
 export type Execute = (action: string, body?: Record<string, unknown>) => Promise<VirtualSession>;
 export class ClientError extends Error {
   constructor(
@@ -25,8 +23,10 @@ export class ClientError extends Error {
     super(message);
   }
 }
-export function VirtualSessionClient({ id }: { id?: string }) {
-  const [entered, setEntered] = useState(Boolean(id));
+export function VirtualSessionClient({ id, presetId }: { id?: string; presetId?: PresetId }) {
+  const sceneRoot = useRef<HTMLDivElement>(null);
+  const [entered, setEntered] = useState(true);
+  const autoStarted = useRef(false);
   const startRequest = useRef<string | null>(null);
   const starting = useRef(false);
   const [session, setSession] = useState<VirtualSession | null>(null);
@@ -99,14 +99,31 @@ export function VirtualSessionClient({ id }: { id?: string }) {
         throw new ClientError(body.error.message, body.error.code, body.error.details);
       }
       pending.current.delete(key);
-      // The result view reads this on mount, so record accepted V2+ playback before publishing it.
-      if (action === "accept-taste" && body.data.state === "RESULT" && body.data.result)
-        sessionStorage.setItem(`animate:${body.data.id}`, body.data.result.id);
+      if (
+        current.current?.state !== body.data.state &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        const layers = sceneRoot.current?.querySelectorAll<HTMLElement>(
+          ".scene-stage, .scene-panel",
+        );
+        // Table and controls leave together; keep both mounted until they clear the viewport.
+        const exits = Array.from(layers ?? [], (layer) =>
+          layer.animate([{ transform: "translateY(0)" }, { transform: "translateY(100dvh)" }], {
+            duration: 450,
+            easing: "cubic-bezier(0.55, 0, 0.85, 0.4)",
+            fill: "forwards",
+          }),
+        );
+        if (exits.length) {
+          await Promise.all(exits.map((exit) => exit.finished.catch(() => {})));
+          requestAnimationFrame(() => exits.forEach((exit) => exit.cancel()));
+        }
+      }
       return receive(body.data);
     },
     [aiConfig, receive, refresh],
   );
-  const run = async (operation: () => Promise<unknown>) => {
+  const run = useCallback(async (operation: () => Promise<unknown>) => {
     setBusy(true);
     setError("");
     try {
@@ -116,8 +133,8 @@ export function VirtualSessionClient({ id }: { id?: string }) {
     } finally {
       setBusy(false);
     }
-  };
-  async function start() {
+  }, []);
+  const start = useCallback(async () => {
     if (starting.current || busy) return;
     setEntered(true);
     if (session) return;
@@ -125,10 +142,16 @@ export function VirtualSessionClient({ id }: { id?: string }) {
     await run(async () => {
       try {
         startRequest.current ??= crypto.randomUUID();
+        const experience = await getExperience();
         const response = await fetch("/api/virtual/sessions", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ requestId: startRequest.current, flowVersion: FLOW_VERSION }),
+          body: JSON.stringify({
+            requestId: startRequest.current,
+            flowVersion: FLOW_VERSION,
+            experienceId: experience.id,
+            ...(presetId ? { presetId } : {}),
+          }),
         });
         const body = await response.json();
         if (!response.ok) throw new Error(body.error.message);
@@ -140,27 +163,45 @@ export function VirtualSessionClient({ id }: { id?: string }) {
         starting.current = false;
       }
     });
-  }
-  if (!session && id)
+  }, [busy, session, run, presetId, receive]);
+  useEffect(() => {
+    // The finished preset is already the user's start action; do not add another entry screen.
+    if (!id && !autoStarted.current) {
+      autoStarted.current = true;
+      void start();
+    }
+  }, [presetId, id, start]);
+  if (!session)
     return (
       <Scene title="海南风味">
         <div className="empty-state" role="status">
           {error || "正在载入调饮台"}
-          {error && <button onClick={() => run(refresh)}>重试</button>}
+          {error && <button onClick={() => (id ? run(refresh) : start())}>重试</button>}
         </div>
+      </Scene>
+    );
+  if (session?.recoveryRequired)
+    return (
+      <Scene title="重新选择液体">
+        <p>旧记录已保留，其中包含旧版材料或配方。请开始新的液体调饮。</p>
+        <Link className="farm-primary" href="/mix">
+          重新选择材料
+        </Link>
+        <Link href="/">返回地图</Link>
       </Scene>
     );
   const props = { session: session!, execute, busy, run };
   return (
-    <>
+    <div ref={sceneRoot} className="virtual-session-shell">
       {(!session || session.state === "SCAN") && (
         <IslandHome
+          presetName={getFarmPreset(session?.presetId ?? presetId)?.name}
           capture={entered}
           hasPhoto={Boolean(session?.imageId)}
           busy={busy || Boolean(session && session.state !== "SCAN")}
           onStart={start}
           onBack={() => {
-            setEntered(false);
+            run(() => execute("navigate", { target: "LOCAL_SELECTION" }));
             setError("");
           }}
           aiConfig={aiConfig}
@@ -185,9 +226,7 @@ export function VirtualSessionClient({ id }: { id?: string }) {
       {session?.state === "LOCAL_SELECTION" && <Selection {...props} />}
       {session?.state === "WORKBENCH" && <Workbench {...props} />}
       {session?.state === "RESULT" && <ResultView {...props} />}
-      {(session?.state === "TASTE_FEEDBACK" || session?.state === "TASTE_PROPOSAL") && (
-        <TasteView {...props} />
-      )}
+
       {error && (
         <aside className="island-toast" role="alert">
           <span>{error}</span>
@@ -229,7 +268,7 @@ export function VirtualSessionClient({ id }: { id?: string }) {
           </section>
         </div>
       )}
-    </>
+    </div>
   );
 }
 export interface ScreenProps {

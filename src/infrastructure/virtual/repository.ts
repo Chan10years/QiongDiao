@@ -1,3 +1,7 @@
+import { drinkRecipes, type DrinkRecipe } from "@/src/domain/agriculture/experience";
+import { normalizeSession } from "@/src/domain/virtual/compatibility";
+import { ExperienceStore } from "./experience-store";
+import { drinkCatalog, recommendDrinks } from "@/src/domain/virtual/catalog";
 import { and, eq, isNull } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { fingerprintRequest } from "@/src/application/idempotency";
@@ -10,17 +14,32 @@ import {
   virtualSessions,
 } from "@/src/infrastructure/db/schema";
 import type { VirtualRepository } from "@/src/repositories/virtual-repository";
+import type { PresetId } from "@/src/domain/agriculture/presets";
 
 export class DrizzleVirtualRepository implements VirtualRepository {
-  constructor(private db: AppDatabase) {}
+  constructor(
+    private db: AppDatabase,
+    private recipes: readonly DrinkRecipe[] = drinkRecipes,
+  ) {}
   get(id: string): VirtualSession {
     const row = this.db.select().from(virtualSessions).where(eq(virtualSessions.id, id)).get();
     if (!row) throw new VirtualError("NOT_FOUND", "找不到这次调饮。", 404);
-    return JSON.parse(row.snapshotJson);
+    return normalizeSession(JSON.parse(row.snapshotJson), this.recipes);
   }
-  create(requestId: string): VirtualSession {
+  getRecipeUnlocks(experienceId?: string) {
+    return experienceId ? new ExperienceStore(this.db).get(experienceId).recipeIds : [];
+  }
+  getUnlocks(experienceId?: string) {
+    return experienceId ? new ExperienceStore(this.db).get(experienceId).liquidIds : [];
+  }
+  create(requestId: string, presetId?: PresetId, experienceId?: string): VirtualSession {
     return this.db.transaction((tx) => {
-      const fingerprint = fingerprintRequest({ operation: "create", flowVersion: FLOW_VERSION });
+      const fingerprint = fingerprintRequest({
+        operation: "create",
+        experienceId,
+        flowVersion: FLOW_VERSION,
+        ...(presetId ? { presetId } : {}),
+      });
       const existing = tx
         .select()
         .from(virtualRequests)
@@ -29,19 +48,22 @@ export class DrizzleVirtualRepository implements VirtualRepository {
       if (existing) {
         if (existing.fingerprint !== fingerprint || !existing.responseJson)
           throw new VirtualError("IDEMPOTENCY_KEY_REUSED", "请求标识已被使用。", 409);
-        return JSON.parse(existing.responseJson);
+        return normalizeSession(JSON.parse(existing.responseJson), this.recipes);
       }
       const session: VirtualSession = {
         id: randomUUID(),
+        ...(presetId ? { presetId } : {}),
         flowVersion: FLOW_VERSION,
         version: 0,
-        state: "SCAN",
+        state: "LOCAL_SELECTION",
+        availableRecipeIds: this.getRecipeUnlocks(experienceId),
+        experienceId,
         snapshotId: randomUUID(),
         candidates: [],
         confirmed: [],
         materials: [],
         recommendationSetId: randomUUID(),
-        recommendations: [],
+        recommendations: recommendDrinks(drinkCatalog, [], this.getUnlocks(experienceId)),
         draft: {
           version: 0,
           cupId: "straight_300",
@@ -90,7 +112,7 @@ export class DrizzleVirtualRepository implements VirtualRepository {
         if (existing.fingerprint !== fingerprint)
           throw new VirtualError("IDEMPOTENCY_KEY_REUSED", "同一请求标识不能用于不同内容。", 409);
         if (existing.responseJson)
-          return { replay: JSON.parse(existing.responseJson) as VirtualSession };
+          return { replay: normalizeSession(JSON.parse(existing.responseJson)) };
         if (existing.expiresAt > Date.now())
           throw new VirtualError("REQUEST_IN_PROGRESS", "这次操作仍在处理中，请稍后重试。", 409);
         tx.delete(virtualRequests).where(eq(virtualRequests.requestId, requestId)).run();

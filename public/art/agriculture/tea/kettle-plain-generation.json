@@ -1,0 +1,6 @@
+{
+  "mode": "reference-edit",
+  "reference": "kettle-large-reference.png",
+  "output": "kettle-plain-reference.png",
+  "prompt": "Edit the provided kettle sprite with one strictly local change: REMOVE the dark green two-leaf botanical emblem and stem from the porcelain body completely. Reconstruct the plain pale celadon glaze, matching the surrounding flat celadon shading and highlights seamlessly. Preserve the exact object silhouette, all handle and lid and spout geometry, colors, outlines, scale, exact transparent margins and canvas dimensions. Do not change anything else. No new ornament or symbol. Transparent background retained."
+}

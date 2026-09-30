@@ -1,0 +1,63 @@
+{
+  "mode": "Built-in imagegen, reference editing, transparent raster sprites",
+  "reference": "codex-clipboard-a2ca65ae-ce0c-4240-ae84-1ed67b6d5e5c.png",
+  "artboard": [862, 1824],
+  "commonPrompt": "Match the approved reference's clean flat cartoon shapes, colors and geometry. No UI text, icons, cursor or new items.",
+  "assets": [
+    {
+      "name": "backdrop-reference",
+      "transparent": false,
+      "prompt": "Produce ONLY the clean full portrait environmental background from the reference, aspect 862:1824. Preserve exact original positions: dark green top corner canopy, pale cyan sky, white clouds, yellow sun at (80%,28.5%), teal mountain horizon around y36%, distant palm shore y43%, turquoise water from y46% to60%, yellow sandy ground below y64%. Remove ALL title, back button, speech bubble, bird and its perch branch and flower, the entire large left tea shrub, detached central leaf, pointer, basket, and bottom blurred foreground. Seamlessly fill those removed regions with matching sky/lake/sand. Keep the environmental top corner canopy. Full bleed. All background design at same coordinates as reference.",
+      "generated": "exec-44ec28a6-a01d-4e13-9253-45d36ab19059.png",
+      "revision": {
+        "prompt": "Preserve background; add middle-distance near-shore rounded green shrubs from reference at y1000..1190 right and y1060..1290 left, between water and sand. No other objects or UI.",
+        "generated": "exec-31119e69-eebd-414f-8039-ecfef16974d8.png"
+      }
+    },
+    {
+      "name": "bird-reference",
+      "transparent": true,
+      "prompt": "Extract ONLY the warm brown and cream bird sitting at upper right of reference. Left-facing open yellow beak, brown wing and tail extending down-right, cream belly, brown feet. Same silhouette and simple cartoon strokes, no species details added. Remove branch, flower, leaves, sky, text and everything else. Transparent background, tightly framed bird centered with 4% padding, preserve original left facing pose.",
+      "generated": "exec-afc5d739-ee11-41f6-9d4c-6c3d38845081.png"
+    },
+    {
+      "name": "perch-reference",
+      "transparent": true,
+      "prompt": "Extract ONLY the branch the bird stands on at upper right, including its surrounding green leaves and pink hibiscus flower at right edge. Remove bird, all other content and background. Faithfully replicate that downward-right diagonal brown woody perch, small green leaves hanging down and reaching left, one pink flower at right. Transparent background. Tight crop around asset with 3% padding; branch enters from right edge. The branch and flower must match reference exactly.",
+      "generated": "exec-0aa5698f-5b5e-414a-b87b-082591ea4e1b.png",
+      "revision": {
+        "prompt": "Remove all colored glow, haze, halos and cast shadow outside the hard illustrated silhouette. Preserve object geometry, colors and full canvas. Fully transparent exterior, crisp alpha edge.",
+        "generated": "exec-8e1391c8-30df-49a0-8d0f-24b7a8a41112.png"
+      }
+    },
+    {
+      "name": "shrub-reference",
+      "transparent": true,
+      "prompt": "Extract ONLY the large LEFT side tea shrub from the reference: golden brown branching stems rising diagonally from bottom-left, many large smooth pointed green leaves in forest teal and fresh lime, thick simple leaf veins. Preserve its exact silhouette and placement in original full 862:1824 portrait canvas: shrub occupies x0..57%, y24%..87%, rooted at left bottom y86%; large middle rightmost leaf at x29..57%, y48..56%; all rest of canvas transparent. Remove backdrop, basket, bird, UI and the isolated leaf near x60%,y58%. Do NOT include the bottom blurred foreground leaves. Keep transparent canvas around this isolated left shrub, same composition and coordinates. No ground shadow.",
+      "generated": "exec-1ba5eb1b-6c4d-4f0f-860b-1c4241a8566b.png"
+    },
+    {
+      "name": "pick-leaf-reference",
+      "transparent": true,
+      "prompt": "Extract ONLY the single diagonal pointed dark green tea leaf at (60%,58%) of reference, above basket, behind the drawn hand. Reconstruct the part covered by the hand cleanly. Leaf points upper-left with stem/lower tip lower-right, emerald green broad almond blade, lime green central vein and about 5 simple veins. Preserve exact leaf orientation and style. Remove pointer, hand, rays, all background and other leaves. Transparent background; tight square crop with 5% padding. One leaf only.",
+      "generated": "exec-6b3bb997-8b18-46f7-8f90-abd84867c17f.png"
+    },
+    {
+      "name": "foreground-reference",
+      "transparent": true,
+      "prompt": "Reconstruct ONLY the dark-green and lime foreground tea bushes from very bottom of reference, same shapes but SHARP, NO BLUR (will be blurred in app). Full 862:1824 portrait transparent canvas. Keep all pixels transparent above y84%. Left foreground leafy cluster from x0..57% at y84..100%; lower-right cluster x65..100% at y91..100%. Large softly curved but crisp flat cartoon leaves with a few simple veins. Keep those original positions and cut off at bottom/side edges. Remove entire background, main side tea shrub, basket, text and all other content. No shadows behind shapes.",
+      "generated": "exec-82db0b27-6926-41ff-8ee2-d6c09ab1553b.png"
+    },
+    {
+      "name": "basket-reference",
+      "transparent": true,
+      "prompt": "Extract ONLY the woven yellow bamboo basket at bottom-right of reference INCLUDING the two resting dark green leaves inside it. Same camera, oval opening, golden bands, dark brown outlines, basket cropped at right of reference. Remove all background and other content. Transparent background. Tight crop with 3% padding. Preserve relative leaf positions within basket and all basket geometry. No text or pointer.",
+      "generated": "exec-c2465204-4c7c-4eaa-b480-dccbc33402bd.png",
+      "revision": {
+        "prompt": "Remove all colored glow, haze, halos and cast shadow outside the hard illustrated silhouette. Preserve object geometry, colors and full canvas. Fully transparent exterior, crisp alpha edge.",
+        "generated": "exec-9edfc485-9f1e-4627-8fee-6196c04e7d6a.png"
+      }
+    }
+  ],
+  "rendering": "CSS applies Gaussian blur(7px) to the crisp foreground. SVG only positions bitmap layers, clips occlusion and filters exposed leaf edge."
+}

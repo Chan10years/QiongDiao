@@ -30,6 +30,8 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
       expectedVersion,
       { action: "upload", digest: fingerprintRequest(bytes.toString("base64")) },
       async (s) => {
+        if (s.recoveryRequired)
+          throw new VirtualError("SESSION_RESTART_REQUIRED", "请重新选择液体开始调饮。", 409);
         if (s.state !== "SCAN") throw new VirtualError("INVALID_STATE", "请先返回拍照页。", 409);
         await validateImage(
           { filename: file.name, declaredMime: file.type, bytes },
@@ -41,21 +43,10 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
         await writeFile(path.join(env.UPLOAD_DIR, key), image.bytes, { flag: "wx" });
         repository.saveImage(sessionId, id, key);
         s.imageId = id;
-        // A replacement photo starts a new recognition chain; old ingredients must not survive it.
-        s.candidates = [];
-        s.confirmed = [];
-        s.materials = [];
-        s.recommendations = [];
+        // New photos supplement confirmed drinks; replace only unconfirmed candidates.
+        s.candidates = structuredClone(s.confirmed);
         s.snapshotId = randomUUID();
-        s.recommendationSetId = randomUUID();
-        s.draft = {
-          version: s.draft.version + 1,
-          cupId: "straight_300",
-          portions: [],
-          preferences: null,
-          source: "manual",
-          proposalId: null,
-        };
+        s.draft.version++;
         s.result = null;
         s.proposal = null;
         s.feedback = null;

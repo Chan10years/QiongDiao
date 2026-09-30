@@ -429,7 +429,12 @@ export const virtualImages = sqliteTable("virtual_images", {
     .references(() => virtualSessions.id),
   objectKey: text("object_key").notNull(),
 });
+export const experienceSessions = sqliteTable("experience_sessions", {
+  id: text("id").primaryKey(),
+  snapshotJson: text("snapshot_json").notNull(),
+});
 export const schema = {
+  experienceSessions,
   virtualSessions,
   virtualRequests,
   virtualResults,

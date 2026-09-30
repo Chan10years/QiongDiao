@@ -1,0 +1,17 @@
+{
+  "mode": "built-in imagegen reference extraction",
+  "assets": [
+    {
+      "name": "packing-shrubs",
+      "reference": "C:/Users/24175/AppData/Local/Temp/codex-clipboard-c1b73135-884d-4317-be7e-e2b3556eaacf.png",
+      "prompt": "Extract only the framing vegetation IMMEDIATELY BEHIND THE TABLE. Exact full original 862x1824 portrait canvas. Left: big emerald pointed leaves and one pink hibiscus flower at x0..315,y695..960. Right: dark green pointed leaf tips at x780..862,y815..960. Also retain low rounded near-shore bushes stretching between them at y840..960. Keep all vegetation exactly in those coordinates; above y690 and below y1000 fully transparent. Remove table, tray, rack, balls, lake, mountains, UI, screenshot margins and all other objects. Clean flat cartoon art of image1. Image2 is a close view of the vegetation wanted. No halos or external shadows, no blur.",
+      "generated": "exec-d01039bc-53d6-40ea-a673-cd18d1d71c6d.png"
+    },
+    {
+      "name": "packing-foreground",
+      "reference": "C:/Users/24175/AppData/Local/Temp/codex-clipboard-85dd988e-63db-4ad5-b920-5de2b9809a8d.png",
+      "prompt": "Extract ONLY the crisp large teal/emerald leaves at BOTTOM LEFT of the first full portrait reference, also shown close-up in image2. Two broad pointed cartoon tea leaves, simple bright green veins, cropped off left/bottom frame. Exact full862x1824 portrait canvas: leaf1 x0..190,y1490..1700, leaf2 x0..380,y1640..1824. Everything else fully transparent. Preserve these precise positions and shapes. Remove table, tray, strips, background, screenshot margins and UI. NO right-side leaves, NO BLUR, crisp flat vector-like artwork, NO shadows/halos.",
+      "generated": "exec-b02ae483-6400-472e-8069-743252529d81.png"
+    }
+  ]
+}

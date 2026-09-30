@@ -12,6 +12,7 @@ export function Scene({
   visual,
   collapsedContent,
   panelTitle = "饮品信息",
+  collapsible = true,
   collapsed: controlledCollapsed,
   onCollapsedChange,
   locked = false,
@@ -25,12 +26,13 @@ export function Scene({
   visual?: ReactNode;
   collapsedContent?: ReactNode;
   panelTitle?: string;
+  collapsible?: boolean;
   collapsed?: boolean;
   onCollapsedChange?: (value: boolean) => void;
   locked?: boolean;
 }) {
   const [localCollapsed, setCollapsed] = useState(false);
-  const collapsed = controlledCollapsed ?? localCollapsed;
+  const collapsed = collapsible && (controlledCollapsed ?? localCollapsed);
   const panelId = useId();
   const scroll = useRef<HTMLDivElement>(null);
   const scrollTop = useRef(0);
@@ -83,22 +85,26 @@ export function Scene({
           )}
         </div>
         <div className="scene-panel">
-          <button
-            className="sheet-handle"
-            aria-expanded={!collapsed}
-            aria-controls={panelId}
-            aria-label={collapsed ? "展开操作面板" : "收起操作面板"}
-            title={collapsed ? "展开操作面板" : "收起操作面板"}
-            onClick={() => {
-              if (scroll.current) scrollTop.current = scroll.current.scrollTop;
-              setCollapsed(!collapsed);
-              onCollapsedChange?.(!collapsed);
-            }}
-          >
-            <span className="sheet-grip" aria-hidden="true" />
-            <span>{panelTitle}</span>
-            {collapsed ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-          </button>
+          {collapsible ? (
+            <button
+              className="sheet-handle"
+              aria-expanded={!collapsed}
+              aria-controls={panelId}
+              aria-label={collapsed ? "展开操作面板" : "收起操作面板"}
+              title={collapsed ? "展开操作面板" : "收起操作面板"}
+              onClick={() => {
+                if (scroll.current) scrollTop.current = scroll.current.scrollTop;
+                setCollapsed(!collapsed);
+                onCollapsedChange?.(!collapsed);
+              }}
+            >
+              <span className="sheet-grip" aria-hidden="true" />
+              <span>{panelTitle}</span>
+              {collapsed ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+            </button>
+          ) : (
+            <div className="sheet-heading">{panelTitle}</div>
+          )}
           {collapsed ? (
             <div id={panelId} className="scene-panel-peek">
               {collapsedContent ?? <p>{subtitle ?? title}</p>}

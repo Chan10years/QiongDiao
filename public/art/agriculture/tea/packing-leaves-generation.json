@@ -1,0 +1,19 @@
+{
+  "mode": "reference-edit",
+  "reference": "codex-clipboard-429884a1-69e5-48f2-9323-0b5ac7a924d2.png",
+  "assets": [
+    {
+      "file": "packing-leaves-reference.png",
+      "prompt": "Extract ONLY the exact pair of broad unfolded green leaves on the LEFT of the reference. Both leaves share the left base: rear leaf points upper-right; front leaf has a gently lifted curled left edge, spans diagonally and points lower-right. Faithfully preserve the broad simple shapes, a few pale green veins, muted medium greens, subtle flat color patches, dark green outline. Reconstruct where the hand covers the left base. Remove hand, orange rays, basket, ball, all backdrop and shadow. NO extra leaves or stems. Transparent background, tight landscape crop around the leaf pair with 4 percent padding. Flat clean cartoon sprite, NOT intricate shiny foliage."
+    },
+    {
+      "file": "packing-ball-unbound.png",
+      "prompt": "Extract ONLY the EXACT green spherical tea bundle on the RIGHT of the reference. About 7 or 8 broad simple overlapping folded leaves, round slightly irregular compact silhouette, an olive green broad leaf facing front, muted forest green shadows at lower left, simple few vein strokes. NO string, NO binding bands. Match reference geometry, folds, colors, line weight and simpler matte flat-cartoon style precisely. Remove tray, other leaves, hand and background entirely. Square transparent canvas with 6 percent uniform padding. Center the ball, do not add intricate leaves, glossy highlights or texture."
+    },
+    {
+      "file": "packing-ball-bound.png",
+      "reference": "packing-ball-unbound.png",
+      "prompt": "Edit this exact tea ball sprite by ADDING ONLY pale warm straw-yellow binding strips. Preserve the exact existing green tea ball silhouette, all leaf positions, colors, outlines, object scale, square canvas and padding. Two narrow bamboo/straw bands wrap vertically and diagonally around the ball and cross at a small tidy knot at the top front. The bands curve naturally over the round bundle, with darker ochre edge strokes and simple flat highlights in the same cartoon style. No dangling loop, no extra leaves, no background or shadow. Do not redraw or rearrange the ball: this is the bound state of the same sprite for a frontend animation. Keep transparent background and same 1280x1280 frame."
+    }
+  ]
+}

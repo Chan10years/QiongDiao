@@ -33,14 +33,17 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
           imageId: p.imageId,
         },
         async (s) => {
+          if (s.recoveryRequired)
+            throw new VirtualError("SESSION_RESTART_REQUIRED", "请重新选择液体开始调饮。", 409);
           if (s.state !== "SCAN" || s.imageId !== p.imageId)
             throw new VirtualError("INVALID_STATE", "照片已变化，请重新识别。", 409);
           const bytes = await readFile(
             path.join(env.UPLOAD_DIR, repository.findImage(sessionId, p.imageId)),
           );
-          s.candidates = await providerFor(p.aiConfig).recognize(
+          const recognized = await providerFor(p.aiConfig).recognize(
             `data:image/jpeg;base64,${bytes.toString("base64")}`,
           );
+          s.candidates = [...structuredClone(s.confirmed), ...recognized];
           s.snapshotId = randomUUID();
           s.state = "CONFIRM";
           return s;

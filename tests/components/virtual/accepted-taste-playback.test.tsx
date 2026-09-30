@@ -129,25 +129,25 @@ function sessions(previousVersion: number) {
   return { pending, accepted };
 }
 
-it.each([1, 2])("plays the pour after accepting AI revision V%i", async (previousVersion) => {
-  const { pending, accepted } = sessions(previousVersion);
+it.each([1, 2])("replays a stored result without exposing its historical version %i", async (previousVersion) => {
+  const { accepted } = sessions(previousVersion);
   vi.stubGlobal("requestAnimationFrame", () => 1);
   vi.stubGlobal("cancelAnimationFrame", () => {});
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (_url: string, options?: RequestInit) => ({
+    vi.fn(async () => ({
       ok: true,
-      json: async () => ({ data: options?.method === "POST" ? accepted : pending }),
+      json: async () => ({ data: accepted }),
     })),
   );
 
   const { container } = render(<VirtualSessionClient id="session" />);
   fireEvent.click(
-    await screen.findByRole("button", { name: `采用 V${previousVersion + 1}，预览调饮` }),
+    await screen.findByRole("button", { name: "重播调饮" }),
   );
 
   await waitFor(() => {
-    expect(screen.getByText(`虚拟预估 · V${previousVersion + 1}`)).toBeInTheDocument();
+    expect(screen.getByText("虚拟预估")).toBeInTheDocument();
     expect(container.querySelector(".glass-scene")).toHaveAttribute(
       "data-pour-phase",
       "descending",

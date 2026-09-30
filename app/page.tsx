@@ -1,5 +1,5 @@
-import { VirtualSessionClient } from "@/components/virtual/session-client";
+import { FarmMap } from "@/components/agriculture/farm-map";
 
 export default function Home() {
-  return <VirtualSessionClient />;
+  return <FarmMap />;
 }

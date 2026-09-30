@@ -81,7 +81,7 @@ export class QwenVirtualProvider implements VirtualProvider {
       throw new VirtualError("PROVIDER_UNAVAILABLE", "当前未启用图片识别，请手动补充饮品。", 503);
     const signal = AbortSignal.timeout(20000);
     const prompt =
-      '识别照片内的饮品，每个不同产品保留一项，不合并同名产品。不推断库存、颜色和风味。返回 {"items":[{"name":"名称","category":"spirit|mixer|tea|fruit|sweetener|herb|ice|energy_drink|medicine|non_food|unknown","liquid":true或false或null,"alcohol":true或false或null,"abv":数字或null}]}。只有包装清晰证明无酒精时 alcohol=false、abv=0；含酒精的 ABV 仅可读瓶身，不猜测。';
+      '识别照片内的饮品及食品原料，每个不同产品保留一项；固体的 liquid=false，不推断可食性、熟制状态或处理方法，不合并同名产品。不推断库存、颜色和风味。返回 {"items":[{"name":"名称","category":"spirit|mixer|tea|fruit|sweetener|herb|ice|energy_drink|medicine|non_food|unknown","liquid":true或false或null,"alcohol":true或false或null,"abv":数字或null}]}。只有包装清晰证明无酒精时 alcohol=false、abv=0；含酒精的 ABV 仅可读瓶身，不猜测。';
     let failure = "";
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -146,20 +146,17 @@ export class QwenVirtualProvider implements VirtualProvider {
     }
     throw new VirtualError("PROVIDER_UNAVAILABLE", "暂未得到可靠的饮品资料，请稍后重试。", 503);
   }
-  async propose(session: VirtualSession, taste: boolean, validate: (p: ProposalOutput) => void) {
+  async propose(session: VirtualSession, validate: (p: ProposalOutput) => void) {
     if (!this.client)
       throw new VirtualError("PROVIDER_UNAVAILABLE", "AI 暂不可用，可继续手动调饮。", 503);
-    const active = session.materials.filter(
-      (item) =>
-        !taste || session.result?.portions.some((p) => p.materialId === item.id && p.amountMl > 0),
-    );
-    if (active.some((item) => !item.attributes.flavors?.length) || (taste && active.length < 2))
+    const active = session.materials;
+    if (active.some((item) => item.liquid !== true || !item.attributes.flavors?.length))
       throw new VirtualError(
         "INSUFFICIENT_ATTRIBUTES",
         "当前饮品资料不足，无法可靠生成配比建议。请继续手动调饮。",
       );
     const signal = AbortSignal.timeout(20000);
-    const prompt = `仅在所选材料内生成一份整数毫升配比，禁止新增材料或改杯型。为所有材料提供用量（包括0），不得全0或超杯容。0用量必须有unusedReasons。${taste ? "下一杯保持基准总量、杯型；只使用基准的非零材料，不要重复执行历史反馈。不得返回不变配方却宣称改善。备注与方向冲突时返回无法生成。" : "偏好null代表未指定。"} 返回 {portions:[{materialId,amountMl}],reason:简短定性理由,unusedReasons:{材料ID:原因},unmetGoals:[未满足目标]}。事实依据仅限以下资料：${JSON.stringify({ materials: session.materials, draft: session.draft, cupCapacity: { straight_300: 300, tall_400: 400, short_200: 200 }[session.draft.cupId], baseline: taste ? session.result : null, feedback: taste ? session.feedback : null, history: taste ? session.feedbackHistory.filter((item) => item.recipeId === session.result?.parentRecipeId) : [] })}`;
+    const prompt = `只使用所选的可饮用液体，禁止新增材料或固体。用整数毫升 amountMl，为每个材料提供用量，包括0；不得全0或超过杯容量。0用量提供unusedReasons，偏好null表示未指定。返回 {portions:[{materialId,amountMl}],reason,unusedReasons,unmetGoals}。依据：${JSON.stringify({ materials: session.materials, draft: session.draft, cupCapacity: { straight_300: 300, tall_400: 400, short_200: 200 }[session.draft.cupId] })}`;
     let repair = "";
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -173,6 +170,6 @@ export class QwenVirtualProvider implements VirtualProvider {
         if (signal.aborted) break;
       }
     }
-    throw new VirtualError("PROVIDER_UNAVAILABLE", "暂未得到有效建议，已保留当前配方与反馈。", 503);
+    throw new VirtualError("PROVIDER_UNAVAILABLE", "暂未得到有效建议，已保留当前配方。", 503);
   }
 }

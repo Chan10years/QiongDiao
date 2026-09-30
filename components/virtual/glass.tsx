@@ -39,7 +39,10 @@ export function Glass({
         {
           cupId,
           preferences: null,
-          portions: motion.visible.map((p) => ({ ...p, amountMl: Math.round(p.amountMl) })),
+          portions: motion.visible.map((p) => ({
+            ...p,
+            amountMl: Math.round(p.amountMl),
+          })),
         },
         false,
       )

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { IngredientCategory } from "@/src/domain/ingredient";
 import type { SafetyDecision } from "@/src/safety/types";
+import type { PresetId } from "@/src/domain/agriculture/presets";
 
 export const FLOW_VERSION = "hainan_virtual_v1" as const;
 export const cups = [
@@ -13,8 +14,13 @@ export type CupId = z.infer<typeof CupIdSchema>;
 export type Cup = (typeof cups)[number];
 export const getCup = (id: CupId) => cups.find((cup) => cup.id === id)!;
 export const PortionSchema = z
-  .object({ materialId: z.string().min(1), amountMl: z.number().int().min(0).max(10000) })
-  .strict();
+  .object({
+    materialId: z.string().min(1),
+    amountMl: z.number().int().min(0).max(10000),
+    amountGrams: z.number().int().min(0).optional(),
+  })
+  .strict()
+  .refine((portion) => portion.amountGrams === undefined, "仅支持液体毫升用量");
 export const PreferencesSchema = z
   .object({
     sweetness: z.number().int().min(1).max(5),
@@ -38,6 +44,15 @@ export type Draft = DraftInput & {
   proposalId: string | null;
 };
 export type Portion = z.infer<typeof PortionSchema>;
+export const portionAmount = (portion: Portion) => portion.amountMl;
+export const portionUnit = (portion: Portion) => {
+  void portion;
+  return "ml";
+};
+// Playback and the actual making guide use the same selected-liquid order.
+export const preparationPortions = (portions: Portion[]) =>
+  portions.filter((portion) => portion.amountMl > 0);
+export const PreparationSchema = z.enum(["raw", "dry", "ready"]);
 export type State =
   | "SCAN"
   | "CONFIRM"
@@ -61,6 +76,8 @@ export interface Drink {
   source: "captured" | "manual" | "hainan_catalog";
   catalogId: string | null;
   liquid: boolean | null;
+  preparation?: z.infer<typeof PreparationSchema>;
+  preparationNote?: string;
   alcohol: boolean | null;
   abv: number | null;
   confirmed: boolean;
@@ -85,6 +102,7 @@ export const unknownAttributes = (): Attributes => ({
 });
 export interface Estimate {
   totalMl: number;
+  totalGrams?: number;
   fillRatio: number;
   estimatedColor: string | null;
   estimatedOpacity: number | null;
@@ -138,6 +156,11 @@ export interface Proposal {
 }
 export interface VirtualSession {
   id: string;
+  experienceId?: string;
+  availableRecipeIds?: string[];
+  recipeId?: string;
+  recoveryRequired?: boolean;
+  presetId?: PresetId;
   flowVersion: typeof FLOW_VERSION;
   version: number;
   state: State;

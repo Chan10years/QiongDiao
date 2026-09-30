@@ -1,0 +1,27 @@
+{
+  "generated": [
+    {
+      "key": "coffee",
+      "path": "exec-5d24ffeb-d7be-4d77-994d-b41eff8b0917.png"
+    },
+    {
+      "key": "tea",
+      "path": "exec-a8f41597-d0a3-4297-8ad5-86e14e1b9101.png"
+    },
+    {
+      "key": "pandan",
+      "path": "exec-c8299003-4864-4335-aead-8e5b2ab06a96.png"
+    },
+    {
+      "key": "coffee-process",
+      "path": "exec-fbc9bb88-0311-4b6d-b080-31e52e894a0e.png"
+    },
+    {
+      "key": "tea-process",
+      "path": "exec-41568173-263e-4292-a971-94cbfc7cd02a.png"
+    }
+  ],
+  "existingDesign": "前端设计/农业预设_v3/assets",
+  "background": "/art/island-background.webp",
+  "notes": "Generated illustrative art. Geographic positions are schematic. Existing background and CSS table are reused; botanical illustrations are not plant identification guides."
+}

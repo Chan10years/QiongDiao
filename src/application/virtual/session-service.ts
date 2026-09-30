@@ -1,9 +1,10 @@
+import { drinkRecipes, type DrinkRecipe } from "@/src/domain/agriculture/experience";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { recommendDrinks, drinkCatalog } from "@/src/domain/virtual/catalog";
 import { estimateMix, validatePortions } from "@/src/domain/virtual/estimate";
 import {
-  DeltasSchema,
+  portionAmount,
   DraftInputSchema,
   getCup,
   unknownAttributes,
@@ -32,14 +33,14 @@ const commands = {
   "estimate-attributes": base,
   "add-drink": base.extend({
     name: z.string().trim().min(1).max(120),
-    liquid: z.boolean(),
+    liquid: z.literal(true),
     alcohol: z.boolean(),
     abv: z.number().min(0).max(100).nullable(),
     energy: z.boolean().default(false),
   }),
   ingredients: base.extend({
     snapshotId: z.string().uuid(),
-    retainedItemIds: z.array(z.string().uuid()).min(1).max(50),
+    retainedItemIds: z.array(z.string().uuid()).max(50),
     edits: z
       .array(z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120) }).strict())
       .max(50),
@@ -49,6 +50,7 @@ const commands = {
     recommendationSetId: z.string().uuid(),
     selectedCatalogIds: z.array(z.string()).max(5),
   }),
+  "load-recipe": base.extend({ recipeId: z.string(), replaceDraft: z.boolean().default(false) }),
   "mix-draft": base.extend(DraftInputSchema.shape),
   "mix-proposals": base.extend({ draftVersion: z.number().int() }),
   simulations: base.extend({
@@ -57,21 +59,7 @@ const commands = {
     acknowledgedWarningIds: z.array(z.string()).default([]),
   }),
   navigate: base.extend({
-    target: z.enum(["SCAN", "CONFIRM", "LOCAL_SELECTION", "WORKBENCH", "RESULT", "TASTE_FEEDBACK"]),
-  }),
-  "taste-feedback": base.extend({
-    resultId: z.string().uuid(),
-    recipeId: z.string().uuid(),
-    tasted: z.literal(true),
-    consistency: z.enum(["same", "changed", "uncertain"]),
-    deltas: DeltasSchema,
-    notes: z.string().trim().max(500),
-    satisfied: z.boolean().default(false),
-  }),
-  "taste-proposals": base.extend({ feedbackId: z.string().uuid() }),
-  "accept-taste": base.extend({
-    proposalId: z.string().uuid(),
-    acknowledgedWarningIds: z.array(z.string()).default([]),
+    target: z.enum(["SCAN", "CONFIRM", "LOCAL_SELECTION", "WORKBENCH", "RESULT"]),
   }),
 } as const;
 export type VirtualAction = keyof typeof commands;
@@ -85,11 +73,11 @@ function invalidate(s: VirtualSession) {
   s.feedback = null;
 }
 function checkDrink(item: Drink) {
-  if (
-    item.liquid !== true ||
-    ["non_food", "medicine", "fruit", "herb", "ice", "sweetener"].includes(item.category)
-  )
-    throw new VirtualError("SAFETY_BLOCKED", `${item.name}：本版仅支持已确认可饮用的液体。`);
+  if (item.liquid !== true || ["non_food", "medicine"].includes(item.category))
+    throw new VirtualError(
+      "LIQUID_REQUIRED",
+      `${item.name}：仅支持可饮用液体，请移除固体或录入实际持有的液体制品。`,
+    );
   if (
     item.alcohol === null ||
     item.abv === null ||
@@ -114,16 +102,16 @@ function checkWarnings(
     );
   return estimate;
 }
-function makeResult(s: VirtualSession, acknowledged: string[], taste = false) {
+function makeResult(s: VirtualSession, acknowledged: string[]) {
   const estimate = checkWarnings(s, s.draft.portions, acknowledged);
-  const previous = taste ? s.result : null;
+
   s.result = {
     ...estimate,
     id: randomUUID(),
     recipeId: randomUUID(),
-    recipeVersion: previous ? previous.recipeVersion + 1 : 1,
-    parentRecipeId: previous?.recipeId ?? null,
-    feedbackId: taste ? s.feedback!.id : null,
+    recipeVersion: 1,
+    parentRecipeId: null,
+    feedbackId: null,
     draftVersion: s.draft.version,
     cup: getCup(s.draft.cupId),
     materials: structuredClone(s.materials),
@@ -138,6 +126,7 @@ export class VirtualSessionService {
     private repository: VirtualRepository,
     private provider: VirtualProvider,
     private catalog: readonly CatalogDrink[] = drinkCatalog,
+    private recipes: readonly DrinkRecipe[] = drinkRecipes,
   ) {}
   async execute(id: string, action: string, body: unknown) {
     if (!(action in commands)) throw new VirtualError("NOT_FOUND", "没有此操作。", 404);
@@ -148,6 +137,25 @@ export class VirtualSessionService {
       input.expectedVersion,
       { action, ...input },
       async (s) => {
+        if (s.recoveryRequired)
+          throw new VirtualError(
+            "SESSION_RESTART_REQUIRED",
+            "旧记录仅供保留，请重新选择液体开始调饮。",
+            409,
+          );
+        const unlocked = this.repository.getUnlocks(s.experienceId);
+        if (
+          s.materials.some(
+            (item) =>
+              item.source === "hainan_catalog" && !unlocked.includes(item.catalogId ?? item.id),
+          )
+        )
+          throw new VirtualError(
+            "MATERIAL_LOCKED",
+            "目录液体尚未在本次体验中解锁，请重新选择材料。",
+            403,
+          );
+        s.availableRecipeIds = this.repository.getRecipeUnlocks(s.experienceId);
         switch (action as VirtualAction) {
           case "estimate-attributes": {
             requireState(s, "WORKBENCH");
@@ -176,7 +184,7 @@ export class VirtualSessionService {
             break;
           }
           case "manual":
-            requireState(s, "SCAN", "CONFIRM");
+            requireState(s, "SCAN", "CONFIRM", "LOCAL_SELECTION");
             s.state = "CONFIRM";
             break;
           case "add-drink": {
@@ -221,6 +229,8 @@ export class VirtualSessionService {
                 item.alcohol = null;
                 item.abv = null;
                 item.attributes = unknownAttributes();
+                delete item.preparation;
+                delete item.preparationNote;
               }
               const response = p.answers.find((entry) => entry.id === id);
               if (response) {
@@ -238,7 +248,7 @@ export class VirtualSessionService {
               return item;
             });
             s.candidates = structuredClone(s.confirmed);
-            s.recommendations = recommendDrinks(this.catalog, s.confirmed);
+            s.recommendations = recommendDrinks(this.catalog, s.confirmed, unlocked);
             s.recommendationSetId = randomUUID();
             s.state = "LOCAL_SELECTION";
             // Apply removals immediately, while preserving still-selected virtual materials until selection.
@@ -263,18 +273,19 @@ export class VirtualSessionService {
             if (new Set(p.selectedCatalogIds).size !== p.selectedCatalogIds.length)
               throw new VirtualError("INVALID_REQUEST", "不能重复选择材料。", 400);
             const local = p.selectedCatalogIds.map((id) => {
-              const item = recommendDrinks(this.catalog, s.confirmed).find(
+              const item = recommendDrinks(this.catalog, s.confirmed, unlocked).find(
                 (entry) => entry.id === id,
               );
               if (!item || !s.recommendations.some((entry) => entry.id === id))
                 throw new VirtualError("INVALID_REQUEST", "推荐材料已失效。", 400);
               return { ...item, confirmed: true, source: "hainan_catalog" as const };
             });
+            if (!s.confirmed.length && !local.length)
+              throw new VirtualError("EMPTY_MATERIALS", "请选择至少一种液体，或拍照添加手边饮料。");
             s.materials = [...s.confirmed, ...local];
             s.draft.portions = s.materials.map((item) => ({
               materialId: item.id,
-              amountMl:
-                s.draft.portions.find((portion) => portion.materialId === item.id)?.amountMl ?? 0,
+              amountMl: s.draft.portions.find((p) => p.materialId === item.id)?.amountMl ?? 0,
             }));
             s.draft.version++;
             s.draft.source = "manual";
@@ -297,56 +308,81 @@ export class VirtualSessionService {
             invalidate(s);
             break;
           }
-          case "mix-proposals":
-          case "taste-proposals": {
-            const taste = action === "taste-proposals";
-            requireState(s, taste ? "TASTE_FEEDBACK" : "WORKBENCH");
-            if (taste) {
-              const p = commands["taste-proposals"].parse(input);
-              if (
-                !s.feedback ||
-                p.feedbackId !== s.feedback.id ||
-                !s.result ||
-                s.feedback.resultId !== s.result.id ||
-                s.feedback.consistency !== "same"
-              )
-                throw new VirtualError(
-                  "BASIS_UNCERTAIN",
-                  "请回工作台修正实际配方后，再尝试下一版。",
-                );
-              if (
-                s.feedback.satisfied ||
-                (!Object.values(s.feedback.deltas).some(Boolean) && !s.feedback.notes)
-              )
-                throw new VirtualError("NO_CHANGE", "现在就挺好，无需生成重复配方。");
-            } else if (commands["mix-proposals"].parse(input).draftVersion !== s.draft.version)
-              throw new VirtualError("PROPOSAL_STALE", "配比已变化，请重新获取建议。", 409);
-            const validate = (p: ProposalOutput) => this.validateProposal(s, p, taste);
-            const output = await this.provider.propose(s, taste, validate);
+          case "mix-proposals": {
+            requireState(s, "WORKBENCH");
+            if (commands["mix-proposals"].parse(input).draftVersion !== s.draft.version)
+              throw new VirtualError("PROPOSAL_STALE", "配比已变化。", 409);
+            const validate = (p: ProposalOutput) => this.validateProposal(s, p);
+            const output = await this.provider.propose(s, validate);
             validate(output);
             s.proposal = {
               ...output,
               id: randomUUID(),
               baseDraftVersion: s.draft.version,
-              baseResultId: taste ? s.result!.id : null,
-              feedbackId: taste ? s.feedback!.id : null,
+              baseResultId: null,
+              feedbackId: null,
               status: "pending",
             };
-            if (taste) s.state = "TASTE_PROPOSAL";
             break;
           }
-          case "simulations":
-          case "accept-taste": {
-            const taste = action === "accept-taste";
-            requireState(s, taste ? "TASTE_PROPOSAL" : "WORKBENCH");
-            const p = taste
-              ? commands["accept-taste"].parse(input)
-              : commands.simulations.parse(input);
+          case "load-recipe": {
+            requireState(s, "LOCAL_SELECTION", "WORKBENCH");
+            const p = commands["load-recipe"].parse(input);
+            const recipe = this.recipes.find((r) => r.id === p.recipeId && r.verified);
+            if (!recipe || !this.repository.getRecipeUnlocks(s.experienceId).includes(p.recipeId))
+              throw new VirtualError("RECIPE_LOCKED", "配方尚未核验或解锁。", 403);
+            if (s.draft.portions.some((p) => p.amountMl > 0) && !p.replaceDraft)
+              throw new VirtualError(
+                "DRAFT_REPLACEMENT_REQUIRED",
+                "载入配方将替换当前用量，请确认。",
+                409,
+              );
+            const bases = recipe.portions.map((p) => {
+              const item = this.catalog.find(
+                (c) => c.id === p.catalogId && c.enabled && c.reviewed && unlocked.includes(c.id),
+              );
+              if (!item) throw new VirtualError("RECIPE_LOCKED", "配方原料尚未解锁。", 403);
+              return { ...item, confirmed: true, source: "hainan_catalog" as const };
+            });
+            s.materials = Array.from(
+              new Map(
+                [...s.materials, ...s.confirmed, ...bases].map((m) => [m.catalogId ?? m.id, m]),
+              ).values(),
+            );
+            const portions = s.materials.map((m) => ({
+              materialId: m.id,
+              amountMl:
+                recipe.portions.find((p) => p.catalogId === (m.catalogId ?? m.id))?.amountMl ?? 0,
+            }));
+            const total = portions.reduce((n, p) => n + p.amountMl, 0);
+            const cupId = total <= 300 ? "straight_300" : total <= 400 ? "tall_400" : null;
+            if (!cupId) throw new VirtualError("CAPACITY_EXCEEDED", "这份配方超过现有杯型容量。");
+            validatePortions(s.materials, portions);
+            s.draft = {
+              ...s.draft,
+              portions,
+              cupId,
+              source: "manual",
+              proposalId: null,
+              version: s.draft.version + 1,
+            };
+            s.recipeId = recipe.id;
+            invalidate(s);
+            s.state = "WORKBENCH";
+            break;
+          }
+          case "simulations": {
+            requireState(s, "WORKBENCH");
+            const p = commands.simulations.parse(input);
             if ("draftVersion" in p && p.draftVersion !== s.draft.version)
               throw new VirtualError("PROPOSAL_STALE", "配比已变化。", 409);
             for (const material of s.materials.filter((item) => item.source === "hainan_catalog")) {
               const current = this.catalog.find(
-                (entry) => entry.id === material.id && entry.enabled && entry.reviewed,
+                (entry) =>
+                  entry.id === material.id &&
+                  entry.enabled &&
+                  entry.reviewed &&
+                  unlocked.includes(entry.id),
               );
               if (!current)
                 throw new VirtualError(
@@ -361,11 +397,10 @@ export class VirtualSessionService {
                 !proposal ||
                 proposal.id !== p.proposalId ||
                 proposal.status !== "pending" ||
-                proposal.baseDraftVersion !== s.draft.version ||
-                (taste && proposal.baseResultId !== s.result?.id)
+                proposal.baseDraftVersion !== s.draft.version
               )
                 throw new VirtualError("PROPOSAL_STALE", "建议已过期，请重新获取。", 409);
-              this.validateProposal(s, proposal, taste);
+              this.validateProposal(s, proposal);
               checkWarnings(s, proposal.portions, p.acknowledgedWarningIds);
               s.draft = {
                 ...s.draft,
@@ -376,47 +411,27 @@ export class VirtualSessionService {
               };
               proposal.status = "accepted";
             }
-            makeResult(s, p.acknowledgedWarningIds, taste);
+            makeResult(s, p.acknowledgedWarningIds);
             break;
           }
           case "navigate": {
             const { target } = commands.navigate.parse(input);
             const allowed: Partial<Record<State, State[]>> = {
-              SCAN: ["CONFIRM"],
-              CONFIRM: ["SCAN"],
-              LOCAL_SELECTION: ["CONFIRM"],
+              SCAN: ["CONFIRM", "LOCAL_SELECTION"],
+              CONFIRM: ["SCAN", "LOCAL_SELECTION"],
+              LOCAL_SELECTION: ["CONFIRM", "SCAN"],
               WORKBENCH: ["LOCAL_SELECTION", "CONFIRM"],
-              RESULT: ["WORKBENCH", "TASTE_FEEDBACK"],
-              TASTE_FEEDBACK: ["RESULT", "WORKBENCH"],
-              TASTE_PROPOSAL: ["RESULT", "WORKBENCH"],
+              RESULT: ["WORKBENCH"],
             };
             if (!allowed[s.state]?.includes(target))
               throw new VirtualError("INVALID_STATE", "不能跳过当前步骤。", 409);
-            if (target === "TASTE_FEEDBACK") s.feedback = null;
-            if (s.proposal?.status === "pending" && target !== "TASTE_FEEDBACK")
-              s.proposal.status = "dismissed";
+
+            if (s.proposal?.status === "pending") s.proposal.status = "dismissed";
+            if (target === "LOCAL_SELECTION") {
+              s.recommendations = recommendDrinks(this.catalog, s.confirmed, unlocked);
+              s.recommendationSetId = randomUUID();
+            }
             s.state = target;
-            break;
-          }
-          case "taste-feedback": {
-            requireState(s, "TASTE_FEEDBACK");
-            const p = commands["taste-feedback"].parse(input);
-            if (!s.result || p.resultId !== s.result.id || p.recipeId !== s.result.recipeId)
-              throw new VirtualError("PROPOSAL_STALE", "试饮依据已变化。", 409);
-            if (s.result.estimatedAbv === 0 && p.deltas.alcoholIntensity !== 0)
-              throw new VirtualError("INVALID_REQUEST", "无酒精配方不调整酒感。", 400);
-            s.feedback = {
-              id: randomUUID(),
-              resultId: p.resultId,
-              recipeId: p.recipeId,
-              tasted: true,
-              consistency: p.consistency,
-              deltas: p.deltas,
-              notes: p.notes,
-              satisfied: p.satisfied,
-            };
-            s.feedbackHistory.push(s.feedback);
-            if (p.satisfied) s.state = "RESULT";
             break;
           }
         }
@@ -424,30 +439,9 @@ export class VirtualSessionService {
       },
     );
   }
-  private validateProposal(s: VirtualSession, p: ProposalOutput | Proposal, taste: boolean) {
+  private validateProposal(s: VirtualSession, p: ProposalOutput | Proposal) {
     estimateMix(s.materials, { ...s.draft, portions: p.portions });
-    if (p.portions.some((item) => item.amountMl === 0 && !p.unusedReasons[item.materialId]))
+    if (p.portions.some((item) => portionAmount(item) === 0 && !p.unusedReasons[item.materialId]))
       throw new VirtualError("INVALID_PROPOSAL", "建议缺少未使用材料的说明。");
-    if (taste) {
-      if (
-        p.portions.reduce((sum, item) => sum + item.amountMl, 0) !== s.result!.totalMl ||
-        p.portions.some(
-          (item) =>
-            item.amountMl > 0 &&
-            !s.result!.portions.some(
-              (base) => base.materialId === item.materialId && base.amountMl > 0,
-            ),
-        )
-      )
-        throw new VirtualError("INVALID_PROPOSAL", "下一版必须保持实际基准的材料和总量。");
-      if (
-        p.portions.every(
-          (item) =>
-            s.draft.portions.find((base) => base.materialId === item.materialId)?.amountMl ===
-            item.amountMl,
-        )
-      )
-        throw new VirtualError("NO_CHANGE", "当前材料难以实现这次调整。");
-    }
   }
 }

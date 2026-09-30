@@ -1,4 +1,5 @@
 "use client";
+import { CircleLink, useCircleNavigation } from "../agriculture/circle-transition";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
@@ -16,6 +17,9 @@ import {
 import type { Drink, VirtualSession } from "@/src/domain/virtual/model";
 import { Scene } from "./scene";
 import type { ScreenProps } from "./session-client";
+import { drinkRecipes } from "@/src/domain/agriculture/experience";
+import { getFarmPreset } from "@/src/domain/agriculture/presets";
+import { drinkCatalog } from "@/src/domain/virtual/catalog";
 
 export function Capture({
   session,
@@ -128,6 +132,8 @@ export function Capture({
 }
 
 type Editable = Pick<Drink, "id" | "name" | "liquid" | "alcohol" | "abv"> & { energy?: boolean };
+const needsConfirmation = (item: Editable) =>
+  item.liquid !== true || item.alcohol === null || item.abv === null;
 function DrinkEditor({
   initial,
   onSave,
@@ -198,6 +204,9 @@ function DrinkEditor({
             ))}
           </div>
         </fieldset>
+        {item.liquid === false && (
+          <p role="alert">只接收可饮用液体。请移除此项，或改为你实际持有的液体制品。</p>
+        )}
         <fieldset>
           <legend>这瓶含酒精吗？</legend>
           <div className="segmented">
@@ -234,7 +243,7 @@ function DrinkEditor({
             />
           </label>
         )}
-        {!initial && (
+        {!initial && item.liquid !== false && (
           <label className="check-line">
             <input
               type="checkbox"
@@ -249,7 +258,7 @@ function DrinkEditor({
           disabled={
             busy ||
             !item.name.trim() ||
-            item.liquid === null ||
+            item.liquid !== true ||
             item.alcohol === null ||
             (item.alcohol && !item.abv)
           }
@@ -340,7 +349,7 @@ export function Confirm({ session, execute, busy, run }: ScreenProps) {
               <span className="row-number">{String(index + 1).padStart(2, "0")}</span>
               <div>
                 <strong>{item.name}</strong>
-                {(item.liquid !== true || item.alcohol === null || item.abv === null) && (
+                {needsConfirmation(item) && (
                   <button className="question-button" onClick={() => setEditor(item)}>
                     补充必要信息
                   </button>
@@ -372,11 +381,9 @@ export function Confirm({ session, execute, busy, run }: ScreenProps) {
       <div className="island-actions">
         <button
           className="primary"
-          disabled={busy || items.length === 0}
+          disabled={busy}
           onClick={() => {
-            const unresolved = items.find(
-              (item) => item.liquid !== true || item.alcohol === null || item.abv === null,
-            );
+            const unresolved = items.find(needsConfirmation);
             if (unresolved) setEditor(unresolved);
             else run(continueFlow);
           }}
@@ -401,6 +408,11 @@ export function Confirm({ session, execute, busy, run }: ScreenProps) {
   );
 }
 export function Selection({ session, execute, busy, run }: ScreenProps) {
+  const navigate = useCircleNavigation();
+  const origin = getFarmPreset(session.presetId);
+  const recipes = drinkRecipes.filter(
+    (recipe) => recipe.verified && session.availableRecipeIds?.includes(recipe.id),
+  );
   const [selected, setSelected] = useState<string[]>(
     session.materials.filter((item) => item.source === "hainan_catalog").map((item) => item.id),
   );
@@ -413,45 +425,131 @@ export function Selection({ session, execute, busy, run }: ScreenProps) {
     );
   return (
     <Scene
-      title="加一点，海南风味"
+      title="选择调饮材料"
       className="selection-page"
-      onBack={() => run(() => execute("navigate", { target: "CONFIRM" }))}
+      panelTitle="调饮材料"
+      collapsible={false}
+      onBack={() => navigate("/")}
     >
-      <p className="selected-summary">已确认 {session.confirmed.length} 项现场饮品</p>
-      <div className="recommendation-grid">
-        {session.recommendations.length === 0 ? (
-          <div className="empty-state">
-            <Leaf size={44} />
-            <h2>暂无可用特色推荐</h2>
-          </div>
-        ) : (
-          session.recommendations.map((drink) => (
-            <button
-              className="recommendation-card"
-              key={drink.id}
-              aria-pressed={selected.includes(drink.id)}
-              onClick={() =>
-                setSelected(
-                  selected.includes(drink.id)
-                    ? selected.filter((id) => id !== drink.id)
-                    : [...selected, drink.id],
-                )
-              }
-            >
-              {drink.image ? (
-                <Image src={drink.image} alt={drink.name} width={180} height={150} />
-              ) : (
-                <Leaf size={64} />
-              )}
-              <strong>{drink.name}</strong>
-              <span>{drink.regionalDescription}</span>
-              <small>虚拟加入</small>
-              {selected.includes(drink.id) && <Check />}
-            </button>
-          ))
+      <section className="selection-section" aria-labelledby="farm-materials-title">
+        <div className="selection-section-heading">
+          <h2 id="farm-materials-title">农园原料</h2>
+          <span>{selected.length ? `已选 ${selected.length} 项` : "可多选"}</span>
+        </div>
+        <div className="recommendation-grid">
+          {session.recommendations.length === 0 ? (
+            <div className="selection-empty">
+              <Leaf size={25} aria-hidden="true" />
+              <p>体验农园，带回一份海南风味</p>
+              <CircleLink href="/">
+                去地图
+                <ArrowRight size={16} />
+              </CircleLink>
+            </div>
+          ) : (
+            session.recommendations.map((drink) => {
+              // Saved sessions may still contain the old plant thumbnails.
+              const art = drinkCatalog.find((item) => item.id === drink.id)?.image ?? drink.image;
+              return (
+                <button
+                  className="recommendation-card"
+                  data-origin={drink.id === origin?.baseId}
+                  key={drink.id}
+                  disabled={busy}
+                  aria-label={drink.name}
+                  aria-pressed={selected.includes(drink.id)}
+                  onClick={() =>
+                    setSelected(
+                      selected.includes(drink.id)
+                        ? selected.filter((id) => id !== drink.id)
+                        : [...selected, drink.id],
+                    )
+                  }
+                >
+                  <span className="selection-drink-art">
+                    {art ? <Image src={art} alt="" width={128} height={100} /> : <Leaf size={40} />}
+                  </span>
+                  <span className="selection-drink-copy">
+                    <strong>{drink.name}</strong>
+                    <small>{drink.regionalDescription.split(" · ")[0]}</small>
+                  </span>
+                  <span className="selection-check" aria-hidden="true">
+                    {selected.includes(drink.id) && <Check size={16} strokeWidth={3} />}
+                  </span>
+                  {drink.id === origin?.baseId && (
+                    <span className="selection-origin">本次收获</span>
+                  )}
+                </button>
+              );
+            })
+          )}
+        </div>
+      </section>
+      <section
+        className="selection-section selection-personal"
+        aria-labelledby="personal-materials-title"
+      >
+        <div className="selection-section-heading">
+          <h2 id="personal-materials-title">手边饮品</h2>
+          <span>
+            {session.confirmed.length ? `已添加 ${session.confirmed.length} 项` : "按需添加"}
+          </span>
+        </div>
+        {session.confirmed.length > 0 && (
+          <ul className="selection-personal-list">
+            {session.confirmed.map((drink) => (
+              <li key={drink.id}>
+                <Check size={13} aria-hidden="true" />
+                {drink.name}
+              </li>
+            ))}
+          </ul>
         )}
-      </div>
-      <div className="island-actions">
+        <div className="selection-add-actions">
+          <button
+            disabled={busy}
+            aria-label="拍照加入手边饮料"
+            onClick={() => run(() => execute("navigate", { target: "SCAN" }))}
+          >
+            <Camera size={20} />
+            拍照添加
+          </button>
+          <button
+            disabled={busy}
+            aria-label="手动补充饮品"
+            onClick={() => run(() => execute("manual"))}
+          >
+            <Plus size={20} />
+            手动添加
+          </button>
+        </div>
+      </section>
+      {recipes.length > 0 && (
+        <section className="selection-section selection-recipes" aria-labelledby="recipes-title">
+          <div className="selection-section-heading">
+            <h2 id="recipes-title">农园配方</h2>
+          </div>
+          {recipes.map((recipe) => (
+            <button
+              key={recipe.id}
+              disabled={busy}
+              onClick={() => {
+                const replaceDraft = session.draft.portions.some((p) => p.amountMl > 0);
+                if (
+                  replaceDraft &&
+                  !window.confirm("载入配方将替换当前用量，保留手边饮料。继续吗？")
+                )
+                  return;
+                run(() => execute("load-recipe", { recipeId: recipe.id, replaceDraft }));
+              }}
+            >
+              使用{recipe.name}配方
+              <ArrowRight size={18} />
+            </button>
+          ))}
+        </section>
+      )}
+      <div className="island-actions selection-actions">
         {session.recommendations.length > 0 && (
           <button
             className="primary"
@@ -462,15 +560,20 @@ export function Selection({ session, execute, busy, run }: ScreenProps) {
             <ArrowRight />
           </button>
         )}
-        <button
-          className={session.recommendations.length ? "" : "primary"}
-          disabled={busy}
-          onClick={() => choose([])}
-        >
-          仅使用我的饮品
-          <ArrowRight />
-        </button>
+        {session.confirmed.length > 0 && (
+          <button
+            className={session.recommendations.length ? "" : "primary"}
+            disabled={busy || !session.confirmed.length}
+            onClick={() => choose([])}
+          >
+            仅使用我的饮品
+            <ArrowRight />
+          </button>
+        )}
       </div>
+      {session.recommendations.length > 0 && (
+        <p className="selection-footnote">农园原料用于虚拟调饮，实作材料需自行准备</p>
+      )}
     </Scene>
   );
 }

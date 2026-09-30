@@ -1,0 +1,26 @@
+{
+  "mode": "built-in imagegen reference extraction",
+  "reference": "codex-clipboard-1539ba35-e6a4-44ef-be4d-eb80e7d00a6c.png",
+  "assets": [
+    {
+      "name": "worktable-reference",
+      "prompt": "Extract ONLY the golden wooden TABLE from the reference. Preserve the exact perspective and silhouette: back edge around y=895, tabletop fills entire lower half and ends at bottom of the 862x1824 canvas. Remove tray, tea leaves, tea ball, bird, hanging rack, text, hands and all vegetation/background. Seamlessly reconstruct wood planks and simple grain underneath removed objects. Include the little loose bundle of bamboo tying strips lying at lower right around x700,y1580. Full 862x1824 portrait canvas: pixels above the tabletop must be fully transparent, table stays at original coordinates. Crisp flat vector-like cartoon colors, no external glow or haze.",
+      "generated": "exec-9b857f5b-39ec-4f13-8ca2-a2bee8b53e98.png"
+    },
+    {
+      "name": "hanging-rack-reference",
+      "prompt": "Extract ONLY the bamboo rack behind the table with its TWO hanging green tea balls and their tan ties. Match exactly the reference flat cartoon art, golden bamboo, green balls. Remove table, vegetation, sky, bird, UI, text, arrows and every other object. Portrait or square tight crop with 3 percent transparent padding. Complete vertical posts below tea balls, do not include any ground or shadow. Hard clean transparency outside silhouettes. This is a separate game sprite. No new objects.",
+      "generated": "exec-e505c438-4c7b-4eec-9674-8f87637b6da6.png"
+    }
+  ],
+  "sharedAssets": [
+    "backdrop-reference",
+    "bird-reference",
+    "perch-reference",
+    "foreground-reference",
+    "tray",
+    "leaf",
+    "ball",
+    "ball-untied"
+  ]
+}

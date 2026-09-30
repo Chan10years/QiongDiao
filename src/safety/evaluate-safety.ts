@@ -26,7 +26,7 @@ function toSafetyHit(rule: (typeof SAFETY_RULES)[number]): SafetyHit {
   };
 }
 
-export function evaluateSafety(input: SafetyInput): SafetyDecision {
+export function evaluateSafety(input: SafetyInput, rules = SAFETY_RULES): SafetyDecision {
   const drinkVolumeMl = totalDrinkMl(input);
   const alcoholCalculation = calculateAlcohol({
     portions: input.ingredients
@@ -41,7 +41,8 @@ export function evaluateSafety(input: SafetyInput): SafetyDecision {
     totalDrinkMl: drinkVolumeMl,
   });
 
-  const hits = SAFETY_RULES.filter((rule) => rule.matches(input))
+  const hits = rules
+    .filter((rule) => rule.matches(input))
     .map(toSafetyHit)
     .sort(
       (left, right) =>
