@@ -90,7 +90,15 @@ export function FleshPile() {
   );
 }
 
-export function OriginCup({ fill, coffee = false }: { fill: number; coffee?: boolean }) {
+export function OriginCup({
+  fill,
+  coffee = false,
+  streamFrom,
+}: {
+  fill: number;
+  coffee?: boolean;
+  streamFrom?: { x: number; y: number };
+}) {
   const id = useId();
   const level = 324 - 90 * fill;
   return (
@@ -123,6 +131,33 @@ export function OriginCup({ fill, coffee = false }: { fill: number; coffee?: boo
           </g>
         )}
       </g>
+      {/* Keep the incoming stream behind the near glass rim and on the live liquid surface. */}
+      {streamFrom && (
+        <g className="origin-stream" pointerEvents="none">
+          <path
+            d={`M${(streamFrom.x + 8) / 1.7} ${(streamFrom.y - 887) / 1.7}L181 ${level}`}
+            stroke="#faf1ce"
+            strokeWidth={7}
+            fill="none"
+          />
+          <path
+            d={`M${(streamFrom.x + 8) / 1.7 + 1} ${(streamFrom.y - 887) / 1.7}L182 ${level}`}
+            stroke="#fff"
+            strokeWidth={2}
+            opacity={0.75}
+            fill="none"
+          />
+          <ellipse
+            cx={181}
+            cy={level}
+            rx={13}
+            ry={3}
+            stroke="#fff9dc"
+            strokeWidth={2}
+            fill="none"
+          />
+        </g>
+      )}
       <TeaCup front />
     </g>
   );

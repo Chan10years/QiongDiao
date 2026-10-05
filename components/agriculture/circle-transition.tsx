@@ -15,6 +15,8 @@ import {
 type Point = { x: number; y: number };
 const Navigation = createContext<(href: string, point?: Point) => void>(() => {});
 export const useCircleNavigation = () => useContext(Navigation);
+const SceneAction = createContext<(action: () => void) => void>((action) => action());
+export const useCircleSceneAction = () => useContext(SceneAction);
 
 // Solid underleaves guarantee coverage; edge plants provide distinct silhouettes and pivots.
 // Art-directed poses: x/y, rest angle, scale, swing, curve x/y, start, duration, mirror.
@@ -54,7 +56,7 @@ export function CircleTransition({ children }: { children: ReactNode }) {
   const overlay = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pending = useRef<{ href: string; from: string } | null>(null);
+  const pending = useRef<{ href?: string; from: string } | null>(null);
   const animations = useRef<Animation[]>([]);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const animate = useCallback((from: number, to: number, done: () => void) => {
@@ -121,7 +123,7 @@ export function CircleTransition({ children }: { children: ReactNode }) {
   }, [animate]);
   useEffect(() => {
     // Mix entry can replace its URL with a session URL; reveal once the source route is left.
-    if (pending.current && pathname !== pending.current.from)
+    if (pending.current?.href && pathname !== pending.current.from)
       frame.current = requestAnimationFrame(reveal);
   }, [pathname, reveal]);
   useEffect(
@@ -133,14 +135,8 @@ export function CircleTransition({ children }: { children: ReactNode }) {
     },
     [],
   );
-  const navigate = useCallback(
-    (href: string) => {
-      if (pending.current || pathname === href) return;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        router.push(href);
-        return;
-      }
-      pending.current = { href, from: pathname };
+  const cover = useCallback(
+    (onCovered: () => void) => {
       overlay.current?.querySelectorAll<HTMLElement>(".transition-leaf").forEach((leaf) => {
         leaf.style.setProperty("--travel", "1");
         leaf.style.setProperty("--bend", "0");
@@ -149,19 +145,52 @@ export function CircleTransition({ children }: { children: ReactNode }) {
         overlay.current.style.display = "block";
         overlay.current.dataset.phase = "closing";
       }
-      router.prefetch(href);
-      // Recover from failed navigation instead of trapping the user behind an opaque mask.
+      // Recover instead of leaving the user behind an opaque mask.
       timer.current = setTimeout(reveal, 8000);
       animate(0, 1, () => {
         if (overlay.current) overlay.current.dataset.phase = "covered";
-        settleTimer.current = setTimeout(() => router.push(href), 90);
+        settleTimer.current = setTimeout(onCovered, 90);
       });
     },
-    [animate, pathname, reveal, router],
+    [animate, reveal],
+  );
+  const runSceneAction = useCallback(
+    (action: () => void) => {
+      if (pending.current) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        action();
+        return;
+      }
+      pending.current = { from: pathname };
+      cover(() => {
+        try {
+          action();
+        } finally {
+          // Let React commit the reset scene under the canopy before revealing it.
+          frame.current = requestAnimationFrame(() => {
+            frame.current = requestAnimationFrame(reveal);
+          });
+        }
+      });
+    },
+    [cover, pathname, reveal],
+  );
+  const navigate = useCallback(
+    (href: string) => {
+      if (pending.current || pathname === href) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        router.push(href);
+        return;
+      }
+      pending.current = { href, from: pathname };
+      router.prefetch(href);
+      cover(() => router.push(href));
+    },
+    [cover, pathname, router],
   );
   return (
     <Navigation.Provider value={navigate}>
-      {children}
+      <SceneAction.Provider value={runSceneAction}>{children}</SceneAction.Provider>
       <div
         ref={overlay}
         className="circle-transition"

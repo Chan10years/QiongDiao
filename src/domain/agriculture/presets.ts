@@ -167,8 +167,8 @@ export const farmPresets: readonly FarmExperience[] = [
         kind: "harvest",
         image: "/art/agriculture/lychee.webp",
         culture: "永兴的火山地区果园里，一穗荔枝，藏着果农日常管护的心意。",
-        note: "采后处理时间已压缩",
-        phases: ["分拣鲜果", "清洗"],
+        note: "采收入篮后进入剥壳",
+        phases: ["采收入篮"],
         target: "采收篮",
       },
       {

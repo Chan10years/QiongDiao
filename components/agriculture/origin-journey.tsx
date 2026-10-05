@@ -4,9 +4,12 @@ import { useState, useRef } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
 import type { FarmExperience, FarmStep } from "@/src/domain/agriculture/presets";
 import { CircleLink } from "./circle-transition";
-import { TeaBird, TeaPerch } from "./tea-art";
+import { TeaBird, TeaPerch, TeaSpeechFrame } from "./tea-art";
 import { CoffeeScene } from "./coffee-scene";
 import { LycheeScene } from "./lychee-scene";
+import { LYCHEE_PEEL_LAYOUT } from "./lychee-peel-scene";
+import { LYCHEE_HARVEST_LAYOUT } from "./lychee-harvest-scene";
+import { LYCHEE_JUICE_LAYOUT } from "./lychee-juice-art";
 import { useOriginGesture, type OriginAction } from "./use-origin-gesture";
 import "./tea-journey.css";
 import "./origin-journey.css";
@@ -44,8 +47,23 @@ export function OriginJourney({
           ? "peel"
           : "juice";
   const stageRef = useRef<SVGSVGElement>(null);
-  const g = useOriginGesture(action, step.phases.length, completed, onComplete, stageRef);
+  const lycheeHarvest = !coffee && index === 0;
+  const g = useOriginGesture(
+    action,
+    step.phases.length,
+    completed,
+    onComplete,
+    stageRef,
+    lycheeHarvest
+      ? LYCHEE_HARVEST_LAYOUT
+      : action === "peel"
+        ? LYCHEE_PEEL_LAYOUT
+        : action === "juice"
+          ? LYCHEE_JUICE_LAYOUT
+          : undefined,
+  );
   const [speaking, setSpeaking] = useState(!completed);
+  const displayStep = lycheeHarvest && g.phase >= 0 ? preset.steps[1] : step;
   const keyHelp =
     action === "harvest"
       ? "键盘：按两次回车或空格，摘下并放入篮中。"
@@ -59,6 +77,8 @@ export function OriginJourney({
       <div
         className="tea-page tea-page--illustrated origin-page"
         data-origin={preset.id}
+        data-harvest={lycheeHarvest}
+        data-processing={g.phase >= 0}
         data-completed={completed}
       >
         <header className="tea-header">
@@ -66,7 +86,7 @@ export function OriginJourney({
             <ArrowLeft />
           </button>
           <div>
-            <h1>{completed ? `${preset.name}已备好` : step.title}</h1>
+            <h1>{completed ? `${preset.name}已备好` : displayStep.title}</h1>
             <span>{preset.place}</span>
           </div>
         </header>
@@ -85,21 +105,13 @@ export function OriginJourney({
           </button>
           {speaking && (
             <div className="tea-speech" id="origin-speech">
-              <svg
-                className="tea-speech-frame"
-                viewBox="0 0 300 160"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M48 16H248Q261 3 276 3Q269 11 266 21C288 29 298 47 298 76V111Q298 157 253 157H48Q2 157 2 111V64Q2 16 48 16Z"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </svg>
+              <TeaSpeechFrame />
               <button aria-label="关闭讲解" onClick={() => setSpeaking(false)}>
                 <X />
               </button>
-              <p>{step.culture}</p>
+              <p>
+                {lycheeHarvest && g.phase < 0 ? "一穗荔枝，藏着果农的心意。" : displayStep.culture}
+              </p>
             </div>
           )}
         </section>
@@ -124,7 +136,7 @@ export function OriginJourney({
             <LycheeScene index={index} completed={completed} gesture={g} />
           )}
         </svg>
-        {!completed && (
+        {!completed && coffee && (
           <div className="origin-caption" role="status">
             {g.phase >= 0 ? (
               <>

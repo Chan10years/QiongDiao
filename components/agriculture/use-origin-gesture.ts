@@ -26,6 +26,13 @@ export const ORIGIN_TARGET: Record<OriginAction, Point> = {
   juice: { x: 600, y: 890 },
 };
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+export interface OriginGestureLayout {
+  start: Point;
+  target: Point;
+  radius: Point;
+  phaseDelay: number;
+  completionDelay?: number;
+}
 
 export function useOriginGesture(
   action: OriginAction,
@@ -33,9 +40,12 @@ export function useOriginGesture(
   completed: boolean,
   onComplete: () => Promise<void>,
   svg: RefObject<SVGSVGElement | null>,
+  layout?: OriginGestureLayout,
 ) {
-  const [position, setPosition] = useState(ORIGIN_START[action]);
-  const live = useRef(ORIGIN_START[action]);
+  const start = layout?.start ?? ORIGIN_START[action];
+  const target = layout?.target ?? ORIGIN_TARGET[action];
+  const [position, setPosition] = useState(start);
+  const live = useRef(start);
   const drag = useRef<{ pointer: number; start: Point; origin: Point } | null>(null);
   const [holding, setHolding] = useState(false);
   const [detached, setDetached] = useState(false);
@@ -68,8 +78,10 @@ export function useOriginGesture(
   useEffect(() => {
     if (!accepted || completed) return;
     const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 450 : 1250;
+    // Leave enough time for the collected fruit and basket to exit before processing.
+    const delay = layout ? (duration === 450 ? 150 : layout.phaseDelay) : 500;
     const timers = Array.from({ length: phases }, (_, i) =>
-      window.setTimeout(() => setPhase(i), 500 + i * duration),
+      window.setTimeout(() => setPhase(i), delay + i * duration),
     );
     // Submission belongs to this accepted gesture. A failed save remains on this scene.
     timers.push(
@@ -77,11 +89,15 @@ export function useOriginGesture(
         () => {
           void callback.current();
         },
-        650 + phases * duration,
+        layout?.completionDelay !== undefined
+          ? duration === 450
+            ? 300
+            : layout.completionDelay
+          : delay + 150 + phases * duration,
       ),
     );
     return () => timers.forEach(clearTimeout);
-  }, [accepted, completed, phases]);
+  }, [accepted, completed, phases, layout]);
 
   useEffect(() => {
     if (!pouring || busy) return;
@@ -133,7 +149,7 @@ export function useOriginGesture(
     if (action === "harvest") setDetached(true);
     const next =
       action === "peel"
-        ? { x: clamp(d.origin.x + dx, 430, 630), y: 1150 }
+        ? { x: clamp(d.origin.x + dx, start.x, target.x + 20), y: start.y }
         : { x: clamp(d.origin.x + dx, 100, 750), y: clamp(d.origin.y + dy, 720, 1510) };
     place(next);
     if (action === "pour") {
@@ -153,18 +169,20 @@ export function useOriginGesture(
       return;
     }
     const p = live.current,
-      t = ORIGIN_TARGET[action];
+      t = target;
     const inside =
       action === "peel"
-        ? p.x >= 580
+        ? p.x >= target.x - 15
         : action === "harvest"
-          ? ((p.x - t.x) / 200) ** 2 + ((p.y - t.y) / 110) ** 2 < 1
+          ? ((p.x - t.x) / (layout?.radius.x ?? 200)) ** 2 +
+              ((p.y - t.y) / (layout?.radius.y ?? 110)) ** 2 <
+            1
           : Math.abs(p.x - t.x) < 125 && Math.abs(p.y - t.y) < 105;
     if (!cancelled && inside) {
       place(t);
       accept();
     } else {
-      if (action !== "harvest") place(ORIGIN_START[action]);
+      if (action !== "harvest") place(start);
       setHint(
         cancelled
           ? "操作已停下，可以继续"
@@ -183,9 +201,9 @@ export function useOriginGesture(
       setPouring(true);
     } else if (action === "harvest" && !detached) {
       setDetached(true);
-      place({ x: 430, y: 1130 });
+      place(layout ? { x: start.x, y: start.y + 80 } : { x: 430, y: 1130 });
     } else {
-      place(ORIGIN_TARGET[action]);
+      place(target);
       accept();
     }
   }

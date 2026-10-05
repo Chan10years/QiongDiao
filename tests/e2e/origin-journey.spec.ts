@@ -125,9 +125,15 @@ test("lychee: touch picking, peel cancellation, seed removal, juice and mix tran
   await page.goto("/farm/lychee");
   await scene(page, 0);
   await shot(page, "lychee-1");
+  await expect(page.locator('.lychee-harvest image[href$="branch.png"]')).toHaveCount(1);
+  // The anchor is above the fruit body; drop bounds follow the new visible basket opening.
+  await drag(page, [434, 885], [690, 1050]);
+  await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "false");
+  await expect(page.locator(".lychee-harvest")).toHaveAttribute("data-detached", "true");
+  await expect(page.locator(".lychee-drag-guide")).toHaveCount(0);
   const cdp = await context.newCDPSession(page),
-    a = await coords(page, 320, 1030),
-    b = await coords(page, 587, 1325);
+    a = await coords(page, 690, 1050),
+    b = await coords(page, 430, 1445);
   await cdp.send("Input.dispatchTouchEvent", {
     type: "touchStart",
     touchPoints: [{ x: a.x, y: a.y }],
@@ -138,18 +144,75 @@ test("lychee: touch picking, peel cancellation, seed removal, juice and mix tran
       touchPoints: [{ x: a.x + ((b.x - a.x) * i) / 12, y: a.y + ((b.y - a.y) * i) / 12 }],
     });
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "true");
+  await expect(page.locator(".lychee-fruit-land")).toHaveCount(1);
+  await expect(page.getByTestId("lychee-peel-transition")).toBeVisible();
+  await expect(page.locator(".lychee-orchard-left,.lychee-orchard-right")).toHaveCount(0);
+  await expect(page.locator('[data-layer="lychee-backdrop"]')).toHaveCount(1);
+  await expect(page.locator('[data-layer="lychee-backdrop"]')).toHaveCSS("transform", "none");
+  await expect(page.locator(".lychee-peel-arrival .lychee-table-rise")).toBeVisible();
+  await expect(page.locator('image[href$="lychee-cluster.webp"]')).toHaveCount(0);
   await scene(page, 1);
+  await expect(page.locator(".tea-pack-table,.tea-pack-foreground")).toHaveCount(0);
+  await expect(page.locator('[data-layer="peel-basket"]')).toHaveAttribute(
+    "href",
+    "/art/agriculture/tea/tray.png",
+  );
+  await expect(page.locator('[data-layer="packing-shrubs"]')).toHaveAttribute(
+    "href",
+    "/art/agriculture/tea/packing-shrubs.png",
+  );
+  await expect(page.locator('[data-layer="lychee-backdrop"]')).toHaveAttribute(
+    "href",
+    "/art/agriculture/lychee/orchard.png",
+  );
   await shot(page, "lychee-2");
-  await drag(page, [520, 1150], [590, 1150]);
-  await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "false");
-  await drag(page, [520, 1150], [680, 1150], false);
+  await expect(page.locator('[data-layer="passive-lychee-pile"]')).toHaveCount(1);
+  await expect(page.getByTestId("lychee-peel-scene").getByRole("button")).toHaveCount(1);
+  await drag(page, [575, 1260], [645, 1260], false);
+  await shot(page, "lychee-half-open");
   await page.mouse.up();
+  await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "false");
+  // A touch starting on the left side must peel without reaching the screen edge.
+  const peelStart = await coords(page, 575, 1260),
+    peelEnd = await coords(page, 685, 1260);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [peelStart] });
+  for (let i = 1; i <= 12; i++)
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: peelStart.x + ((peelEnd.x - peelStart.x) * i) / 12, y: peelStart.y }],
+    });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "true");
   await expect(page.locator(".origin-seed-out")).toBeVisible();
+  await expect(page.locator(".lychee-seed-from-flesh").locator("..")).toHaveAttribute(
+    "transform",
+    "translate(620 1260)",
+  );
+  await expect(page.getByTestId("lychee-peel-scene")).toHaveAttribute("data-exiting", "true");
+  await expect(page.locator(".lychee-pile-exit")).toHaveCSS("animation-name", "lychee-pile-leave");
+  await expect(page.locator(".lychee-tray-exit")).toHaveCSS("animation-name", "lychee-tray-leave");
   await shot(page, "lychee-peeling");
   await scene(page, 2);
   await shot(page, "lychee-3");
-  await drag(page, [220, 1100], [600, 890]);
+  await expect(page.locator('[data-layer="lychee-worktable"]')).toHaveAttribute(
+    "href",
+    "/art/agriculture/lychee/peel-table-v2.png",
+  );
+  await expect(page.locator(".lychee-table-rise")).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".lychee-landscape-rise")).toHaveCSS("animation-name", "none");
+  await expect(page.locator('[data-layer="juice-machine-entry"]')).toHaveCSS(
+    "animation-name",
+    "lychee-slide-right",
+  );
+  await page.locator('[data-layer="juice-dish-entry"]').evaluate(async (node) => {
+    await Promise.all(node.getAnimations().map((animation) => animation.finished));
+  });
+  await drag(page, [400, 1430], [330, 1300]);
+  await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "false");
+  await drag(page, [400, 1430], [474, 740]);
+  await expect(page.locator(".origin-stream")).toBeVisible();
+  await shot(page, "lychee-juice-flow");
   await expect(page.getByRole("heading", { name: "永兴荔枝汁已备好" })).toBeVisible({
     timeout: 10000,
   });
@@ -209,11 +272,14 @@ test("pointer cancellation cannot process material and leaving cancels pending c
 }) => {
   await skipTo(page, "lychee", 2);
   const bowl = page.getByRole("button", { name: "倾倒去核果肉" });
-  await drag(page, [220, 1100], [600, 890], false);
+  await page.locator('[data-layer="juice-dish-entry"]').evaluate(async (node) => {
+    await Promise.all(node.getAnimations().map((animation) => animation.finished));
+  });
+  await drag(page, [400, 1430], [474, 740], false);
   await bowl.dispatchEvent("pointercancel", { pointerId: 1 });
   await page.mouse.up();
   await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "false");
-  await drag(page, [220, 1100], [600, 890]);
+  await drag(page, [400, 1430], [474, 740]);
   await page.getByRole("button", { name: "返回地图", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.waitForTimeout(5000);
@@ -231,6 +297,7 @@ test("desktop composition, keyboard lychee and non-overflow at reference size", 
   await page.getByRole("button", { name: "向外剥开果壳" }).focus();
   await page.keyboard.press("Enter");
   await scene(page, 2);
+  await shot(page, "lychee-juice-desktop");
   await page.getByRole("button", { name: "倾倒去核果肉" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "永兴荔枝汁已备好" })).toBeVisible();

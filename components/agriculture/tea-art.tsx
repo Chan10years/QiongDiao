@@ -67,6 +67,23 @@ export function TeaPerch() {
   );
 }
 
+/** The tail endpoint shares the bird's beak anchor in the illustrated page layout. */
+export function TeaSpeechFrame() {
+  return (
+    <svg
+      className="tea-speech-frame"
+      viewBox="0 0 330 160"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M48 20H260Q274 20 284 24L330 0L298 42Q300 51 300 65V112Q300 157 254 157H48Q2 157 2 112V65Q2 20 48 20Z"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
 /** Reference scene uses the original 862 × 1824 artboard, including transparent margins. */
 export function TeaHarvestShrub() {
   return (

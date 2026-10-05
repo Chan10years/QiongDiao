@@ -1,5 +1,224 @@
+.origin-world {
+  /* The fixed-aspect scene owns its height; viewport minimums expose a bottom strip. */
+  min-height: 0;
+}
 .origin-page {
   max-width: 520px;
+}
+.origin-page[data-origin="lychee"] {
+  background: #74dcf2;
+}
+.origin-page[data-origin="lychee"] .tea-header > div {
+  top: 2.2%;
+  left: 24%;
+  width: 52%;
+}
+.origin-page[data-origin="lychee"] .tea-header h1 {
+  font-size: 8.5cqw;
+  letter-spacing: 0.07em;
+}
+.origin-page[data-origin="lychee"] .tea-header span {
+  font-size: 3.6cqw;
+}
+.origin-page[data-origin="lychee"] .tea-header > button {
+  top: 2.6%;
+  left: 4.5%;
+  width: 11%;
+}
+.origin-page[data-origin="lychee"] .tea-speech {
+  min-height: 0;
+  padding: 2cqw 1.5cqw 2cqw 3cqw;
+}
+.origin-page[data-origin="lychee"] .tea-speech p {
+  font-size: 2.9cqw;
+  line-height: 1.55;
+}
+.lychee-branch-entry {
+  animation: lychee-branch-enter 850ms cubic-bezier(0.18, 0.8, 0.25, 1) both;
+}
+.origin-page[data-origin="lychee"] .tea-bird,
+.origin-page[data-origin="lychee"] .tea-speech {
+  animation: none;
+}
+.lychee-peel-arrival {
+  visibility: hidden;
+}
+.lychee-peel-arrival[data-entering="true"] {
+  visibility: visible;
+}
+.lychee-peel-arrival[data-entering="true"] .lychee-landscape-rise {
+  animation: lychee-rise 750ms cubic-bezier(0.18, 0.8, 0.25, 1) 850ms both;
+}
+.lychee-peel-arrival[data-entering="true"] .lychee-table-rise {
+  animation: lychee-rise 850ms cubic-bezier(0.18, 0.8, 0.25, 1) both;
+}
+.lychee-peel-arrival[data-entering="true"] .lychee-tray-slide {
+  animation: lychee-slide-right 700ms cubic-bezier(0.18, 0.8, 0.25, 1) 1600ms both;
+}
+.lychee-peel-arrival[data-entering="true"] .lychee-pile-slide {
+  animation: lychee-slide-left 700ms cubic-bezier(0.18, 0.8, 0.25, 1) 1700ms both;
+}
+.lychee-peel-arrival[data-entering="true"] .lychee-active-slide {
+  animation: lychee-slide-right 700ms cubic-bezier(0.18, 0.8, 0.25, 1) 1800ms both;
+}
+@keyframes lychee-rise {
+  from {
+    transform: translateY(1200px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes lychee-slide-left {
+  from {
+    transform: translateX(-950px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes lychee-slide-right {
+  from {
+    transform: translateX(950px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.lychee-contact-shadow {
+  transition:
+    cx 700ms ease-in-out,
+    cy 700ms ease-in-out,
+    rx 700ms ease-in-out,
+    ry 700ms ease-in-out,
+    opacity 350ms ease;
+}
+.lychee-branch-motion {
+  transform-origin: 0 330px;
+  animation: lychee-branch-sway 4s ease-in-out 900ms infinite alternate;
+}
+.lychee-harvest[data-holding="true"][data-detached="false"] .lychee-branch-motion {
+  animation: none;
+  transform: rotate(1deg);
+}
+.lychee-harvest[data-detached="true"] .lychee-branch-motion {
+  animation: lychee-branch-recoil 500ms ease-out both;
+}
+.lychee-basket-entry {
+  animation: lychee-basket-enter 750ms cubic-bezier(0.18, 0.8, 0.25, 1) 200ms both;
+}
+.lychee-harvest[data-accepted="true"] .lychee-branch-entry {
+  animation: lychee-branch-exit 650ms ease-in 650ms forwards;
+}
+.lychee-harvest[data-accepted="true"] .lychee-basket-exit {
+  animation: lychee-basket-exit 650ms ease-in 650ms forwards;
+}
+.lychee-harvest[data-accepted="true"] .lychee-basket-settle {
+  transform-origin: 430px 1510px;
+  animation: lychee-basket-settle 400ms ease-out;
+}
+.lychee-fruit-detach {
+  transform-origin: 0 0;
+  animation: lychee-fruit-detach 220ms ease-out;
+}
+.lychee-fruit-land {
+  animation: lychee-fruit-land 480ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.lychee-drag-guide {
+  animation: lychee-guide 2.5s ease-in-out 1000ms infinite;
+}
+.lychee-pick:focus-visible {
+  filter: drop-shadow(0 0 7px #fff4aa);
+}
+@keyframes lychee-branch-enter {
+  from {
+    transform: translateX(-820px) rotate(-7deg);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0) rotate(0);
+    opacity: 1;
+  }
+}
+@keyframes lychee-branch-sway {
+  from {
+    transform: rotate(-0.35deg);
+  }
+  to {
+    transform: rotate(0.35deg);
+  }
+}
+@keyframes lychee-branch-recoil {
+  0% {
+    transform: rotate(1deg);
+  }
+  35% {
+    transform: rotate(-1.4deg);
+  }
+  65% {
+    transform: rotate(0.6deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+@keyframes lychee-basket-enter {
+  from {
+    transform: translateY(650px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes lychee-fruit-detach {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(0);
+  }
+}
+@keyframes lychee-fruit-land {
+  0% {
+    transform: translateY(-60px) scale(1);
+  }
+  70% {
+    transform: translateY(36px) scale(0.4);
+  }
+  100% {
+    transform: translateY(24px) scale(0.42);
+  }
+}
+@keyframes lychee-basket-settle {
+  40% {
+    transform: translateY(8px) scaleY(0.985);
+  }
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+}
+@keyframes lychee-branch-exit {
+  to {
+    transform: translateX(-850px) rotate(-6deg);
+    opacity: 0;
+  }
+}
+@keyframes lychee-basket-exit {
+  to {
+    transform: translateX(950px);
+    opacity: 0;
+  }
+}
+@keyframes lychee-guide {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 .origin-page .tea-header {
   z-index: 4;
@@ -114,6 +333,18 @@
 .origin-flesh-travel {
   transition: transform 0.7s ease-in-out;
 }
+.lychee-shell-discard-left {
+  animation: lychee-shell-discard 900ms cubic-bezier(0.45, 0, 0.85, 0.4) forwards;
+}
+.lychee-shell-discard-right {
+  animation: lychee-shell-discard 900ms cubic-bezier(0.45, 0, 0.85, 0.4) forwards;
+}
+@keyframes lychee-shell-discard {
+  to {
+    transform: translateY(620px);
+    opacity: 0;
+  }
+}
 .origin-seed-out {
   animation: origin-seed 0.65s ease-out both;
 }
@@ -185,4 +416,58 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Receiving flesh and its shadow leave with the tray after the landing finishes. */
+[data-testid="lychee-peel-scene"][data-exiting="true"] .lychee-pile-exit {
+  animation: lychee-pile-leave 750ms cubic-bezier(0.55, 0, 0.8, 0.4) 1000ms forwards;
+}
+[data-testid="lychee-peel-scene"][data-exiting="true"] .lychee-tray-exit,
+[data-testid="lychee-peel-scene"][data-exiting="true"] .lychee-flesh-exit {
+  animation: lychee-tray-leave 750ms cubic-bezier(0.55, 0, 0.8, 0.4) 1000ms forwards;
+}
+@keyframes lychee-pile-leave {
+  to {
+    transform: translateX(-950px);
+  }
+}
+@keyframes lychee-tray-leave {
+  to {
+    transform: translateX(950px);
+  }
+}
+.lychee-seed-from-flesh {
+  animation: lychee-seed-emerge 1050ms ease-in-out both;
+}
+@keyframes lychee-seed-emerge {
+  0% {
+    transform: translate(0, 12px) scale(0.2);
+    opacity: 0;
+  }
+  25% {
+    transform: translate(0, -20px) scale(0.8);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(-30px, -55px) scale(1);
+    opacity: 1;
+  }
+  85% {
+    transform: translate(-110px, 55px) scale(0.9);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-130px, 90px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+.lychee-juice-enter-right {
+  animation: lychee-slide-right 750ms cubic-bezier(0.18, 0.8, 0.25, 1) both;
+}
+.lychee-juice-enter-left {
+  animation: lychee-slide-left 750ms cubic-bezier(0.18, 0.8, 0.25, 1) 100ms both;
+}
+.lychee-juice-dish-entry {
+  animation: lychee-slide-left 750ms cubic-bezier(0.18, 0.8, 0.25, 1) 180ms both;
 }

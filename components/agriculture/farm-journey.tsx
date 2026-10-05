@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { getExperience, advanceExperience } from "./experience-client";
-import { CircleLink, useCircleNavigation } from "./circle-transition";
+import { CircleLink, useCircleNavigation, useCircleSceneAction } from "./circle-transition";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ArrowRight, BookOpen, Check, Pause, Play, RotateCcw } from "lucide-react";
 import { Scene } from "@/components/virtual/scene";
@@ -14,6 +14,7 @@ import { OriginJourney } from "./origin-journey";
 
 export function FarmJourney({ preset }: { preset: FarmExperience }) {
   const navigate = useCircleNavigation();
+  const transitionScene = useCircleSceneAction();
   const [index, setIndex] = useState(0);
   const [completed, setCompleted] = useState(false);
   const [ready, setReady] = useState(false);
@@ -79,13 +80,14 @@ export function FarmJourney({ preset }: { preset: FarmExperience }) {
   if (preset.id === "tea")
     return (
       <TeaJourney
-        key={`${index}:${completed}`}
+        // Keep the pour scene mounted when saving finishes so liquid and steam keep animating.
+        key={index}
         step={preset.steps[index]}
         index={index}
         completed={completed}
         error={error}
         onComplete={advance}
-        onRestart={restart}
+        onRestart={() => transitionScene(restart)}
         onBack={() => navigate("/")}
       />
     );

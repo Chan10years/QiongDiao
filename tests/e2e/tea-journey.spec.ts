@@ -214,11 +214,25 @@ test("physical tea interactions, bird, interruption, resume and real unlock", as
   await expect(page.locator('[data-layer="liquid-surface"]')).toHaveAttribute("cy", surfaceAtRest!);
   await page.mouse.up();
   await mouseDrag(page, [272, 235], [287, 255], false);
+  // A completion update must retain the physical scene instead of restarting its animations.
+  await stage.evaluate((node) => node.setAttribute("data-continuity", "kept"));
   await expect(stage).toHaveAttribute("data-water", "1.000", { timeout: 6000 });
   await page.mouse.up();
   await expect(page.getByRole("heading", { name: "鹧鸪茶汤已备好" })).toBeVisible({
     timeout: 8000,
   });
+  await expect(stage).toHaveAttribute("data-continuity", "kept");
+  const finishFrame = await page.locator(".tea-finish").evaluate((node) => {
+    const animation = node.getAnimations()[0];
+    if (!animation) throw new Error("Missing completion entrance animation");
+    animation.pause();
+    animation.currentTime = 200;
+    const opacity = Number(getComputedStyle(node).opacity);
+    animation.finish();
+    return opacity;
+  });
+  expect(finishFrame).toBeGreaterThan(0);
+  expect(finishFrame).toBeLessThan(1);
   await expect(page.locator('[data-layer="liquid-surface"]')).toHaveAttribute("cy", "246");
   await expect(page.locator('[data-layer="liquid-surface"]')).toHaveAttribute("ry", "9");
   await expect(page.locator('[data-layer="tea-steam"] .tea-vapour')).toHaveCount(3);
@@ -243,7 +257,13 @@ test("physical tea interactions, bird, interruption, resume and real unlock", as
       ),
   ).toBe(false);
   await page.getByRole("button", { name: "重新体验" }).click();
+  const mask = page.getByTestId("circle-transition");
+  await expect(mask).toHaveAttribute("data-phase", "closing");
+  await expect(stage).toHaveAttribute("data-scene", "2");
+  await expect(page.getByRole("heading", { name: "鹧鸪茶汤已备好" })).toBeVisible();
   await expect(stage).toHaveAttribute("data-scene", "0");
+  await expect(mask).toBeHidden();
+  await expect(page).toHaveURL(/\/farm\/tea$/);
   await expect(page.locator("#tea-speech")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
@@ -280,8 +300,10 @@ test("touch picking and keyboard finish work at narrow viewport with reduced mot
   await expect(page.getByRole("heading", { name: "鹧鸪茶汤已备好" })).toBeVisible({
     timeout: 7000,
   });
+  await expect(page.locator(".tea-finish")).toHaveCSS("animation-name", "none");
   await shot(page, "tea-narrow");
   await page.getByRole("button", { name: "重新体验" }).click();
+  await expect(page.getByTestId("circle-transition")).toBeHidden();
   const restartedLeaf = page.getByRole("button", { name: "茶叶1，在枝上" });
   await restartedLeaf.focus();
   await restartedLeaf.press("Enter");

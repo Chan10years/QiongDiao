@@ -66,7 +66,7 @@ export function OriginHarvestScene({
             )}
             <MaterialDish front />
           </g>
-          {((coffee && g.phase === 2) || (!coffee && g.phase === 1)) && (
+          {coffee && g.phase === 2 && (
             <>
               <g transform="translate(680 1110) scale(1.3)">
                 <TeaKettle />

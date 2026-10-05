@@ -7,6 +7,7 @@ import { CircleLink } from "./circle-transition";
 import {
   TeaBird,
   TeaPerch,
+  TeaSpeechFrame,
   TeaHarvestShrub,
   TeaHarvestLeaf,
   TeaHarvestBasket,
@@ -85,6 +86,7 @@ export function TeaJourney({
       setPouring(false);
       setHolding(false);
       setKettle(TEA_KETTLE_REST);
+      if (index === 2) setSpeaking(false);
     }, 0);
     const end = window.setTimeout(
       () => {
@@ -92,7 +94,9 @@ export function TeaJourney({
         void callback.current();
       },
       index === 2
-        ? 2300
+        ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? 150
+          : 700
         : index === 1
           ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
             ? 450
@@ -278,18 +282,7 @@ export function TeaJourney({
           </button>
           {speaking && (
             <div className="tea-speech" id="tea-speech">
-              {/* One continuous outline keeps the curved tail seamless at every text height. */}
-              <svg
-                className="tea-speech-frame"
-                viewBox="0 0 300 160"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M48 16H248Q261 3 276 3Q269 11 266 21C288 29 298 47 298 76V111Q298 157 253 157H48Q2 157 2 111V64Q2 16 48 16Z"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </svg>
+              <TeaSpeechFrame />
               <button aria-label="关闭讲解" onClick={() => setSpeaking(false)}>
                 <svg viewBox="0 0 16 16" aria-hidden="true">
                   <path d="m4 4 8 8M12 4l-8 8" />
@@ -414,9 +407,9 @@ export function TeaJourney({
                   aria-label="提壶注水"
                   aria-describedby="tea-key-help"
                   tabIndex={completed || transition ? -1 : 0}
-                  className="tea-kettle"
+                  className={transition || completed ? "tea-kettle is-settling" : "tea-kettle"}
                   data-layer="kettle-back"
-                  transform={`translate(${kettle.x} ${kettle.y})`}
+                  style={{ transform: `translate(${kettle.x}px, ${kettle.y}px)` }}
                   {...handlers()}
                   onKeyUp={(e) => {
                     if (e.key === " " || e.key === "Enter") {

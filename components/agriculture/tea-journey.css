@@ -478,13 +478,18 @@
   height: 13.3%;
 }
 .tea-page--illustrated .tea-speech {
-  left: 27.84%;
-  top: 14.3%;
+  /* Tail tip: bird left + its transparent image's beak offset (about 78% of page width). */
+  left: 22%;
+  top: 13.3%;
   right: auto;
-  width: 46.4%;
+  width: 51%;
   min-height: 9.4%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  column-gap: 2cqw;
   box-sizing: border-box;
-  padding: 3.1cqw max(34px, 5cqw) 2.5cqw 4cqw;
+  padding: 3cqw 1.5cqw 3cqw 4cqw;
   border-radius: 7cqw;
   border: 0;
   box-shadow: none;
@@ -497,18 +502,24 @@
   height: 4cqw;
 }
 .tea-page--illustrated .tea-speech p {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
   font-size: max(12px, 2.95cqw);
   line-height: 1.6;
   letter-spacing: 0.05em;
 }
 .tea-page--illustrated .tea-speech > button {
-  /* Keep the icon inside the curved rim while retaining its 44px touch target. */
-  top: 0.5cqw;
-  right: 1cqw;
+  /* A dedicated column keeps the 44px close target separate from wrapped text. */
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
 }
 .tea-page--illustrated .tea-speech-frame {
-  inset: -1.75cqw 0 0;
-  height: calc(100% + 1.75cqw);
+  inset: -3cqw auto auto 0;
+  width: calc(100% + 5cqw);
+  height: calc(100% + 3cqw);
 }
 .tea-page--illustrated .tea-landscape {
   position: absolute;
@@ -589,6 +600,9 @@
 }
 .tea-kettle-tilt {
   transition: transform 0.22s ease-out;
+}
+.tea-kettle.is-settling {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tea-liquid-light {
   stop-color: #e8efd3;
@@ -679,6 +693,17 @@
   bottom: 4.6%;
   left: 8%;
   width: 84%;
+  animation: tea-finish-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes tea-finish-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .tea-page--pouring .tea-bird {
   animation: none;
