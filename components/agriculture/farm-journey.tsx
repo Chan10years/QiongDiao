@@ -11,6 +11,7 @@ import { FarmToken } from "./farm-token";
 import { useFarmTimeline } from "./use-farm-timeline";
 import { TeaJourney } from "./tea-journey";
 import { OriginJourney } from "./origin-journey";
+import { CoffeeJourney } from "./coffee-journey";
 
 export function FarmJourney({ preset }: { preset: FarmExperience }) {
   const navigate = useCircleNavigation();
@@ -91,7 +92,19 @@ export function FarmJourney({ preset }: { preset: FarmExperience }) {
         onBack={() => navigate("/")}
       />
     );
-  if (preset.id === "coffee" || preset.id === "lychee")
+  if (preset.id === "coffee")
+    return (
+      <CoffeeJourney
+        preset={preset}
+        index={index}
+        completed={completed}
+        error={error}
+        onComplete={advance}
+        onRestart={restart}
+        onBack={() => navigate("/")}
+      />
+    );
+  if (preset.id === "lychee")
     return (
       <OriginJourney
         key={`${preset.id}:${index}:${completed}`}

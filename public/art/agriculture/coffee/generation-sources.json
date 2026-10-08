@@ -1,0 +1,142 @@
+{
+  "generator": "built-in image_gen",
+  "artboard": [
+    862,
+    1824
+  ],
+  "concepts": [
+    {
+      "name": "coffee-harvest-concept",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-4122eed0-08b2-440c-8bb9-0dae7dcb2022.png"
+    },
+    {
+      "name": "coffee-roast-concept",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-3eced52e-b3b4-486c-97e4-94b42aba6b4d.png"
+    },
+    {
+      "name": "coffee-pour-concept",
+      "path": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-e3a9179e-a51f-4ebb-860c-e400173261b9.png"
+    }
+  ],
+  "assets": [
+    {
+      "name": "backdrop",
+      "prompt": "Create background-only plate at the EXACT portrait composition: remove ALL large foreground coffee branch, large cherry, basket, bird and speech bubble, blurred corner leaves. Fill those spaces with the coffee plantation and warm clear ground. Preserve top sky and corner canopy, distant mountains, rows of short coffee shrubs. Large empty clearing across lower 40%; top 30% airy blue sky. Background should be coherent when a table is overlaid in lower third.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-4122eed0-08b2-440c-8bb9-0dae7dcb2022.png",
+      "alpha": false,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-76b1c2e3-8fc5-4631-a330-ae7a00b81a43.png"
+    },
+    {
+      "name": "branch",
+      "prompt": "Extract ONLY the big leafy coffee branch on the left onto genuine transparent background, no scenery. Large branch grows from bottom left toward center right. Keep a few SMALL decorative red cherries on far left only. REMOVE the largest hero red cherry at center right and leave its short thin stem pointing down-right visible for attachment of a separate draggable fruit. All leaves and branch in one isolated asset, entire silhouette visible, 4% margin.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-4122eed0-08b2-440c-8bb9-0dae7dcb2022.png",
+      "alpha": true,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-06a3b0ff-0d50-4350-9837-06c2d9739b3e.png"
+    },
+    {
+      "name": "cherry",
+      "prompt": "Extract the SINGLE largest red ripe coffee cherry only, with tiny short brown stem on top pointing upper left, centered isolated transparent background. Glossy rich red oval fruit, no leaves or branch or other fruit. Large centered object filling 85% canvas.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-4122eed0-08b2-440c-8bb9-0dae7dcb2022.png",
+      "alpha": true,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-4cb0e152-b8ee-4e21-8fbe-c2aac64cbc23.png"
+    },
+    {
+      "name": "basket",
+      "prompt": "Extract ONLY the wide shallow EMPTY woven bamboo basket, transparent background. Preserve the exact front slightly elevated perspective, elliptical broad opening, warm tan bamboo and green bindings. Entire basket visible with 4% margin. No contents, ground, leaves, or external cast shadow.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-4122eed0-08b2-440c-8bb9-0dae7dcb2022.png",
+      "alpha": true,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-87fd57d8-8f93-4a7c-bc7f-d6c6c040184e.png"
+    },
+    {
+      "name": "table",
+      "prompt": "Isolate ONLY a wide honey-colored wooden worktable, no objects or plants. Wide horizontal 3:2 composition; tabletop recedes slightly with back edge horizontal, front apron visible lower edge. Soft hand painted clean cartoon planks, not photoreal. Whole tabletop fills canvas width leaving 3% margin, viewed same slightly elevated angle as reference. Genuine transparent background above and around table. No coffee, machine, basket or cups.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-3eced52e-b3b4-486c-97e4-94b42aba6b4d.png",
+      "alpha": true,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-cfaf8a8b-6a1b-487f-be61-103ed8feebac.png"
+    },
+    {
+      "name": "roaster",
+      "prompt": "Create matching isolated compact teal-and-copper coffee ROASTING machine. Entire appliance fully visible on transparent background, NOT cut off. Big open oval copper hopper above rounded teal roasting chamber; chamber front has a dark transparent observation window for animated beans. Small lower left outlet for beans, sturdy feet. No grinder crank, no beans, labels, scenery or cast floor shadow. Preserve soft cartoon style and warm copper, 5% margin.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-3eced52e-b3b4-486c-97e4-94b42aba6b4d.png",
+      "alpha": true,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-ff6f50d0-7923-415e-b8d2-fac1016d28e5.png"
+    },
+    {
+      "name": "tray",
+      "prompt": "Extract matching shallow round woven bamboo TRAY, completely EMPTY. Low wide ellipse in slightly elevated front three-quarter perspective. No beans, leaves or extra objects.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-3eced52e-b3b4-486c-97e4-94b42aba6b4d.png",
+      "alpha": true,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-656c9b98-6de0-4e4c-845e-47fb4fa8f37f.png"
+    },
+    {
+      "name": "bean-green",
+      "prompt": "ONE pale olive-green unroasted coffee bean, oval with clear central curved crease. Large centered object only.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-3eced52e-b3b4-486c-97e4-94b42aba6b4d.png",
+      "alpha": true,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-441fb017-12dd-428f-bb5f-e864ef92c17e.png"
+    },
+    {
+      "name": "bean-roasted",
+      "prompt": "ONE roasted rich warm chestnut-brown coffee bean, oval with clear central curved crease, softly painted highlights. Large centered object only.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-3eced52e-b3b4-486c-97e4-94b42aba6b4d.png",
+      "alpha": true,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-a2c26ce4-768b-4702-9d87-1809e905b17d.png"
+    },
+    {
+      "name": "grounds",
+      "prompt": "ONE low oval mound of granular dark brown ground coffee only, slightly elevated side perspective. Soft dark speckles and warm highlights, no bowl or container.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-e3a9179e-a51f-4ebb-860c-e400173261b9.png",
+      "alpha": true,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-ea7d3f63-4d3b-4d6e-97c8-ae6e70bbe70b.png"
+    },
+    {
+      "name": "grinder",
+      "prompt": "ONE simple small traditional hand coffee grinder, warm honey wooden cuboid body and copper open bean hopper, a simple horizontal crank above with wooden knob, small lower coffee powder drawer open toward lower left. Clearly a grinder, not another roaster. Fully visible compact object, friendly softly painted style.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-3eced52e-b3b4-486c-97e4-94b42aba6b4d.png",
+      "alpha": true,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-e2809e34-4766-4ff5-a95d-26e9214714b6.png"
+    },
+    {
+      "name": "dripper",
+      "prompt": "Extract ONLY the cream ceramic conical coffee dripper with white pleated filter INSIDE and open elliptical top, remove ALL coffee grounds and cup below. Entire dripper on transparent background including bottom support ring and short drain outlet. Match perspective, opening visible from above. No cup or coffee or water.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-e3a9179e-a51f-4ebb-860c-e400173261b9.png",
+      "alpha": true,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-c946f78d-1391-4276-aae7-96dac26277a2.png"
+    },
+    {
+      "name": "cup",
+      "prompt": "Extract ONLY the EMPTY clear glass receiving cup / small coffee server with handle on left, REMOVE dripper above. Simplify glass to readable transparent soft white edges and subtle warm reflections. Interior genuinely transparent so moving coffee can be drawn behind the glass. Large unobstructed open elliptical rim, narrow upper body tapering outward to rounded base, matching perspective. Entire glass isolated.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-e3a9179e-a51f-4ebb-860c-e400173261b9.png",
+      "alpha": true,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-154673ec-6150-43f3-8d50-89503f8b7140.png"
+    },
+    {
+      "name": "kettle",
+      "prompt": "Extract matching pale teal gooseneck coffee kettle, entire object fully visible including handle on RIGHT and long curved narrow spout on LEFT. Left-facing side spout exit (no huge hole facing camera), plain unpatterned teal body, small honey wooden knob on lid. Side view slightly from above. No water, no steam, no cups. Spout extends left, handle right, ample clear margin.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-e3a9179e-a51f-4ebb-860c-e400173261b9.png",
+      "alpha": true,
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-c229ebab-e74b-413f-a991-21e01c6ccbc1.png"
+    }
+  ],
+  "revisions": [
+    {
+      "name": "cup",
+      "prompt": "Edit ONLY transparency of this exact glass cup sprite. Preserve shape, perspective, handle, rim and base outlines. Remove the opaque milky white fill from ALL center interior surfaces: the central glass body and open mouth must be truly transparent alpha, with only thin translucent edge reflections remaining. EMPTY CLEAR glass, not white ceramic. No background, no glow, no shadow. Critical: actual transparent pixels through the cup body, not a white imitation of transparency.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-154673ec-6150-43f3-8d50-89503f8b7140.png",
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-a5abc76a-4325-4878-b824-260060902aaa.png"
+    },
+    {
+      "name": "kettle",
+      "prompt": "Clean this exact kettle sprite. REMOVE all colored halo/glow/cloud around the silhouette and around spout/handle; outside the hard silhouette must be 100% transparent. Preserve exact body, shape, handle, gooseneck position, scale, color and perspective. Change only spout exit to side facing left: small dark slit, no broad ellipse facing viewer. No shadow or backdrop.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-c229ebab-e74b-413f-a991-21e01c6ccbc1.png",
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-868e666d-1152-4adb-b1c3-5df8b054639b.png"
+    },
+    {
+      "name": "table",
+      "prompt": "Reframe the wooden tabletop for a mobile scene. Output portrait-ish 862 by 900 rectangular tabletop plate filling the whole canvas edge to edge: back edge at TOP, honey wood planks receding in perspective, warm softly painted cartoon. NO empty upper half, NO halo, NO glow, NO objects. We only see the TOP of the table, NOT legs, NOT thick front apron. Left, right and bottom wood continue beyond canvas. Top edge is horizontal with fully transparent pixels only ABOVE it, no shadow. This asset will fill bottom half of scene. Preserve the exact honey wood style.",
+      "reference": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-cfaf8a8b-6a1b-487f-be61-103ed8feebac.png",
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a119a4-af93-7a13-a107-bd676c55cced\\exec-2ba996b9-75e3-4c12-bb42-8dc8b38f2612.png"
+    }
+  ],
+  "processing": "PNG masters preserved in 前端设计/咖啡三幕_v2/素材母版; runtime WebP normalized with transparent margins trimmed; cup, kettle and table use corrected v2 masters."
+}

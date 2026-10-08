@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.next-coffee-v2/
 .next-e2e/
 .next-e2e-*/
 .next-agriculture-build/
@@ -15,6 +16,7 @@ test-results/
 !.env.example
 data/
 backups/
+tmp/
 
 # Planning artwork stays local; commit the planning documents only.
 /系统策划案/图片/

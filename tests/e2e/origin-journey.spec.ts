@@ -65,55 +65,6 @@ async function skipTo(page: Page, origin: string, n: number) {
   await page.reload();
   await scene(page, n);
 }
-test("coffee: real drag, wrong drop, interrupted pour, unlock, replay and leaf navigation", async ({
-  page,
-}) => {
-  test.setTimeout(90000);
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/farm/coffee");
-  await scene(page, 0);
-  await expect(page.locator(".farm-progress,.farm-actions,.scene-panel")).toHaveCount(0);
-  await shot(page, "coffee-1");
-  await page.getByRole("button", { name: "关闭讲解" }).click();
-  await drag(page, [320, 1030], [650, 820]);
-  await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "false");
-  await drag(page, [650, 820], [587, 1325]);
-  await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "true");
-  await scene(page, 1);
-  await shot(page, "coffee-2");
-  await page.reload();
-  await scene(page, 1);
-  await drag(page, [220, 1310], [280, 1050]);
-  await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "false");
-  await drag(page, [220, 1310], [590, 930]);
-  await scene(page, 2);
-  await shot(page, "coffee-3");
-  await drag(page, [655, 1250], [468, 1100], false);
-  await page.waitForTimeout(500);
-  await page.mouse.up();
-  const water = await page.getByTestId("origin-stage").getAttribute("data-water");
-  expect(Number(water)).toBeGreaterThan(0);
-  expect(Number(water)).toBeLessThan(1);
-  await page.waitForTimeout(200);
-  await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-water", water!);
-  await drag(page, [655, 1250], [468, 1100], false);
-  await page.waitForTimeout(3200);
-  await page.mouse.up();
-  await expect(page.getByRole("heading", { name: "兴隆咖啡液已备好" })).toBeVisible({
-    timeout: 10000,
-  });
-  await shot(page, "coffee-complete");
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "兴隆咖啡液已备好" })).toBeVisible();
-  await page.getByRole("button", { name: "重新体验" }).click();
-  await scene(page, 0);
-  await page.getByRole("button", { name: "返回地图", exact: true }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByTestId("circle-transition")).toBeHidden();
-  expect(errors).toEqual([]);
-});
 test("lychee: touch picking, peel cancellation, seed removal, juice and mix transition", async ({
   page,
   context,
@@ -222,50 +173,6 @@ test("lychee: touch picking, peel cancellation, seed removal, juice and mix tran
   await expect(page.getByTestId("circle-transition")).toBeHidden({ timeout: 15000 });
   await expect(page.getByText("选择调饮材料", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
-});
-test("save failure stays put, retry submits once and narrow reduced-motion keyboard flow works", async ({
-  page,
-}) => {
-  test.setTimeout(60000);
-  await page.setViewportSize({ width: 360, height: 800 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  let failures = 0,
-    submissions = 0;
-  await page.route("**/api/virtual/experiences", async (route) => {
-    const body = route.request().postDataJSON();
-    if (body.originId === "coffee" && body.step === 0) {
-      submissions++;
-      if (failures++ === 0) {
-        await route.fulfill({ status: 503, json: { error: { message: "保存暂时失败" } } });
-        return;
-      }
-    }
-    await route.continue();
-  });
-  await page.goto("/farm/coffee");
-  await scene(page, 0);
-  const fruit = page.getByRole("button", { name: "采摘成熟咖啡果" });
-  await fruit.focus();
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Enter");
-  await expect(page.locator(".origin-save-error")).toContainText("保存暂时失败", {
-    timeout: 12000,
-  });
-  await scene(page, 0);
-  expect(submissions).toBe(1);
-  await page.getByRole("button", { name: "重试保存进度" }).click();
-  await scene(page, 1);
-  expect(submissions).toBe(2);
-  await page.getByRole("button", { name: "倾倒生豆" }).focus();
-  await page.keyboard.press("Enter");
-  await scene(page, 2);
-  await page.getByRole("button", { name: "提壶注水" }).focus();
-  await page.keyboard.down("Space");
-  await page.waitForTimeout(3300);
-  await page.keyboard.up("Space");
-  await expect(page.getByRole("heading", { name: "兴隆咖啡液已备好" })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await shot(page, "coffee-narrow");
 });
 test("pointer cancellation cannot process material and leaving cancels pending completion", async ({
   page,

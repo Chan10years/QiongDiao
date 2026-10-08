@@ -5,7 +5,6 @@ import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
 import type { FarmExperience, FarmStep } from "@/src/domain/agriculture/presets";
 import { CircleLink } from "./circle-transition";
 import { TeaBird, TeaPerch, TeaSpeechFrame } from "./tea-art";
-import { CoffeeScene } from "./coffee-scene";
 import { LycheeScene } from "./lychee-scene";
 import { LYCHEE_PEEL_LAYOUT } from "./lychee-peel-scene";
 import { LYCHEE_HARVEST_LAYOUT } from "./lychee-harvest-scene";
@@ -35,19 +34,9 @@ export function OriginJourney({
   onRestart,
   onBack,
 }: OriginJourneyProps) {
-  const coffee = preset.id === "coffee";
-  const action: OriginAction =
-    index === 0
-      ? "harvest"
-      : coffee
-        ? index === 1
-          ? "roast"
-          : "pour"
-        : index === 1
-          ? "peel"
-          : "juice";
+  const action: OriginAction = index === 0 ? "harvest" : index === 1 ? "peel" : "juice";
   const stageRef = useRef<SVGSVGElement>(null);
-  const lycheeHarvest = !coffee && index === 0;
+  const lycheeHarvest = index === 0;
   const g = useOriginGesture(
     action,
     step.phases.length,
@@ -67,11 +56,9 @@ export function OriginJourney({
   const keyHelp =
     action === "harvest"
       ? "键盘：按两次回车或空格，摘下并放入篮中。"
-      : action === "pour"
-        ? "键盘：按住回车或空格注水，松开停止。"
-        : action === "peel"
-          ? "键盘：按回车或空格剥开果壳。"
-          : "键盘：按回车或空格将原料倾倒入容器。";
+      : action === "peel"
+        ? "键盘：按回车或空格剥开果壳。"
+        : "键盘：按回车或空格将原料倾倒入容器。";
   return (
     <main className="tea-world origin-world" aria-label={`${preset.name}互动体验`}>
       <div
@@ -130,33 +117,8 @@ export function OriginJourney({
           data-phase={g.phase}
           aria-label={step.title}
         >
-          {coffee ? (
-            <CoffeeScene index={index} completed={completed} gesture={g} />
-          ) : (
-            <LycheeScene index={index} completed={completed} gesture={g} />
-          )}
+          <LycheeScene index={index} completed={completed} gesture={g} />
         </svg>
-        {!completed && coffee && (
-          <div className="origin-caption" role="status">
-            {g.phase >= 0 ? (
-              <>
-                <strong>{step.phases[g.phase]}</strong>
-                <span>{step.note}</span>
-              </>
-            ) : (
-              g.hint ||
-              (!g.busy
-                ? action === "harvest"
-                  ? "摘下来，放进篮子"
-                  : action === "peel"
-                    ? "抓住果壳，向右剥开"
-                    : action === "pour"
-                      ? "提起水壶，对准滤杯"
-                      : "提起料盘，对准开口"
-                : "")
-            )}
-          </div>
-        )}
         {error && (
           <div className="origin-save-error" role="alert">
             <p>{error}</p>
