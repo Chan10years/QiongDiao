@@ -132,6 +132,7 @@ export function useOriginGesture(
     return { x: p.x, y: p.y };
   }
   function down(e: PointerEvent<SVGGElement>) {
+    if (action === "peel") return;
     if (busy || drag.current || (e.pointerType === "mouse" && e.button !== 0)) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -150,7 +151,11 @@ export function useOriginGesture(
     const next =
       action === "peel"
         ? { x: clamp(d.origin.x + dx, start.x, target.x + 20), y: start.y }
-        : { x: clamp(d.origin.x + dx, 100, 750), y: clamp(d.origin.y + dy, 720, 1510) };
+        : {
+            x: clamp(d.origin.x + dx, 100, 750),
+            // Fruit must follow the pointer above the hopper instead of hitting its old ceiling.
+            y: action === "juice" ? d.origin.y + dy : clamp(d.origin.y + dy, 720, 1510),
+          };
     place(next);
     if (action === "pour") {
       const spout = { x: next.x - 154, y: next.y - 144 };
@@ -236,6 +241,7 @@ export function useOriginGesture(
     retry,
     retrying,
     handlers: {
+      onClick: action === "peel" ? () => accept() : undefined,
       onPointerDown: down,
       onPointerMove: move,
       onPointerUp: (e: PointerEvent<SVGGElement>) => release(false, e.pointerId),

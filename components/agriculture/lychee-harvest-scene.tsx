@@ -7,7 +7,8 @@ import type { OriginGesture, OriginGestureLayout } from "./use-origin-gesture";
 export const LYCHEE_HARVEST_LAYOUT: OriginGestureLayout = {
   start: { x: 434, y: 790 },
   target: { x: 430, y: 1350 },
-  radius: { x: 245, y: 95 },
+  // Forgiving drop zone includes the rim and nearby space; success snaps to the basket.
+  radius: { x: 360, y: 260 },
   phaseDelay: 1300,
   completionDelay: 3850,
 };
@@ -15,7 +16,8 @@ const art = (name: string) => `/art/agriculture/lychee/${name}.png`;
 
 function Fruit() {
   return (
-    <image href={art("fruit")} x={-380} y={-490} width={638} height={745} pointerEvents="none" />
+    // Compensate for the new sprite's transparent padding to preserve the stem anchor.
+    <image href={art("fruit-v2")} x={-380} y={-518} width={606} height={708} pointerEvents="none" />
   );
 }
 
@@ -56,7 +58,7 @@ export function LycheeHarvestScene({ gesture: g }: { gesture: OriginGesture }) {
         <g className="lychee-branch-entry">
           <g className="lychee-branch-motion" key={String(g.detached)}>
             <image
-              href={art("branch")}
+              href={art("branch-v2")}
               x={-8}
               y={220}
               width={742}

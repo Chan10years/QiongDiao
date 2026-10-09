@@ -174,11 +174,11 @@ export const farmPresets: readonly FarmExperience[] = [
       {
         name: "剥壳",
         title: "剥壳露肉",
-        action: "向外剥开果壳",
-        gesture: "drag",
+        action: "点击荔枝剥壳取核",
+        gesture: "tap",
         kind: "extract",
         image: "/art/agriculture/lychee.webp",
-        culture: "轻轻剥开果壳，露出清甜果肉。果皮与果核都不进入饮品。",
+        culture: "点击荔枝，自动剥壳取核，清甜果肉落入碗中。果皮与果核都不进入饮品。",
         note: "去核过程为简化示意",
         phases: ["取出果核", "果肉入碗"],
         target: "果肉碗",
@@ -186,7 +186,7 @@ export const farmPresets: readonly FarmExperience[] = [
       {
         name: "取汁",
         title: "果肉取汁",
-        action: "倾倒去核果肉",
+        action: "拖动荔枝果肉到榨汁机",
         gesture: "drag",
         kind: "process",
         image: "/art/agriculture/drink-lychee.webp",

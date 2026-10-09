@@ -114,7 +114,7 @@ export function FarmJourney({ preset }: { preset: FarmExperience }) {
         completed={completed}
         error={error}
         onComplete={advance}
-        onRestart={restart}
+        onRestart={() => transitionScene(restart)}
         onBack={() => navigate("/")}
       />
     );

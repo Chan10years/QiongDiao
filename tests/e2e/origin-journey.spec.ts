@@ -76,7 +76,7 @@ test("lychee: touch picking, peel cancellation, seed removal, juice and mix tran
   await page.goto("/farm/lychee");
   await scene(page, 0);
   await shot(page, "lychee-1");
-  await expect(page.locator('.lychee-harvest image[href$="branch.png"]')).toHaveCount(1);
+  await expect(page.locator('.lychee-harvest image[href$="branch-v2.png"]')).toHaveCount(1);
   // The anchor is above the fruit body; drop bounds follow the new visible basket opening.
   await drag(page, [434, 885], [690, 1050]);
   await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "false");
@@ -84,7 +84,8 @@ test("lychee: touch picking, peel cancellation, seed removal, juice and mix tran
   await expect(page.locator(".lychee-drag-guide")).toHaveCount(0);
   const cdp = await context.newCDPSession(page),
     a = await coords(page, 690, 1050),
-    b = await coords(page, 430, 1445);
+    // Releasing near the upper-right rim should still collect the fruit.
+    b = await coords(page, 690, 1290);
   await cdp.send("Input.dispatchTouchEvent", {
     type: "touchStart",
     touchPoints: [{ x: a.x, y: a.y }],
@@ -107,7 +108,7 @@ test("lychee: touch picking, peel cancellation, seed removal, juice and mix tran
   await expect(page.locator(".tea-pack-table,.tea-pack-foreground")).toHaveCount(0);
   await expect(page.locator('[data-layer="peel-basket"]')).toHaveAttribute(
     "href",
-    "/art/agriculture/tea/tray.png",
+    "/art/agriculture/lychee/peel-tray-v4.png",
   );
   await expect(page.locator('[data-layer="packing-shrubs"]')).toHaveAttribute(
     "href",
@@ -120,29 +121,16 @@ test("lychee: touch picking, peel cancellation, seed removal, juice and mix tran
   await shot(page, "lychee-2");
   await expect(page.locator('[data-layer="passive-lychee-pile"]')).toHaveCount(1);
   await expect(page.getByTestId("lychee-peel-scene").getByRole("button")).toHaveCount(1);
-  await drag(page, [575, 1260], [645, 1260], false);
-  await shot(page, "lychee-half-open");
-  await page.mouse.up();
-  await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "false");
-  // A touch starting on the left side must peel without reaching the screen edge.
-  const peelStart = await coords(page, 575, 1260),
-    peelEnd = await coords(page, 685, 1260);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [peelStart] });
-  for (let i = 1; i <= 12; i++)
-    await cdp.send("Input.dispatchTouchEvent", {
-      type: "touchMove",
-      touchPoints: [{ x: peelStart.x + ((peelEnd.x - peelStart.x) * i) / 12, y: peelStart.y }],
-    });
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  // One tap starts the entire sequence, with no drag required.
+  await page.getByRole("button", { name: "点击荔枝自动剥壳取核" }).click();
   await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "true");
-  await expect(page.locator(".origin-seed-out")).toBeVisible();
-  await expect(page.locator(".lychee-seed-from-flesh").locator("..")).toHaveAttribute(
-    "transform",
-    "translate(620 1260)",
+  await expect(page.getByTestId("lychee-auto-peel")).toBeVisible();
+  await expect(page.locator(".lychee-auto-fruit")).toHaveCSS(
+    "animation-name",
+    "lychee-auto-flight",
   );
+  await expect(page.locator(".lychee-next-bowl")).toHaveCount(2);
   await expect(page.getByTestId("lychee-peel-scene")).toHaveAttribute("data-exiting", "true");
-  await expect(page.locator(".lychee-pile-exit")).toHaveCSS("animation-name", "lychee-pile-leave");
-  await expect(page.locator(".lychee-tray-exit")).toHaveCSS("animation-name", "lychee-tray-leave");
   await shot(page, "lychee-peeling");
   await scene(page, 2);
   await shot(page, "lychee-3");
@@ -154,15 +142,32 @@ test("lychee: touch picking, peel cancellation, seed removal, juice and mix tran
   await expect(page.locator(".lychee-landscape-rise")).toHaveCSS("animation-name", "none");
   await expect(page.locator('[data-layer="juice-machine-entry"]')).toHaveCSS(
     "animation-name",
-    "lychee-slide-right",
+    "none",
   );
   await page.locator('[data-layer="juice-dish-entry"]').evaluate(async (node) => {
     await Promise.all(node.getAnimations().map((animation) => animation.finished));
   });
+  await drag(page, [400, 1430], [474, 500], false);
+  const raisedFruit = page.getByRole("button", { name: "拖动荔枝果肉到榨汁机" });
+  await expect
+    .poll(() =>
+      raisedFruit.evaluate(
+        (node) => (node as SVGGraphicsElement).transform.baseVal.getItem(0).matrix.f,
+      ),
+    )
+    .toBeCloseTo(500, 2);
+  await page.mouse.up();
+  await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "false");
   await drag(page, [400, 1430], [330, 1300]);
   await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-accepted", "false");
   await drag(page, [400, 1430], [474, 740]);
   await expect(page.locator(".origin-stream")).toBeVisible();
+  await expect(page.locator(".origin-crushing")).toHaveCount(0);
+  const liquid = page.locator('[data-layer="origin-liquid"] rect');
+  const initialLevel = Number(await liquid.getAttribute("y"));
+  await expect
+    .poll(async () => Number(await liquid.getAttribute("y")))
+    .toBeLessThan(initialLevel - 5);
   await shot(page, "lychee-juice-flow");
   await expect(page.getByRole("heading", { name: "永兴荔枝汁已备好" })).toBeVisible({
     timeout: 10000,
@@ -178,7 +183,7 @@ test("pointer cancellation cannot process material and leaving cancels pending c
   page,
 }) => {
   await skipTo(page, "lychee", 2);
-  const bowl = page.getByRole("button", { name: "倾倒去核果肉" });
+  const bowl = page.getByRole("button", { name: "拖动荔枝果肉到榨汁机" });
   await page.locator('[data-layer="juice-dish-entry"]').evaluate(async (node) => {
     await Promise.all(node.getAnimations().map((animation) => animation.finished));
   });
@@ -201,11 +206,11 @@ test("desktop composition, keyboard lychee and non-overflow at reference size", 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await skipTo(page, "lychee", 1);
   await shot(page, "lychee-desktop");
-  await page.getByRole("button", { name: "向外剥开果壳" }).focus();
+  await page.getByRole("button", { name: "点击荔枝自动剥壳取核" }).focus();
   await page.keyboard.press("Enter");
   await scene(page, 2);
   await shot(page, "lychee-juice-desktop");
-  await page.getByRole("button", { name: "倾倒去核果肉" }).focus();
+  await page.getByRole("button", { name: "拖动荔枝果肉到榨汁机" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "永兴荔枝汁已备好" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

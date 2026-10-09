@@ -58,7 +58,7 @@ export function OriginJourney({
       ? "键盘：按两次回车或空格，摘下并放入篮中。"
       : action === "peel"
         ? "键盘：按回车或空格剥开果壳。"
-        : "键盘：按回车或空格将原料倾倒入容器。";
+        : "键盘：按回车或空格将荔枝果肉放入榨汁机。";
   return (
     <main className="tea-world origin-world" aria-label={`${preset.name}互动体验`}>
       <div

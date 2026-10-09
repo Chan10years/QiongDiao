@@ -94,10 +94,12 @@ export function OriginCup({
   fill,
   coffee = false,
   streamFrom,
+  streamOpacity,
 }: {
   fill: number;
   coffee?: boolean;
   streamFrom?: { x: number; y: number };
+  streamOpacity?: number;
 }) {
   const id = useId();
   const level = 324 - 90 * fill;
@@ -133,11 +135,18 @@ export function OriginCup({
       </g>
       {/* Keep the incoming stream behind the near glass rim and on the live liquid surface. */}
       {streamFrom && (
-        <g className="origin-stream" pointerEvents="none">
+        <g
+          className={
+            streamOpacity === undefined ? "origin-stream" : "origin-stream lychee-juice-stream"
+          }
+          style={{ opacity: streamOpacity }}
+          pointerEvents="none"
+        >
           <path
             d={`M${(streamFrom.x + 8) / 1.7} ${(streamFrom.y - 887) / 1.7}L181 ${level}`}
             stroke="#faf1ce"
             strokeWidth={7}
+            strokeLinecap="round"
             fill="none"
           />
           <path
@@ -145,9 +154,11 @@ export function OriginCup({
             stroke="#fff"
             strokeWidth={2}
             opacity={0.75}
+            className="lychee-flow-highlight"
             fill="none"
           />
           <ellipse
+            className="lychee-flow-ripple"
             cx={181}
             cy={level}
             rx={13}

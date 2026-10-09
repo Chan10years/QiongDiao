@@ -28,7 +28,7 @@ export function LycheeJuicer({ front = false }: { front?: boolean }) {
     >
       <defs>
         <clipPath id={id}>
-          <path d="M455 103Q720 169 990 103L875 356Q720 395 563 356Z" />
+          <path d="M400 103H1030V410H400Z" />
         </clipPath>
       </defs>
       <image
@@ -41,7 +41,7 @@ export function LycheeJuicer({ front = false }: { front?: boolean }) {
   );
 }
 
-export function LycheeJuiceFlesh() {
+export function LycheeJuiceFlesh({ front = false }: { front?: boolean }) {
   return (
     <g pointerEvents="none" data-layer="juice-flesh">
       {[
@@ -49,13 +49,16 @@ export function LycheeJuiceFlesh() {
         [6, -38, 12],
         [44, -17, 26],
         [-14, 0, -8],
-      ].map(([x, y, angle], i) => (
-        <g key={i} transform={`translate(${x} ${y}) rotate(${angle})`}>
-          <svg x={-33} y={-36} width={66} height={64} viewBox="145 175 970 935">
-            <image href={art("flesh")} width={1254} height={1254} />
-          </svg>
-        </g>
-      ))}
+      ].map(
+        ([x, y, angle], i) =>
+          (!front || i >= 2) && (
+            <g key={i} transform={`translate(${x} ${y}) rotate(${angle})`}>
+              <svg x={-33} y={-36} width={66} height={64} viewBox="145 175 970 935">
+                <image href={art("flesh")} width={1254} height={1254} />
+              </svg>
+            </g>
+          ),
+      )}
     </g>
   );
 }
