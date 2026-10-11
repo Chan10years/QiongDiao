@@ -133,6 +133,8 @@ export class QwenVirtualProvider implements VirtualProvider {
         const requested = new Set(materials.map((item) => item.id));
         const returned = new Set(output.items.map((item) => item.materialId));
         if (
+          output.items.length !== materials.length ||
+          returned.size !== output.items.length ||
           returned.size !== requested.size ||
           output.items.some((item) => !requested.has(item.materialId))
         )

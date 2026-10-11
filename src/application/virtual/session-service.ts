@@ -129,7 +129,7 @@ export class VirtualSessionService {
     private recipes: readonly DrinkRecipe[] = drinkRecipes,
   ) {}
   async execute(id: string, action: string, body: unknown) {
-    if (!(action in commands)) throw new VirtualError("NOT_FOUND", "没有此操作。", 404);
+    if (!Object.hasOwn(commands, action)) throw new VirtualError("NOT_FOUND", "没有此操作。", 404);
     const input = commands[action as VirtualAction].parse(body);
     return this.repository.mutate(
       id,
