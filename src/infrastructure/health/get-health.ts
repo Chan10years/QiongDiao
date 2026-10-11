@@ -1,4 +1,44 @@
+import Database from "better-sqlite3";
+import { randomUUID } from "node:crypto";
+import { open, unlink } from "node:fs/promises";
+import path from "node:path";
+
 export type LocalHealthStatus = "ok" | "error";
+
+export function probeDatabase(databasePath: string): LocalHealthStatus {
+  let database: Database.Database | undefined;
+  try {
+    database = new Database(databasePath, { readonly: true, fileMustExist: true, timeout: 1000 });
+    database.prepare("SELECT id FROM virtual_sessions LIMIT 1").get();
+    database.prepare("SELECT id FROM experience_sessions LIMIT 1").get();
+    return "ok";
+  } catch {
+    return "error";
+  } finally {
+    database?.close();
+  }
+}
+
+export async function probeUploads(uploadDir: string): Promise<LocalHealthStatus> {
+  const probePath = path.join(uploadDir, `.health-${randomUUID()}`);
+  let created = false;
+  try {
+    const file = await open(probePath, "wx");
+    created = true;
+    try {
+      await file.writeFile("health");
+    } finally {
+      await file.close();
+    }
+    await unlink(probePath);
+    created = false;
+    return "ok";
+  } catch {
+    return "error";
+  } finally {
+    if (created) await unlink(probePath).catch(() => {});
+  }
+}
 
 export interface HealthDependencies {
   database: LocalHealthStatus;
