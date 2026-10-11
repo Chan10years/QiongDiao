@@ -35,6 +35,9 @@ test("HTTP IP origin creates a session, executes commands and uploads without na
 });
 
 test("production Hainan map and legacy entry both load", async ({ page }) => {
+  const health = await page.request.get("/api/health");
+  expect(health.status()).toBe(200);
+  expect((await health.json()).checks).toMatchObject({ database: "ok", uploads: "ok" });
   await page.goto("/");
   await expect(page).toHaveTitle(/从农园到杯中/);
   await page.goto("/legacy");
