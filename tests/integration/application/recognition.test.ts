@@ -3,8 +3,8 @@ import { ZodError } from "zod";
 
 import { confirmIngredients } from "@/src/application/confirm-ingredients";
 import { recognizeIngredients } from "@/src/application/recognize-ingredients";
-import { createIngredientConfirmationRouteHandlers } from "@/app/api/sessions/[sessionId]/ingredients/route";
-import { createRecognitionRouteHandlers } from "@/app/api/sessions/[sessionId]/recognition/route";
+import { createIngredientConfirmationRouteHandlers } from "@/src/infrastructure/http/handlers/legacy/ingredients";
+import { createRecognitionRouteHandlers } from "@/src/infrastructure/http/handlers/legacy/recognition";
 import { createSession } from "@/src/application/create-session";
 import { savePreferences } from "@/src/application/save-preferences";
 import { createSessionUnitOfWork, type VisionUnitOfWork } from "@/src/application/unit-of-work";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createImageRouteHandlers } from "@/app/api/sessions/[sessionId]/images/route";
+import { createImageRouteHandlers } from "@/src/infrastructure/http/handlers/legacy/images";
 
 const limits = {
   maxBytes: 12 * 1024 * 1024,
