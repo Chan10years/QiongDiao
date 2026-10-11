@@ -13,7 +13,10 @@ import {
   virtualResults,
   virtualSessions,
 } from "@/src/infrastructure/db/schema";
-import type { VirtualRepository } from "@/src/repositories/virtual-repository";
+import type {
+  VirtualRepository,
+  VirtualMutationOperation,
+} from "@/src/repositories/virtual-repository";
 import type { PresetId } from "@/src/domain/agriculture/presets";
 
 export class DrizzleVirtualRepository implements VirtualRepository {
@@ -98,7 +101,7 @@ export class DrizzleVirtualRepository implements VirtualRepository {
     requestId: string,
     expectedVersion: number,
     input: unknown,
-    operation: (session: VirtualSession) => Promise<VirtualSession> | VirtualSession,
+    operation: VirtualMutationOperation,
   ) {
     const fingerprint = fingerprintRequest({ id, expectedVersion, input });
     const owner = randomUUID();
@@ -128,7 +131,9 @@ export class DrizzleVirtualRepository implements VirtualRepository {
     if (prepared.replay) return prepared.replay;
     try {
       // External calls run outside the transaction. A CAS and request lease guard late writes.
-      const next = await operation(structuredClone(prepared.session!));
+      const mutation = await operation(structuredClone(prepared.session!));
+      const next = "session" in mutation ? mutation.session : mutation;
+      const image = "session" in mutation ? mutation.image : undefined;
       return this.db.transaction((tx) => {
         const lease = tx
           .select()
@@ -145,6 +150,10 @@ export class DrizzleVirtualRepository implements VirtualRepository {
           .run();
         if (!updated.changes)
           throw new VirtualError("VERSION_CONFLICT", "配比已变化，请重新操作。", 409);
+        if (image)
+          tx.insert(virtualImages)
+            .values({ id: image.imageId, sessionId: id, objectKey: image.objectKey })
+            .run();
         if (next.result)
           tx.insert(virtualResults)
             .values({
@@ -173,9 +182,6 @@ export class DrizzleVirtualRepository implements VirtualRepository {
         .run();
       throw error;
     }
-  }
-  saveImage(sessionId: string, imageId: string, objectKey: string) {
-    this.db.insert(virtualImages).values({ id: imageId, sessionId, objectKey }).run();
   }
   findImage(sessionId: string, imageId: string) {
     const row = this.db
