@@ -1,11 +1,9 @@
 import { drinkRecipes, type DrinkRecipe } from "@/src/domain/agriculture/experience";
 import { randomUUID } from "node:crypto";
-import { z } from "zod";
 import { recommendDrinks, drinkCatalog } from "@/src/domain/virtual/catalog";
 import { estimateMix, validatePortions } from "@/src/domain/virtual/estimate";
 import {
   portionAmount,
-  DraftInputSchema,
   getCup,
   unknownAttributes,
   VirtualError,
@@ -18,51 +16,9 @@ import {
 import type { VirtualProvider, ProposalOutput } from "@/src/providers/virtual-provider";
 import type { VirtualRepository } from "@/src/repositories/virtual-repository";
 
-const meta = { requestId: z.string().uuid(), expectedVersion: z.number().int().min(0) };
-const base = z.object(meta).strict();
-const answer = z
-  .object({
-    id: z.string().uuid(),
-    liquid: z.boolean().optional(),
-    alcohol: z.boolean().optional(),
-    abv: z.number().min(0).max(100).optional(),
-  })
-  .strict();
-const commands = {
-  manual: base,
-  "estimate-attributes": base,
-  "add-drink": base.extend({
-    name: z.string().trim().min(1).max(120),
-    liquid: z.literal(true),
-    alcohol: z.boolean(),
-    abv: z.number().min(0).max(100).nullable(),
-    energy: z.boolean().default(false),
-  }),
-  ingredients: base.extend({
-    snapshotId: z.string().uuid(),
-    retainedItemIds: z.array(z.string().uuid()).max(50),
-    edits: z
-      .array(z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120) }).strict())
-      .max(50),
-    answers: z.array(answer).max(50),
-  }),
-  "material-selection": base.extend({
-    recommendationSetId: z.string().uuid(),
-    selectedCatalogIds: z.array(z.string()).max(5),
-  }),
-  "load-recipe": base.extend({ recipeId: z.string(), replaceDraft: z.boolean().default(false) }),
-  "mix-draft": base.extend(DraftInputSchema.shape),
-  "mix-proposals": base.extend({ draftVersion: z.number().int() }),
-  simulations: base.extend({
-    draftVersion: z.number().int(),
-    proposalId: z.string().uuid().optional(),
-    acknowledgedWarningIds: z.array(z.string()).default([]),
-  }),
-  navigate: base.extend({
-    target: z.enum(["SCAN", "CONFIRM", "LOCAL_SELECTION", "WORKBENCH", "RESULT"]),
-  }),
-} as const;
-export type VirtualAction = keyof typeof commands;
+import { VirtualCommandSchemas as commands, type VirtualAction } from "./commands";
+export type { VirtualAction } from "./commands";
+
 function requireState(s: VirtualSession, ...states: State[]) {
   if (!states.includes(s.state))
     throw new VirtualError("INVALID_STATE", "当前步骤不能执行此操作。", 409);

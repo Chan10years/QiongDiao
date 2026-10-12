@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 import { VirtualSessionClient } from "@/components/virtual/session-client";
 import { estimateMix } from "@/src/domain/virtual/estimate";
+import type { LegacyVirtualSessionSnapshot } from "@/src/domain/virtual/legacy-snapshot";
 import {
   FLOW_VERSION,
   getCup,
@@ -78,7 +79,7 @@ function sessions(previousVersion: number) {
     source: "ai",
     engineVersion: "linear-rgb-v1",
   };
-  const pending: VirtualSession = {
+  const pending: LegacyVirtualSessionSnapshot = {
     id: "session",
     flowVersion: FLOW_VERSION,
     version: 7,
@@ -129,29 +130,30 @@ function sessions(previousVersion: number) {
   return { pending, accepted };
 }
 
-it.each([1, 2])("replays a stored result without exposing its historical version %i", async (previousVersion) => {
-  const { accepted } = sessions(previousVersion);
-  vi.stubGlobal("requestAnimationFrame", () => 1);
-  vi.stubGlobal("cancelAnimationFrame", () => {});
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => ({
-      ok: true,
-      json: async () => ({ data: accepted }),
-    })),
-  );
-
-  const { container } = render(<VirtualSessionClient id="session" />);
-  fireEvent.click(
-    await screen.findByRole("button", { name: "重播调饮" }),
-  );
-
-  await waitFor(() => {
-    expect(screen.getByText("虚拟预估")).toBeInTheDocument();
-    expect(container.querySelector(".glass-scene")).toHaveAttribute(
-      "data-pour-phase",
-      "descending",
+it.each([1, 2])(
+  "replays a stored result without exposing its historical version %i",
+  async (previousVersion) => {
+    const { accepted } = sessions(previousVersion);
+    vi.stubGlobal("requestAnimationFrame", () => 1);
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ data: accepted }),
+      })),
     );
-  });
-  expect(sessionStorage.getItem("animate:session")).toBeNull();
-});
+
+    const { container } = render(<VirtualSessionClient id="session" />);
+    fireEvent.click(await screen.findByRole("button", { name: "重播调饮" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("虚拟预估")).toBeInTheDocument();
+      expect(container.querySelector(".glass-scene")).toHaveAttribute(
+        "data-pour-phase",
+        "descending",
+      );
+    });
+    expect(sessionStorage.getItem("animate:session")).toBeNull();
+  },
+);

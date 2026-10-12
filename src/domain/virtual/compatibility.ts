@@ -1,12 +1,21 @@
 import { drinkRecipes, type DrinkRecipe } from "@/src/domain/agriculture/experience";
 import type { VirtualSession } from "./model";
+import type { LegacyVirtualSessionSnapshot } from "./legacy-snapshot";
 import { drinkCatalog } from "./catalog";
 // Normalize a copy at the read boundary; historical database snapshots remain untouched.
 export function normalizeSession(
-  input: VirtualSession,
+  input: LegacyVirtualSessionSnapshot,
   recipes: readonly DrinkRecipe[] = drinkRecipes,
 ): VirtualSession {
-  const value = structuredClone(input);
+  const value: VirtualSession = {
+    ...structuredClone(input),
+    state:
+      input.state === "TASTE_FEEDBACK" || input.state === "TASTE_PROPOSAL"
+        ? input.result
+          ? "RESULT"
+          : "WORKBENCH"
+        : input.state,
+  };
   // Retire obsolete notices in saved results without rewriting historical snapshots.
   if (value.result) {
     value.result.missingAttributes = value.result.missingAttributes.filter(
@@ -37,7 +46,5 @@ export function normalizeSession(
     value.recoveryRequired = true;
     return value;
   }
-  if (value.state === "TASTE_FEEDBACK" || value.state === "TASTE_PROPOSAL")
-    value.state = value.result ? "RESULT" : "WORKBENCH";
   return value;
 }
