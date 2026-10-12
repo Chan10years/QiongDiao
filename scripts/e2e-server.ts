@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const directory = process.env.E2E_RUNTIME_DIRECTORY;
@@ -37,7 +37,7 @@ writeFileSync(
 process.env.NEXT_TSCONFIG_PATH = path.relative(root, configPath);
 process.env.NEXT_TELEMETRY_DISABLED = "1";
 const nextEnvPath = path.join(root, "next-env.d.ts");
-const originalNextEnv = readFileSync(nextEnvPath);
+const originalNextEnv = existsSync(nextEnvPath) ? readFileSync(nextEnvPath) : undefined;
 async function run(args: string[]): Promise<void> {
   const child = spawn(process.execPath, args, { stdio: "inherit", env: process.env });
   const stop = () => child.kill();
@@ -62,7 +62,8 @@ await run(["--import", "tsx", "scripts/db-seed.ts"]);
 try {
   await run(["node_modules/next/dist/bin/next", "build", "--webpack"]);
 } finally {
-  writeFileSync(nextEnvPath, originalNextEnv);
+  // A fresh checkout lets Next generate this file; preserve any existing development declaration.
+  if (originalNextEnv !== undefined) writeFileSync(nextEnvPath, originalNextEnv);
 }
 await run([
   "node_modules/next/dist/bin/next",
