@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { DraftInputSchema } from "@/src/domain/virtual/model";
+import {
+  DraftInputSchema,
+  MAX_CAPTURED_DRINKS,
+  MAX_CATALOG_DRINKS,
+} from "@/src/domain/virtual/model";
 
 const meta = { requestId: z.string().uuid(), expectedVersion: z.number().int().min(0) };
 const base = z.object(meta).strict();
@@ -23,15 +27,15 @@ export const VirtualCommandSchemas = {
   }),
   ingredients: base.extend({
     snapshotId: z.string().uuid(),
-    retainedItemIds: z.array(z.string().uuid()).max(50),
+    retainedItemIds: z.array(z.string().uuid()).max(MAX_CAPTURED_DRINKS),
     edits: z
       .array(z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120) }).strict())
-      .max(50),
-    answers: z.array(answer).max(50),
+      .max(MAX_CAPTURED_DRINKS),
+    answers: z.array(answer).max(MAX_CAPTURED_DRINKS),
   }),
   "material-selection": base.extend({
     recommendationSetId: z.string().uuid(),
-    selectedCatalogIds: z.array(z.string()).max(5),
+    selectedCatalogIds: z.array(z.string()).max(MAX_CATALOG_DRINKS),
   }),
   "load-recipe": base.extend({ recipeId: z.string(), replaceDraft: z.boolean().default(false) }),
   "mix-draft": base.extend(DraftInputSchema.shape),

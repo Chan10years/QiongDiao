@@ -7,6 +7,7 @@ import { IngredientCategorySchema } from "@/src/domain/ingredient";
 import { applyEstimatedAttributes } from "@/src/domain/virtual/attributes";
 import {
   unknownAttributes,
+  MAX_CAPTURED_DRINKS,
   VirtualError,
   type VirtualSession,
   type Drink,
@@ -34,7 +35,7 @@ const RecognitionSchema = z
           .strict(),
       )
       .min(1)
-      .max(50),
+      .max(MAX_CAPTURED_DRINKS),
   })
   .strict();
 export class QwenVirtualProvider implements VirtualProvider {

@@ -7,6 +7,7 @@ import {
   portionAmount,
   getCup,
   unknownAttributes,
+  MAX_CAPTURED_DRINKS,
   VirtualError,
   type CatalogDrink,
   type Drink,
@@ -136,8 +137,12 @@ export class VirtualSessionService {
           case "add-drink": {
             requireState(s, "CONFIRM");
             const p = commands["add-drink"].parse(input);
-            if (s.candidates.length >= 50)
-              throw new VirtualError("INVALID_REQUEST", "最多保留 50 项饮品。", 400);
+            if (s.candidates.length >= MAX_CAPTURED_DRINKS)
+              throw new VirtualError(
+                "INVALID_REQUEST",
+                `最多保留 ${MAX_CAPTURED_DRINKS} 项饮品。`,
+                400,
+              );
             s.candidates.push({
               id: randomUUID(),
               name: p.name,

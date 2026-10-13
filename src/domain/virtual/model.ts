@@ -5,6 +5,9 @@ import type { PresetId } from "@/src/domain/agriculture/presets";
 import type { LegacyPreparation, LegacyTasteFeedback } from "./legacy-snapshot";
 
 export const FLOW_VERSION = "hainan_virtual_v1" as const;
+export const MAX_CAPTURED_DRINKS = 50;
+export const MAX_CATALOG_DRINKS = 5;
+export const MAX_MATERIALS = MAX_CAPTURED_DRINKS + MAX_CATALOG_DRINKS;
 export const cups = [
   { id: "straight_300", name: "直身杯", capacityMl: 300, height: 230, width: 142, version: 1 },
   { id: "tall_400", name: "高杯", capacityMl: 400, height: 260, width: 126, version: 1 },
@@ -34,7 +37,7 @@ export const PreferencesSchema = z
 export const DraftInputSchema = z
   .object({
     cupId: CupIdSchema,
-    portions: z.array(PortionSchema).max(55),
+    portions: z.array(PortionSchema).max(MAX_MATERIALS),
     preferences: PreferencesSchema,
   })
   .strict();
