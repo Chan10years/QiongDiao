@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { AppEnvironment } from "@/src/config/env";
 import { isDeepSeekBaseUrl } from "@/src/infrastructure/providers/deepseek-compatibility";
 import { IngredientCategorySchema } from "@/src/domain/ingredient";
+import { applyEstimatedAttributes } from "@/src/domain/virtual/attributes";
 import {
   unknownAttributes,
   VirtualError,
@@ -102,11 +103,7 @@ export class QwenVirtualProvider implements VirtualProvider {
           const estimates = new Map(appearance.items.map((item) => [item.materialId, item]));
           for (const drink of drinks) {
             const estimate = estimates.get(drink.id)!;
-            drink.attributes.color = estimate.color?.toLowerCase() ?? null;
-            drink.attributes.opacity = estimate.opacity;
-            drink.attributes.flavors = estimate.flavors;
-            drink.attributes.provenance = `ai-attributes:${estimate.basis}`;
-            drink.attributes.version++;
+            applyEstimatedAttributes(drink.attributes, estimate);
           }
         } catch {
           // Appearance failure must not discard a valid product recognition.

@@ -47,6 +47,24 @@ describe("virtual drink appearance", () => {
   const response = (items: unknown[]) => ({
     choices: [{ message: { content: JSON.stringify({ items }) } }],
   });
+  it("keeps recognized products with unknown appearance unmarked for later enrichment", async () => {
+    complete.mockImplementation(async (request: { messages: { content: unknown }[] }) => {
+      const prompt = request.messages[1].content;
+      if (Array.isArray(prompt))
+        return response([
+          { name: "未知饮品", category: "mixer", liquid: true, alcohol: false, abv: 0 },
+        ]);
+      const materialId = String(prompt).match(/[0-9a-f]{8}-[0-9a-f-]{27,}/i)?.[0];
+      return response([
+        { materialId, color: null, opacity: null, flavors: null, basis: "unknown" },
+      ]);
+    });
+    const recognized = await new QwenVirtualProvider(env).recognize(
+      "data:image/jpeg;base64,dGVzdA==",
+    );
+    expect(recognized[0].name).toBe("未知饮品");
+    expect(recognized[0].attributes).toEqual(unknownAttributes());
+  });
   it.each(["duplicate", "missing", "foreign"])(
     "rejects %s material IDs after one unsuccessful repair",
     async (mode) => {

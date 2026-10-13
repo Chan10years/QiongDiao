@@ -2,6 +2,7 @@ import { drinkRecipes, type DrinkRecipe } from "@/src/domain/agriculture/experie
 import { randomUUID } from "node:crypto";
 import { recommendDrinks, drinkCatalog } from "@/src/domain/virtual/catalog";
 import { estimateMix, validatePortions } from "@/src/domain/virtual/estimate";
+import { applyEstimatedAttributes, needsAttributes } from "@/src/domain/virtual/attributes";
 import {
   portionAmount,
   getCup,
@@ -115,14 +116,7 @@ export class VirtualSessionService {
         switch (action as VirtualAction) {
           case "estimate-attributes": {
             requireState(s, "WORKBENCH");
-            const missing = s.materials.filter(
-              (item) =>
-                item.source !== "hainan_catalog" &&
-                (item.attributes.color === null ||
-                  item.attributes.opacity === null ||
-                  item.attributes.flavors === null) &&
-                !item.attributes.provenance?.startsWith("ai-attributes:"),
-            );
+            const missing = s.materials.filter(needsAttributes);
             if (!missing.length) break;
             const appearance = await this.provider.estimateAttributes(missing);
             const estimates = new Map(appearance.items.map((item) => [item.materialId, item]));
@@ -131,11 +125,7 @@ export class VirtualSessionService {
               for (const item of list) {
                 const estimate = estimates.get(item.id);
                 if (!estimate) continue;
-                item.attributes.color ??= estimate.color?.toLowerCase() ?? null;
-                item.attributes.opacity ??= estimate.opacity;
-                item.attributes.flavors ??= estimate.flavors;
-                item.attributes.provenance = `ai-attributes:${estimate.basis}`;
-                item.attributes.version++;
+                applyEstimatedAttributes(item.attributes, estimate);
               }
             break;
           }

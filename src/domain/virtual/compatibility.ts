@@ -16,6 +16,15 @@ export function normalizeSession(
           : "WORKBENCH"
         : input.state,
   };
+  for (const list of [value.materials, value.confirmed, value.candidates])
+    for (const { attributes } of list)
+      if (
+        attributes.provenance?.startsWith("ai-attributes:") &&
+        attributes.color === null &&
+        attributes.opacity === null &&
+        attributes.flavors === null
+      )
+        attributes.provenance = null;
   // Retire obsolete notices in saved results without rewriting historical snapshots.
   if (value.result) {
     value.result.missingAttributes = value.result.missingAttributes.filter(
