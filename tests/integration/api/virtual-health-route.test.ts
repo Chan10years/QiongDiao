@@ -51,3 +51,31 @@ it("makes a fresh deployment healthy after the seed startup command", async () =
   });
   expect((await GET()).status).toBe(200);
 });
+it("returns 503 when tables are readable but an actual session write is denied", async () => {
+  fixture.db.sqlite.exec(
+    "CREATE TRIGGER deny_session_writes BEFORE INSERT ON virtual_sessions BEGIN SELECT RAISE(ABORT, 'fixture write denied'); END",
+  );
+  const before = fixture.db.sqlite.prepare("SELECT * FROM virtual_sessions").all();
+  const response = await GET();
+  expect(response.status).toBe(503);
+  expect((await response.json()).checks.database).toBe("error");
+  expect(fixture.db.sqlite.prepare("SELECT * FROM virtual_sessions").all()).toEqual(before);
+});
+it("does not report healthy while another connection prevents database writes", async () => {
+  fixture.db.sqlite.exec("BEGIN IMMEDIATE");
+  try {
+    const response = await GET();
+    expect(response.status).toBe(503);
+    expect((await response.json()).checks.database).toBe("error");
+  } finally {
+    fixture.db.sqlite.exec("ROLLBACK");
+  }
+  expect((await GET()).status).toBe(200);
+});
+it("rolls back successful probes without changing any existing session or creating check data", async () => {
+  const sessions = fixture.db.sqlite.prepare("SELECT * FROM virtual_sessions").all();
+  const experiences = fixture.db.sqlite.prepare("SELECT * FROM experience_sessions").all();
+  for (let attempt = 0; attempt < 3; attempt++) expect((await GET()).status).toBe(200);
+  expect(fixture.db.sqlite.prepare("SELECT * FROM virtual_sessions").all()).toEqual(sessions);
+  expect(fixture.db.sqlite.prepare("SELECT * FROM experience_sessions").all()).toEqual(experiences);
+});

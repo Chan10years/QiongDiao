@@ -8,13 +8,25 @@ export type LocalHealthStatus = "ok" | "error";
 export function probeDatabase(databasePath: string): LocalHealthStatus {
   let database: Database.Database | undefined;
   try {
-    database = new Database(databasePath, { readonly: true, fileMustExist: true, timeout: 1000 });
+    database = new Database(databasePath, { fileMustExist: true, timeout: 1000 });
     database.prepare("SELECT id FROM virtual_sessions LIMIT 1").get();
     database.prepare("SELECT id FROM experience_sessions LIMIT 1").get();
+    database.exec("BEGIN IMMEDIATE");
+    database
+      .prepare("INSERT INTO virtual_sessions(id, version, snapshot_json) VALUES (?, 0, '{}')")
+      .run(`health:${randomUUID()}`);
+    database.exec("ROLLBACK");
     return "ok";
   } catch {
     return "error";
   } finally {
+    if (database?.inTransaction) {
+      try {
+        database.exec("ROLLBACK");
+      } catch {
+        /* Closing also rolls back an uncommitted probe. */
+      }
+    }
     database?.close();
   }
 }
