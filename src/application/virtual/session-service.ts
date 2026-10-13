@@ -383,6 +383,7 @@ export class VirtualSessionService {
         }
         return s;
       },
+      { ai: action === "estimate-attributes" || action === "mix-proposals" },
     );
   }
   private validateProposal(s: VirtualSession, p: ProposalOutput | Proposal) {

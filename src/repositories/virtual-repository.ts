@@ -18,6 +18,7 @@ export interface VirtualRepository {
     expectedVersion: number,
     input: unknown,
     operation: VirtualMutationOperation,
+    options?: { ai?: boolean },
   ): Promise<VirtualSession>;
   findImage(sessionId: string, imageId: string): string;
 }

@@ -48,6 +48,7 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
           s.state = "CONFIRM";
           return s;
         },
+        { ai: true },
       ),
     );
   });

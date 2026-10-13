@@ -9,6 +9,7 @@ import { FLOW_VERSION, VirtualError, type VirtualSession } from "@/src/domain/vi
 import type { AppDatabase } from "@/src/infrastructure/db/client";
 import {
   virtualImages,
+  virtualAiLeases,
   virtualRequests,
   virtualResults,
   virtualSessions,
@@ -102,32 +103,56 @@ export class DrizzleVirtualRepository implements VirtualRepository {
     expectedVersion: number,
     input: unknown,
     operation: VirtualMutationOperation,
+    options: { ai?: boolean } = {},
   ) {
     const fingerprint = fingerprintRequest({ id, expectedVersion, input });
     const owner = randomUUID();
-    const prepared = this.db.transaction((tx) => {
-      const existing = tx
-        .select()
-        .from(virtualRequests)
-        .where(eq(virtualRequests.requestId, requestId))
-        .get();
-      if (existing) {
-        if (existing.fingerprint !== fingerprint)
-          throw new VirtualError("IDEMPOTENCY_KEY_REUSED", "同一请求标识不能用于不同内容。", 409);
-        if (existing.responseJson)
-          return { replay: normalizeSession(JSON.parse(existing.responseJson)) };
-        if (existing.expiresAt > Date.now())
-          throw new VirtualError("REQUEST_IN_PROGRESS", "这次操作仍在处理中，请稍后重试。", 409);
-        tx.delete(virtualRequests).where(eq(virtualRequests.requestId, requestId)).run();
-      }
-      const session = this.get(id);
-      if (session.version !== expectedVersion)
-        throw new VirtualError("VERSION_CONFLICT", "配比已在其他页面更新，请载入最新内容。", 409);
-      tx.insert(virtualRequests)
-        .values({ requestId, fingerprint, owner, expiresAt: Date.now() + 90000 })
-        .run();
-      return { session };
-    });
+    const prepared = this.db.transaction(
+      (tx) => {
+        const existing = tx
+          .select()
+          .from(virtualRequests)
+          .where(eq(virtualRequests.requestId, requestId))
+          .get();
+        if (existing) {
+          if (existing.fingerprint !== fingerprint)
+            throw new VirtualError("IDEMPOTENCY_KEY_REUSED", "同一请求标识不能用于不同内容。", 409);
+          if (existing.responseJson)
+            return { replay: normalizeSession(JSON.parse(existing.responseJson)) };
+          if (existing.expiresAt > Date.now())
+            throw new VirtualError("REQUEST_IN_PROGRESS", "这次操作仍在处理中，请稍后重试。", 409);
+          tx.delete(virtualRequests).where(eq(virtualRequests.requestId, requestId)).run();
+        }
+        const session = this.get(id);
+        if (session.version !== expectedVersion)
+          throw new VirtualError("VERSION_CONFLICT", "配比已在其他页面更新，请载入最新内容。", 409);
+        if (options.ai) {
+          const active = tx
+            .select()
+            .from(virtualAiLeases)
+            .where(eq(virtualAiLeases.sessionId, id))
+            .get();
+          if (active && active.expiresAt > Date.now())
+            throw new VirtualError(
+              "REQUEST_IN_PROGRESS",
+              "这次调饮的 AI 仍在处理中，请稍后重试。",
+              409,
+            );
+          tx.insert(virtualAiLeases)
+            .values({ sessionId: id, owner, expiresAt: Date.now() + 90000 })
+            .onConflictDoUpdate({
+              target: virtualAiLeases.sessionId,
+              set: { owner, expiresAt: Date.now() + 90000 },
+            })
+            .run();
+        }
+        tx.insert(virtualRequests)
+          .values({ requestId, fingerprint, owner, expiresAt: Date.now() + 90000 })
+          .run();
+        return { session };
+      },
+      { behavior: "immediate" },
+    );
     if (prepared.replay) return prepared.replay;
     try {
       // External calls run outside the transaction. A CAS and request lease guard late writes.
@@ -142,6 +167,15 @@ export class DrizzleVirtualRepository implements VirtualRepository {
           .get();
         if (!lease || lease.owner !== owner || lease.expiresAt <= Date.now())
           throw new VirtualError("PROPOSAL_STALE", "操作已过期，请重新操作。", 409);
+        if (options.ai) {
+          const active = tx
+            .select()
+            .from(virtualAiLeases)
+            .where(eq(virtualAiLeases.sessionId, id))
+            .get();
+          if (!active || active.owner !== owner || active.expiresAt <= Date.now())
+            throw new VirtualError("PROPOSAL_STALE", "AI 操作已过期，请重新操作。", 409);
+        }
         next.version = expectedVersion + 1;
         const updated = tx
           .update(virtualSessions)
@@ -181,6 +215,12 @@ export class DrizzleVirtualRepository implements VirtualRepository {
         )
         .run();
       throw error;
+    } finally {
+      if (options.ai)
+        this.db
+          .delete(virtualAiLeases)
+          .where(and(eq(virtualAiLeases.sessionId, id), eq(virtualAiLeases.owner, owner)))
+          .run();
     }
   }
   findImage(sessionId: string, imageId: string) {
