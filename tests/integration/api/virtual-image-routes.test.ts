@@ -100,3 +100,92 @@ it.each([null, "", " ", "-1", "0.5", "abc"])(
     expectUnchanged();
   },
 );
+it.each([null, "1"])(
+  "bounds the entire received multipart body with content-length %s",
+  async (length) => {
+    fixture.env.MAX_UPLOAD_BYTES = 1024;
+    const source = await imageRequest();
+    const form = await source.formData();
+    form.set("extra", "x".repeat(65536 + 1024));
+    // Model bytes received over HTTP, not Node's outgoing FormData encoder (which errors on cancellation).
+    const encoded = new Request(source.url, { method: "POST", body: form });
+    const request = new Request(source.url, {
+      method: "POST",
+      headers: encoded.headers,
+      body: await encoded.arrayBuffer(),
+    });
+    if (length !== null) request.headers.set("Content-Length", length);
+    else expect(request.headers.has("Content-Length")).toBe(false);
+    const response = await POST(request, context());
+    expect(response.status).toBe(413);
+    expect((await response.json()).error.code).toBe("FILE_TOO_LARGE");
+    expectUnchanged();
+  },
+);
+it("stops consuming and cancels an oversized upload stream", async () => {
+  fixture.env.MAX_UPLOAD_BYTES = 1024;
+  let cancelled = false;
+  let pulls = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      pulls++;
+      if (pulls <= 5) controller.enqueue(new Uint8Array(20000));
+      else controller.close();
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  const request = new Request("http://localhost/api/images", {
+    method: "POST",
+    body: stream,
+    headers: { "Content-Type": "multipart/form-data; boundary=fixture" },
+    duplex: "half",
+  } as RequestInit);
+  const response = await POST(request, context());
+  expect(response.status).toBe(413);
+  expect(cancelled).toBe(true);
+  expect(pulls).toBeLessThan(6);
+  expectUnchanged();
+});
+it.each([
+  ["application/json", "{}", 415],
+  ["multipart/form-data", "broken", 400],
+  ["multipart/form-data; boundary=missing", "broken", 400],
+] as const)("returns a clear error for malformed upload %s", async (type, body, status) => {
+  const response = await POST(
+    new Request("http://localhost/api/images", {
+      method: "POST",
+      headers: { "Content-Type": type },
+      body,
+    }),
+    context(),
+  );
+  expect(response.status).toBe(status);
+  expectUnchanged();
+});
+it("rejects duplicate files instead of silently selecting the first", async () => {
+  const source = await imageRequest();
+  const form = await source.formData();
+  form.append("file", form.get("file")!);
+  const response = await POST(new Request(source.url, { method: "POST", body: form }), context());
+  expect(response.status).toBe(400);
+  expectUnchanged();
+});
+it.each([
+  [new Uint8Array([255, 216, 255]), "image/jpeg", 422],
+  [new TextEncoder().encode("not an image"), "image/jpeg", 415],
+] as const)("rejects invalid image bytes with %s", async (bytes, type, status) => {
+  const source = await imageRequest();
+  const form = await source.formData();
+  form.set("file", new File([bytes], "bad.jpg", { type }));
+  const response = await POST(new Request(source.url, { method: "POST", body: form }), context());
+  expect(response.status).toBe(status);
+  expectUnchanged();
+});
+it("rejects excessive image pixels without losing an existing session", async () => {
+  fixture.env.MAX_IMAGE_PIXELS = 100;
+  const response = await POST(await imageRequest(), context());
+  expect(response.status).toBe(413);
+  expectUnchanged();
+});

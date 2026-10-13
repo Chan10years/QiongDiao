@@ -6,6 +6,7 @@ import { virtualRuntime } from "@/src/infrastructure/virtual/runtime";
 import { handle, respond } from "@/src/infrastructure/virtual/http";
 import { validateImage } from "@/src/infrastructure/uploads/validate-image";
 import { normalizeImage } from "@/src/infrastructure/uploads/normalize-image";
+import { readMultipartFormData } from "@/src/infrastructure/uploads/read-multipart";
 import { VirtualError } from "@/src/domain/virtual/model";
 import { fingerprintRequest } from "@/src/application/idempotency";
 export const runtime = "nodejs";
@@ -14,9 +15,9 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
     const { sessionId } = await context.params;
     z.string().uuid().parse(sessionId);
     const { env, repository } = virtualRuntime();
-    if (Number(request.headers.get("content-length")) > env.MAX_UPLOAD_BYTES + 65536)
-      throw new VirtualError("FILE_TOO_LARGE", "图片文件过大。", 413);
-    const form = await request.formData();
+    const form = await readMultipartFormData(request, env.MAX_UPLOAD_BYTES + 65536);
+    if (["requestId", "expectedVersion", "file"].some((field) => form.getAll(field).length !== 1))
+      throw new VirtualError("INVALID_REQUEST", "上传必须包含唯一的照片、请求标识和版本。", 400);
     const requestId = z.string().uuid().parse(form.get("requestId"));
     const expectedVersion = z
       .string()
