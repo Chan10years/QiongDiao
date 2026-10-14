@@ -1,0 +1,156 @@
+.pandan-world {
+  min-height: 100svh;
+}
+.pandan-page {
+  max-width: 520px;
+}
+.pandan-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pandan-header {
+  z-index: 4;
+}
+.tea-page--illustrated.pandan-page .pandan-header > div {
+  top: 6.8%;
+  left: 17%;
+  width: 68%;
+}
+.tea-page--illustrated.pandan-page .pandan-header h1 {
+  font-size: 5.8cqw;
+  white-space: nowrap;
+}
+.tea-page--illustrated.pandan-page .pandan-header span {
+  font-size: 3cqw;
+}
+.tea-page--illustrated.pandan-page .tea-speech {
+  left: 12%;
+  width: 62%;
+}
+.tea-page--illustrated.pandan-page .tea-speech p {
+  font-size: max(12px, 2.95cqw);
+}
+.pandan-page .tea-bird,
+.tea-page--illustrated.pandan-page .tea-speech {
+  animation: none;
+}
+.pandan-object {
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+.pandan-object[data-holding="true"] {
+  cursor: grabbing;
+}
+.pandan-object:focus-visible {
+  filter: drop-shadow(0 0 10px #fff2a0);
+}
+.pandan-object:focus-visible > rect {
+  stroke: #237f73;
+  stroke-width: 4px;
+  stroke-dasharray: 9 9;
+}
+.pandan-key-help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.pandan-page:has(.pandan-object:focus-visible) .pandan-key-help {
+  width: 88%;
+  height: auto;
+  clip-path: none;
+  left: 6%;
+  bottom: 2%;
+  z-index: 5;
+  font-size: 12px;
+  background: #fff9e6;
+  border-radius: 12px;
+  padding: 8px;
+}
+.pandan-loading {
+  position: absolute;
+  top: 50%;
+  left: 15%;
+  right: 15%;
+  text-align: center;
+}
+.pandan-finish,
+.pandan-status {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 85%;
+  z-index: 5;
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+.pandan-finish > div {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.pandan-finish a,
+.pandan-finish button,
+.pandan-status button {
+  min-height: 44px;
+  border: 1px solid #538d78;
+  border-radius: 16px;
+  color: #246b62;
+  background: #fff8dc;
+  padding: 9px 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  font: inherit;
+  font-size: max(12px, 3.1cqw);
+  text-decoration: none;
+  cursor: pointer;
+}
+.pandan-finish > a,
+.pandan-finish > button {
+  background: #1c7d70;
+  color: #fff9df;
+}
+.pandan-status {
+  background: #fff8dc;
+  border-radius: 14px;
+  padding: 10px;
+  font-size: 13px;
+}
+.pandan-saving {
+  position: absolute;
+  top: 83%;
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+}
+.pandan-reference {
+  box-sizing: border-box;
+  max-width: 520px;
+  margin: auto;
+  padding: 14px 24px 24px;
+  color: #27675e;
+  font-size: 12px;
+  line-height: 1.7;
+  background: #f4f3dc;
+}
+.recipe-reference {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 12px 0;
+}
+.recipe-reference a {
+  text-decoration: underline;
+}
+
+.pandan-finish {
+  top: 87.5%;
+}

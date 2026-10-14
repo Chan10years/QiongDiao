@@ -51,6 +51,10 @@ export class ExperienceStore {
       if (step !== current || step >= experience.steps.length)
         throw new VirtualError("INVALID_STATE", "请按顺序完成产地体验。", 409);
       value.progress[originId] = current + 1;
+      // Intermediate ingredients become usable before the composite recipe is earned.
+      value.liquidIds = [
+        ...new Set([...value.liquidIds, ...(experience.steps[current].unlockLiquidIds ?? [])]),
+      ];
       if (current + 1 === experience.steps.length) {
         value.completed = [...new Set([...value.completed, originId])];
         value.liquidIds = [...new Set([...value.liquidIds, ...experience.unlockLiquidIds])];

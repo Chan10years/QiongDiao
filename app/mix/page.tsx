@@ -3,8 +3,9 @@ import { getFarmPreset } from "@/src/domain/agriculture/presets";
 export default async function MixPage({
   searchParams,
 }: {
-  searchParams: Promise<{ preset?: string }>;
+  searchParams: Promise<{ preset?: string; recipe?: string }>;
 }) {
-  const preset = getFarmPreset((await searchParams).preset);
-  return <VirtualSessionClient presetId={preset?.id} />;
+  const params = await searchParams;
+  const preset = getFarmPreset(params.preset);
+  return <VirtualSessionClient presetId={preset?.id} initialRecipeId={params.recipe} />;
 }

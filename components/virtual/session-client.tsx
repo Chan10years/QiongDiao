@@ -23,7 +23,15 @@ export class ClientError extends Error {
     super(message);
   }
 }
-export function VirtualSessionClient({ id, presetId }: { id?: string; presetId?: PresetId }) {
+export function VirtualSessionClient({
+  id,
+  presetId,
+  initialRecipeId,
+}: {
+  id?: string;
+  presetId?: PresetId;
+  initialRecipeId?: string;
+}) {
   const sceneRoot = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(true);
   const autoStarted = useRef(false);
@@ -156,6 +164,8 @@ export function VirtualSessionClient({ id, presetId }: { id?: string; presetId?:
         const body = await response.json();
         if (!response.ok) throw new Error(body.error.message);
         receive(body.data);
+        // Query parameters only request loading; the server checks earned recipe and materials.
+        if (initialRecipeId) await execute("load-recipe", { recipeId: initialRecipeId });
       } catch (error) {
         setEntered(false);
         throw error;
@@ -163,7 +173,7 @@ export function VirtualSessionClient({ id, presetId }: { id?: string; presetId?:
         starting.current = false;
       }
     });
-  }, [busy, session, run, presetId, receive]);
+  }, [busy, session, run, presetId, receive, initialRecipeId, execute]);
   useEffect(() => {
     // The finished preset is already the user's start action; do not add another entry screen.
     if (!id && !autoStarted.current) {

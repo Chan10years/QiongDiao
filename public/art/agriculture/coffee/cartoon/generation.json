@@ -1,0 +1,48 @@
+{
+  "tool": "built-in image_gen",
+  "transparentBackground": true,
+  "referenceStyle": "Finished tea and lychee illustrated raster assets",
+  "assets": [
+    {
+      "name": "branch",
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a12ee9-46b0-70f1-93f9-c698ad9d001e\\exec-8d71cef0-9f59-4d5e-b29d-8953d865157d.png",
+      "prompt": "Use case: illustration-story. Create a transparent PNG game sprite for a Hainan coffee harvesting scene, matching the provided lychee branch reference's exact illustrated style. Reference is STYLE ONLY. Subject: a single coffee tree branch sweeping diagonally from upper left to lower right, with dense broad glossy coffee leaves in lime green, golden green and deep forest green, crisp hand-illustrated color shapes, dark green/brown contours, warm cream highlights and restrained soft shading. Include a few small smooth red oval coffee cherries on the branch, and one short bare twig at lower-right center where a separately animated fruit cluster will attach. Full branch contained, no clipping, transparent empty surroundings. Similar bright polished Chinese casual-game generated cartoon art as reference, vector-like appearance but richly illustrated bitmap, NOT minimalist SVG geometry, NOT photorealistic, NOT 3D, no grain, no words. Leaves occupy upper left and center, lower right clear for draggable cluster. Portrait composition."
+    },
+    {
+      "name": "cherry",
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a12ee9-46b0-70f1-93f9-c698ad9d001e\\exec-1ba1c1c6-91b6-4c00-a67b-d432325e569a.png",
+      "prompt": "Transparent PNG game sprite, isolated cluster of THREE smooth ripe red oval COFFEE CHERRIES hanging from one short forked green-brown stem, one tiny bright lime green coffee leaf at the top. Match provided reference polished 2D cartoon illustration: bright scarlet and deep crimson color shapes, warm pale highlights, dark red contours, simple clean gradients. Coffee cherries have SMOOTH skins, no lychee bumps. Tight centered composition, whole cluster fills 80 percent canvas, small transparent margin. No other branches, no scene, no text, no black background. Vector-like illustrated bitmap, not photorealistic, not primitive SVG shapes."
+    },
+    {
+      "name": "roaster",
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a12ee9-46b0-70f1-93f9-c698ad9d001e\\exec-262c9bd4-5c85-4e46-8e74-8bd20a1ccad5.png",
+      "editPrompt": "Use case: precise-object-edit. Edit this existing transparent cartoon coffee roaster sprite. Change ONLY the inside of the large circular front drum opening: remove ALL coffee beans, leaving an EMPTY dark warm-brown barrel interior with simple illustrated inner curved walls. Keep the exact same appliance, gold rim, jade green color, highlights, silhouette, transparent canvas dimensions, top hopper, feet, crank and their coordinates. Do not add anything. Transparent background. This is for animating separately supplied coffee bean sprites inside that empty opening.",
+      "prompt": "Use case: illustration-story. Transparent PNG game sprite of a small traditional coffee bean roasting machine. Match the attached green juicer's exact polished 2D casual-game art style: crisp rich color shapes, dark colored contours, golden cream edge glints, jade green enamel and warm honey wooden details, subtle clean gradients, illustrated raster that looks vector-cartoon, not schematic SVG or realistic rendering. Subject: compact hand-cranked drum roaster, large circular barrel front with visible brown roasted beans through an open circular chamber, small rounded door rim, a wide open brass-rimmed funnel at TOP CENTER for pouring beans into, short wooden handle on right, sturdy squat feet. Mild front three-quarter view, front clearly visible. Machine stands alone without table, background, text, smoke, fire, cables or extra objects. Full object within canvas with 5 percent transparent padding. Portrait composition, approximately 3:4 object proportion. Top funnel is centered at 50 percent width, 13 percent height, bottom feet at 93 percent height. Reference is STYLE ONLY, change the appliance to coffee roaster."
+    },
+    {
+      "name": "grinder",
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a12ee9-46b0-70f1-93f9-c698ad9d001e\\exec-8eb863fd-9d66-482c-bbef-5caacc8ae02f.png",
+      "prompt": "Transparent PNG game sprite of a traditional small tabletop hand-cranked COFFEE GRINDER. Match provided green juicer reference EXACT 2D casual game cartoon art style: crisp illustrated shapes with dark colored contours, golden cream highlights and subtle gradients. Square honey-gold wooden base with small grounds drawer front and round wooden knob, jade green metal open bowl hopper on top, brass turning arm with wooden handle extending toward right. View slightly from above, front three-quarter, whole object well within frame, 5 percent transparent padding. Bowl is EMPTY and centered at 50 percent width 23 percent height; base bottom at 94 percent height. Single isolated object, NO beans, no table, no background, no text, no cast shadow outside object, no photorealism, no minimalist vector geometric drawing."
+    },
+    {
+      "name": "bean-green",
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a12ee9-46b0-70f1-93f9-c698ad9d001e\\exec-0a08fae5-f8e1-45c4-877a-1c14a0a09f15.png",
+      "prompt": "Transparent PNG isolated single unroasted coffee bean, oval pale pistachio green with cream golden highlit edge, curved central seam, slightly tilted, plump shape. Match attached reference crisp richly shaded 2D cartoon game illustration, dark olive contour, simple broad color shapes with restrained gradient, clean edges. Single bean fills central 75 percent of square canvas, no leaves no pile no background no words no shadows outside object. Not realistic, not 3D, not SVG icon."
+    },
+    {
+      "name": "bean-roasted",
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a12ee9-46b0-70f1-93f9-c698ad9d001e\\exec-2624f026-35a6-4b4d-aa5f-8b7232c892e3.png",
+      "prompt": "Transparent PNG isolated single roasted coffee bean, oval warm chocolate brown with honey caramel highlit edge, curved central seam, slightly tilted, plump shape. Match attached reference crisp richly shaded 2D cartoon game illustration, dark brown contour, simple broad color shapes with restrained gradient, clean edges. Single bean fills central 75 percent of square canvas, no leaves no pile no background no words no shadows outside object. Not realistic, not 3D, not SVG icon."
+    },
+    {
+      "name": "dripper",
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a12ee9-46b0-70f1-93f9-c698ad9d001e\\exec-22d562d8-1ed2-4249-861f-ae0d533b0dd3.png",
+      "prompt": "Transparent PNG sprite of ONE ceramic pour-over coffee dripper. Match the provided reference's bright jade green, golden cream highlights and dark colored contours, richly illustrated 2D cartoon casual-game artwork. Single empty wide cone with open cream paper filter lining visible from slightly above, jade green fluted outside walls, small handle on right, thin broad circular foot plate at bottom. Front three-quarter but symmetrical center opening. Cone only, NO cup, no stand, no coffee beans or grounds, no kettle. Whole object isolated with transparent background, crisp silhouette. Opening center at 50 percent width, 22 percent height, bottom foot at 88 percent height. Wide object proportion 1.25:1, 5 percent padding. Not photorealistic, not 3D, not simple SVG shape, no text."
+    },
+    {
+      "name": "grounds",
+      "source": "C:\\Users\\24175\\.codex\\generated_images\\01a12ee9-46b0-70f1-93f9-c698ad9d001e\\exec-5edda14b-0a9c-467b-ace9-4ffe509b112a.png",
+      "prompt": "Transparent PNG sprite of ONE small low oval mound of ground coffee powder. Polished 2D cartoon casual-game illustration matching provided reference: dark chocolate brown outline and shadows, warm caramel highlight patches, broad clean color areas, a few stylized little granules. Mild top-down front view. Mound is broad and shallow, about 3:1 width to height, tightly centered with clear transparent surrounding. No spoon, no dish, no beans, no background, no words. Not realistic texture, not 3D, not simplified SVG icon."
+    }
+  ]
+}

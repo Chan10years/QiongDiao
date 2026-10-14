@@ -7,10 +7,12 @@ import type { FarmExperience } from "@/src/domain/agriculture/presets";
 import { CircleLink } from "./circle-transition";
 import { TeaBird, TeaPerch, TeaSpeechFrame } from "./tea-art";
 import { CoffeeSprite } from "./coffee-art";
+import { COFFEE_PRELOAD } from "./coffee-assets";
+import { TeaTableSetting } from "./tea-table-setting";
 import { CoffeeHarvest } from "./coffee-harvest";
 import { CoffeeRoast } from "./coffee-roast";
 import { CoffeePour } from "./coffee-pour";
-import { COFFEE_TIMELINES, type CoffeeSceneIndex } from "./coffee-layout";
+import { type CoffeeSceneIndex } from "./coffee-layout";
 import { useCoffeeGesture } from "./use-coffee-gesture";
 import "./tea-journey.css";
 import "./coffee-journey.css";
@@ -24,22 +26,6 @@ interface Props {
   onRestart: () => void;
   onBack: () => void;
 }
-const artNames = [
-  "backdrop",
-  "branch",
-  "cherry",
-  "basket",
-  "table",
-  "tray",
-  "roaster",
-  "bean-green",
-  "bean-roasted",
-  "grounds",
-  "grinder",
-  "dripper",
-  "cup",
-  "kettle",
-];
 
 export function CoffeeJourney({
   preset,
@@ -55,7 +41,7 @@ export function CoffeeJourney({
   const speaking = closedFor !== index;
   const scene = index as CoffeeSceneIndex;
   const step = preset.steps[index];
-  for (const name of artNames) preload(`/art/agriculture/coffee/${name}.webp`, { as: "image" });
+  for (const href of COFFEE_PRELOAD) preload(href, { as: "image" });
   const keyHelp =
     index === 0
       ? "键盘：按两次回车或空格，摘下并放入篮中。"
@@ -81,14 +67,7 @@ export function CoffeeJourney({
           <CoffeeSprite name="backdrop" width={862} height={1824} data-layer="coffee-backdrop" />
           {/* The setting is outside the keyed act: saving a step cannot replay its entry. */}
           <g className="coffee-worktable" data-layer="coffee-worktable">
-            <CoffeeSprite
-              name="table"
-              x={-60}
-              y={1110}
-              width={982}
-              height={810}
-              preserveAspectRatio="none"
-            />
+            <TeaTableSetting />
           </g>
           <CoffeeAct
             key={index}
@@ -97,15 +76,6 @@ export function CoffeeJourney({
             onComplete={onComplete}
             svg={svg}
             error={error}
-          />
-          <image
-            href="/art/agriculture/tea/packing-foreground.png"
-            className="coffee-foreground"
-            x={0}
-            y={930}
-            width={430}
-            height={912}
-            pointerEvents="none"
           />
         </svg>
         <header className="tea-header coffee-header">
@@ -117,7 +87,7 @@ export function CoffeeJourney({
             <span>{preset.place}</span>
           </div>
         </header>
-        <section className="coffee-story" aria-label="农事与文化">
+        <section className="tea-story-space" aria-label="农事与文化">
           <div className="tea-perch" aria-hidden="true">
             <TeaPerch />
           </div>
@@ -199,14 +169,6 @@ function CoffeeAct({
         <CoffeeRoast gesture={g} />
       ) : (
         <CoffeePour gesture={g} completed={completed} />
-      )}
-      {g.phase >= 0 && index < 2 && !error && (
-        <text className="coffee-phase-label" x={431} y={1630} textAnchor="middle" role="status">
-          {COFFEE_TIMELINES[index][g.phase]?.label}
-          <tspan x={431} dy={36} className="coffee-time-note">
-            工序为简化示意，演示时间已压缩
-          </tspan>
-        </text>
       )}
       <text className="coffee-sr-status" role="status" aria-live="polite">
         {g.hint}

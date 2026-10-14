@@ -72,7 +72,7 @@ test("map hotspot navigation preserves the most recently visited farm", async ({
   expect(errors).toEqual([]);
 });
 
-test("pending recipe stays locked and two-category blackboard scrolls internally", async ({
+test("recipe journey opens and two-category blackboard scrolls internally", async ({
   page,
   request,
 }) => {
@@ -83,15 +83,15 @@ test("pending recipe stays locked and two-category blackboard scrolls internally
   await expect(board.locator(".map-menu-tabs button")).toHaveCount(2);
   await board.getByRole("button", { name: "已解锁" }).click();
   await expect(board).toHaveAttribute("data-open", "true");
-  await expect(board.locator(".map-collection-heading")).toContainText("0 / 3");
-  await expect(board.locator('[data-unlocked="false"]')).toHaveCount(3);
+  await expect(board.locator(".map-collection-heading")).toContainText("0 / 5");
+  await expect(board.locator('[data-unlocked="false"]')).toHaveCount(5);
   await capture(page, "map-menu-unlocked");
   await board.getByRole("button", { name: "收起菜单黑板" }).click();
   await expect(board).toHaveAttribute("data-open", "false");
   await page.locator(".farm-pin-pandan").tap();
   await expect(page).toHaveURL(/\/$/);
   await page.locator(".farm-pin-pandan .farm-preview-card").tap();
-  await expect(page.getByText("饮料预设 · 配方待核验")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "摘叶入篮" })).toBeVisible();
   await page.goto("/");
   const id = await page.evaluate(() => sessionStorage.getItem("hainan:experience:session"));
   for (const originId of ["coffee", "tea", "lychee"])
@@ -102,7 +102,7 @@ test("pending recipe stays locked and two-category blackboard scrolls internally
   await page.reload();
   await page.setViewportSize({ width: 320, height: 640 });
   await page.getByRole("button", { name: "已解锁" }).click();
-  await expect(board.locator(".map-collection-heading")).toContainText("3 / 3");
+  await expect(board.locator(".map-collection-heading")).toContainText("3 / 5");
   await expect(board.locator('[data-unlocked="true"]')).toHaveCount(3);
   expect(
     await page.locator(".map-menu-scroll").evaluate((el) => el.scrollHeight > el.clientHeight),

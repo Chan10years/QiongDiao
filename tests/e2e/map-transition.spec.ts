@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import path from "node:path";
 
-test("bare map uses original island and leaf canopy closes and reopens through navigation", async ({
+test("bare map uses Hainan artwork and leaf canopy closes and reopens through navigation", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -9,7 +9,10 @@ test("bare map uses original island and leaf canopy closes and reopens through n
   await page.setViewportSize({ width: 393, height: 851 });
   await page.goto("/");
   await expect(page).toHaveTitle(/海南风味/);
-  await expect(page.locator(".farm-map > img")).toHaveAttribute("src", "/art/agriculture/map.webp");
+  await expect(page.locator(".farm-map > img")).toHaveAttribute(
+    "src",
+    "/art/agriculture/map-hainan-v3.png",
+  );
   await expect(page.locator(".farm-map")).toHaveCSS("border-top-width", "0px");
   await expect(
     page.locator(".farm-map-page .scene-panel, .farm-map-page .island-header"),

@@ -1,0 +1,20 @@
+{
+  "tool": "built-in image_gen",
+  "style": "用户确认的矢量卡通风",
+  "packaging": "Original PNG alpha preserved; WebP quality 94, alphaQuality 100.",
+  "assets": [
+    {
+      "name": "tray-v2",
+      "prompt": "独立空竹盘，斜俯视，暖金色编织，清晰轮廓，保留透明通道。"
+    },
+    {
+      "name": "beans-heap-green-v2",
+      "prompt": "独立青绿色咖啡豆堆，密集自然重叠，矢量卡通色块与少量明暗。"
+    },
+    {
+      "name": "bean-single-green-v2",
+      "prompt": "独立单颗青绿色咖啡豆，清晰沟槽与简洁高光，用于不同旋转的散豆。"
+    }
+  ],
+  "layout": "Large separate tray and heap; ten loose beans on tabletop; existing drag anchors and timelines preserved."
+}

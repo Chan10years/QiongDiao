@@ -1,4 +1,6 @@
 "use client";
+import { RecipeReference } from "./recipe-reference";
+import { drinkRecipes } from "@/src/domain/agriculture/experience";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
@@ -317,6 +319,7 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
       }
     >
       <section className="mix-controls">
+        <RecipeReference recipe={drinkRecipes.find((recipe) => recipe.id === session.recipeId)} />
         <div className="cup-selector" role="group" aria-label="杯型">
           {cups.map((item) => (
             <button

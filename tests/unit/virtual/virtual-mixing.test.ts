@@ -384,7 +384,7 @@ it("unlocks only the final step, survives reads, and is isolated and idempotent"
   c.experiences.advance(c.experience.id, "coffee", 0);
   expect(c.experiences.get(c.experience.id).liquidIds).toEqual(["hainan-coffee"]);
   expect(c.experiences.create().liquidIds).toEqual([]);
-  expect(() => c.experiences.advance(c.experience.id, "pandan", 0)).toThrow();
+  expect(c.experiences.advance(c.experience.id, "pandan", 0).progress.pandan).toBe(1);
 });
 it("allows only unlocked liquids without photo and blocks locked recipes", async () => {
   const c = setup();

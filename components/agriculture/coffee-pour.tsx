@@ -48,8 +48,15 @@ export function CoffeePour({
               transform: `rotate(${g.pouring ? k.angle : 0}deg)`,
             }}
           >
-            <CoffeeSprite name="kettle" x={k.x} y={k.y} width={k.width} height={k.height} />
-            <rect x={-30} y={-165} width={225} height={320} rx={50} fill="transparent" />
+            <CoffeeSprite
+              name="kettle"
+              x={k.x}
+              y={k.y}
+              width={k.width}
+              height={k.height}
+              preserveAspectRatio="none"
+            />
+            <rect x={-125} y={-365} width={275} height={450} rx={50} fill="transparent" />
           </g>
         </g>
       </g>

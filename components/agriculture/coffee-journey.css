@@ -2,7 +2,7 @@
   min-height: 0;
 }
 .coffee-page {
-  background: #72d8e7;
+  background: #78d9ec;
   max-width: 520px;
 }
 .coffee-stage {
@@ -36,46 +36,10 @@
   left: 4.4%;
   width: 10%;
 }
-.coffee-story {
-  position: absolute;
-  top: 10%;
-  left: 7%;
-  right: 5%;
-  height: 19%;
-  pointer-events: none;
-}
-.coffee-story .tea-perch {
-  top: 0;
-  right: -6%;
-  width: 28%;
-  height: auto;
-}
-.coffee-story .tea-bird {
-  top: -13%;
-  right: -4%;
-  width: 28%;
-  height: auto;
-  pointer-events: auto;
+/* Share the calibrated bird, perch and speech layout with the finished tea page. */
+.coffee-page .tea-bird,
+.coffee-page .tea-speech {
   animation: none;
-}
-.coffee-story .tea-speech {
-  top: 29%;
-  left: 0;
-  right: 18%;
-  min-height: 0;
-  padding: 3cqw 4cqw 3cqw 4cqw;
-  pointer-events: auto;
-  animation: coffee-fade-in 300ms ease-out both;
-}
-.coffee-story .tea-speech p {
-  font-size: 3.2cqw;
-  line-height: 1.75;
-}
-.coffee-story .tea-speech > button {
-  top: -0.4cqw;
-  right: -0.5cqw;
-  width: 10cqw;
-  height: 10cqw;
 }
 .coffee-key-help {
   position: absolute;
@@ -83,18 +47,6 @@
   height: 1px;
   clip-path: inset(50%);
   overflow: hidden;
-}
-.coffee-page:has(.coffee-object:focus-visible) .coffee-key-help {
-  top: 88%;
-  left: 8%;
-  width: 84%;
-  height: auto;
-  overflow: visible;
-  clip-path: none;
-  margin: 0;
-  font-size: 3cqw;
-  text-align: center;
-  color: #4e644a;
 }
 .coffee-finish {
   position: absolute;
@@ -133,20 +85,15 @@
   filter: drop-shadow(0 0 7px #fff0a8);
 }
 .coffee-worktable {
+  visibility: hidden;
   transform: translateY(950px);
 }
 .coffee-page[data-scene="0"] .coffee-worktable {
   transition: transform 850ms cubic-bezier(0.18, 0.8, 0.25, 1);
 }
 .coffee-page:has(.coffee-act[data-table="true"]) .coffee-worktable {
+  visibility: visible;
   transform: translateY(0);
-}
-.coffee-foreground {
-  transition: opacity 0.7s;
-  opacity: 0.8;
-}
-.coffee-page[data-scene="0"]:has(.coffee-act[data-table="false"]) .coffee-foreground {
-  filter: blur(4px);
 }
 .coffee-branch-entry {
   animation: coffee-branch-enter 800ms cubic-bezier(0.18, 0.8, 0.25, 1) both;
@@ -184,38 +131,11 @@
 .coffee-drag-guide {
   animation: coffee-guide 2.3s ease-in-out infinite;
 }
-.coffee-processing {
-  animation: coffee-fade-in 600ms 550ms both;
-}
-.coffee-process-tray {
-  transition: transform 850ms cubic-bezier(0.18, 0.8, 0.25, 1);
-}
-.coffee-pulp-left {
-  animation: coffee-shell-left 950ms ease-in-out both;
-}
-.coffee-pulp-right {
-  animation: coffee-shell-right 950ms ease-in-out both;
-}
-.coffee-parchment {
-  filter: saturate(0.42) sepia(0.32) brightness(1.15);
-}
-.coffee-hull-skins {
-  animation: coffee-hulls 950ms ease-out both;
-}
-.coffee-auto-wash {
-  animation: coffee-fade-in 300ms both;
-}
-.coffee-drying-light {
-  animation: coffee-guide 1s ease-in-out both;
+.coffee-beans-brown {
+  animation: coffee-fade-in 1200ms 300ms both;
 }
 .coffee-roaster-entry {
   animation: coffee-enter-right 750ms cubic-bezier(0.18, 0.8, 0.25, 1) both;
-}
-.coffee-roast-scene[data-phase="3"] .coffee-roaster-exit,
-.coffee-roast-scene[data-phase="4"] .coffee-roaster-exit,
-.coffee-roast-scene[data-phase="5"] .coffee-roaster-exit {
-  transform: translateX(950px);
-  transition: transform 650ms ease-in;
 }
 .coffee-tray-tip {
   transform-origin: 100px 0;
@@ -227,33 +147,6 @@
 .coffee-roasting-beans {
   transform-origin: 0 0;
   animation: coffee-roast-tumble 800ms ease-in-out infinite alternate;
-}
-.coffee-cooling-tray {
-  animation: coffee-fade-in 400ms both;
-}
-.coffee-beans-out {
-  animation: coffee-beans-cool 900ms ease-in-out both;
-}
-.coffee-grinder-entry {
-  animation: coffee-enter-right 600ms ease-out both;
-}
-.coffee-grinding {
-  transform-origin: 630px 1390px;
-  animation: coffee-grinding 280ms ease-in-out infinite alternate;
-}
-.coffee-grinder-beans {
-  animation: coffee-beans-fall 650ms 250ms ease-in both;
-}
-.coffee-roast-scene[data-phase="4"] .coffee-grinder-exit,
-.coffee-roast-scene[data-phase="5"] .coffee-grinder-exit {
-  transform: translateX(950px);
-  transition: transform 650ms ease-in;
-}
-.coffee-brew-arrive {
-  animation: coffee-fade-in 450ms both;
-}
-.coffee-grounds-to-filter {
-  animation: coffee-grounds-transfer 1300ms ease-in-out both;
 }
 .coffee-kettle-position {
   transition: transform 500ms cubic-bezier(0.18, 0.8, 0.25, 1);
@@ -278,17 +171,6 @@
 }
 .coffee-steam-wisp {
   animation: coffee-steam 4s ease-in-out infinite;
-}
-.coffee-phase-label {
-  font-family: var(--font-app);
-  font-size: 27px;
-  fill: #5b5239;
-  letter-spacing: 2px;
-}
-.coffee-time-note {
-  font-size: 19px;
-  letter-spacing: 1px;
-  fill: #736449;
 }
 .coffee-sr-status {
   opacity: 0;
@@ -406,24 +288,6 @@
     opacity: 0.95;
   }
 }
-@keyframes coffee-shell-left {
-  to {
-    transform: translate(-105px, 30px) rotate(-18deg);
-    opacity: 0;
-  }
-}
-@keyframes coffee-shell-right {
-  to {
-    transform: translate(105px, 30px) rotate(18deg);
-    opacity: 0;
-  }
-}
-@keyframes coffee-hulls {
-  to {
-    transform: translateY(-60px) scale(1.15);
-    opacity: 0;
-  }
-}
 @keyframes coffee-tip {
   0% {
     transform: none;
@@ -457,34 +321,6 @@
   }
   to {
     rotate: 12deg;
-  }
-}
-@keyframes coffee-beans-cool {
-  to {
-    translate: -250px 150px;
-    opacity: 0;
-  }
-}
-@keyframes coffee-grinding {
-  from {
-    transform: rotate(-0.4deg);
-  }
-  to {
-    transform: rotate(0.4deg);
-  }
-}
-@keyframes coffee-grounds-transfer {
-  0% {
-    transform: translate(230px, 1425px);
-    opacity: 1;
-  }
-  60% {
-    transform: translate(330px, 1060px) rotate(-20deg) scale(0.7);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(300px, 1140px) scale(0.35);
-    opacity: 0;
   }
 }
 @keyframes coffee-water-glints {
@@ -528,23 +364,6 @@
   .coffee-harvest[data-accepted="true"] {
     visibility: hidden;
   }
-  .coffee-processing {
-    opacity: 1;
-  }
-}
-
-/* Override the tea reference bubble sizing within the coffee composition. */
-.coffee-page .coffee-story .tea-speech {
-  width: auto;
-  right: 18%;
-  padding-right: 8cqw;
-}
-.coffee-page .coffee-story .tea-speech p {
-  width: auto;
-}
-.coffee-page .coffee-story .tea-speech > button {
-  top: -0.4cqw;
-  right: -0.7cqw;
 }
 
 .coffee-page[data-completed="true"] .coffee-header > div {

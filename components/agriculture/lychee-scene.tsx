@@ -82,6 +82,8 @@ function LycheeJuiceScene({
           />
         </g>
       </g>
+      {/* Cover the stream's rounded start with the actual nozzle rim, not a painted patch. */}
+      {processing && <LycheeJuicer spoutFront />}
       {!completed && (
         <>
           <g

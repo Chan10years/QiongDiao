@@ -113,6 +113,7 @@ export interface Estimate {
   safety: SafetyDecision;
 }
 export interface MixResult extends Estimate {
+  referenceRecipe?: { name: string; sourceUrl: string | null; sourceNote?: string };
   id: string;
   recipeId: string;
   recipeVersion: number;

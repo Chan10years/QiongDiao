@@ -45,9 +45,9 @@ it("accepts visible container openings and only pours from a lip above the filte
   expect(coffeeDropInside(0, { x: 660, y: 860 })).toBe(false);
   expect(coffeeDropInside(1, { x: 600, y: 985 })).toBe(true);
   expect(coffeeDropInside(1, { x: 600, y: 1180 })).toBe(false);
-  expect(coffeeCanPour({ x: 548, y: 1185 })).toBe(true);
-  expect(coffeeCanPour({ x: 748, y: 1185 })).toBe(false);
-  expect(coffeeCanPour({ x: 548, y: 1400 })).toBe(false);
+  expect(coffeeCanPour({ x: 462, y: 1171 })).toBe(true);
+  expect(coffeeCanPour({ x: 662, y: 1171 })).toBe(false);
+  expect(coffeeCanPour({ x: 462, y: 1400 })).toBe(false);
 });
 
 it("advances accepted processing once, pauses hidden time and cancels on unmount", () => {
@@ -63,7 +63,7 @@ it("advances accepted processing once, pauses hidden time and cancels on unmount
   advance(15000);
   expect(complete).not.toHaveBeenCalled();
   hidden.mockReturnValue(false);
-  advance(7500);
+  advance(500);
   expect(complete).toHaveBeenCalledTimes(1);
   advance(5000);
   expect(complete).toHaveBeenCalledTimes(1);
@@ -124,4 +124,16 @@ it("reduced motion preserves the phase order and retries cannot overlap", async 
     await pending;
   });
   expect(hook.result.current.retrying).toBe(false);
+});
+
+it("moves from roasting to brewing after core feedback without cooling or grinding waits", () => {
+  const complete = vi.fn().mockResolvedValue(undefined);
+  const hook = renderHook(() => useCoffeeGesture(1, false, complete, { current: null }));
+  act(() => hook.result.current.handlers.onKeyDown(key()));
+  advance(1100);
+  expect(hook.result.current.phase).toBe(1);
+  expect(complete).not.toHaveBeenCalled();
+  advance(1600);
+  expect(complete).toHaveBeenCalledTimes(1);
+  expect(hook.result.current.phase).toBe(1);
 });

@@ -1,4 +1,5 @@
 "use client";
+import { RecipeReference } from "./recipe-reference";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ClipboardList } from "lucide-react";
 import {
@@ -67,6 +68,32 @@ export function MakingGuide({ result, onClose }: { result: MixResult; onClose: (
       }
     >
       <section className="making-content">
+        <RecipeReference recipe={result.referenceRecipe} />
+        {result.materials.some(
+          (item) =>
+            used.some((p) => p.materialId === item.id) &&
+            ["hainan-pandan-liquid", "hainan-coconut-milk"].includes(item.catalogId ?? ""),
+        ) && (
+          <p>
+            从已备好的饮品基底开始：
+            <a
+              href="https://www.greedygirlgourmet.com/homemade-pandan-juice-recipe/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              斑兰原液
+            </a>
+            指叶片加水打浆过滤的汁液，不是糖浆或浓缩香精；
+            <a
+              href="https://drivemehungry.com/how-to-make-homemade-coconut-milk-with-fresh-or-shredded-coconut/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              椰奶
+            </a>
+            来自椰肉加水打浆过滤，不是透明椰子水。采摘数量和演示时长不是真实加工参数。
+          </p>
+        )}
         {step < 0 ? (
           <>
             <h2>

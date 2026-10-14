@@ -10,7 +10,7 @@ function setup(origin: string, progress: number, completed = false, current = fa
   const store = new ExperienceStore(db.db),
     value = store.create();
   value.progress = { [origin]: progress, tea: 1, pandan: 2 };
-  value.flowVersions = { tea: 2, ...(current ? { [origin]: 2 } : {}) };
+  value.flowVersions = { tea: 2, pandan: 1, ...(current ? { [origin]: 2 } : {}) };
   if (completed) {
     value.completed = [origin];
     value.liquidIds = [`hainan-${origin}`];

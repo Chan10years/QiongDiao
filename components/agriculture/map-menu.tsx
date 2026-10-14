@@ -11,18 +11,22 @@ import {
   Camera,
   Plus,
 } from "lucide-react";
-import { farmPresets } from "@/src/domain/agriculture/presets";
+import { drinkCatalog } from "@/src/domain/virtual/catalog";
 import { CircleLink } from "./circle-transition";
 
 const sections = [
   { id: "mix", label: "自由调饮", icon: Droplets },
   { id: "unlocked", label: "已解锁", icon: Leaf },
 ] as const;
-const origins = farmPresets.filter((preset) => preset.kind === "origin");
+const origins = drinkCatalog;
+const farmId = (id: string) =>
+  id === "hainan-coconut-milk" || id === "hainan-pandan-liquid"
+    ? "pandan"
+    : id.replace("hainan-", "");
 
-export function MapMenu({ completed }: { completed: string[] }) {
+export function MapMenu({ liquidIds, recipeIds }: { liquidIds: string[]; recipeIds: string[] }) {
   const [section, setSection] = useState<"unlocked" | "mix" | null>(null);
-  const unlocked = origins.filter((preset) => completed.includes(preset.id));
+  const unlocked = origins.filter((preset) => liquidIds.includes(preset.id));
   return (
     <aside className="map-menu" data-open={section !== null} aria-label="风味菜单">
       <header className="map-menu-heading">
@@ -65,11 +69,11 @@ export function MapMenu({ completed }: { completed: string[] }) {
             </div>
             <div className="map-collection-grid">
               {origins.map((preset) => {
-                const ready = completed.includes(preset.id);
+                const ready = liquidIds.includes(preset.id);
                 return (
                   <CircleLink
                     key={preset.id}
-                    href={`/farm/${preset.id}`}
+                    href={`/farm/${farmId(preset.id)}`}
                     className="map-collection-card"
                     data-unlocked={ready}
                     aria-label={`${preset.name}，${ready ? "已解锁，重访产地" : "未解锁，探索产地"}`}
@@ -77,7 +81,7 @@ export function MapMenu({ completed }: { completed: string[] }) {
                     <span className="map-collection-art">
                       {/* Reuse the map's drink artwork so collections and origin previews stay consistent. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/art/agriculture/drink-${preset.id}.webp`} alt="" />
+                      <img src={preset.image ?? undefined} alt="" />
                       <span className="map-collection-badge">
                         {ready ? <Check size={13} /> : <LockKeyhole size={12} />}
                       </span>
@@ -88,13 +92,27 @@ export function MapMenu({ completed }: { completed: string[] }) {
                 );
               })}
             </div>
-            <div className="map-recipe-status">
+            <CircleLink
+              className="map-recipe-status"
+              href={
+                recipeIds.includes("pandan-coconut")
+                  ? "/mix?preset=pandan&recipe=pandan-coconut"
+                  : "/farm/pandan"
+              }
+            >
               <BookOpen size={23} />
               <span>
-                饮料配方<small>斑兰椰奶 · 待核验</small>
+                饮料配方
+                <small>
+                  斑兰椰奶 · {recipeIds.includes("pandan-coconut") ? "已解锁" : "制作成杯后解锁"}
+                </small>
               </span>
-              <LockKeyhole size={16} />
-            </div>
+              {recipeIds.includes("pandan-coconut") ? (
+                <Check size={16} />
+              ) : (
+                <LockKeyhole size={16} />
+              )}
+            </CircleLink>
           </>
         )}
         {section === "mix" && (
@@ -107,7 +125,7 @@ export function MapMenu({ completed }: { completed: string[] }) {
               <div>
                 <span className="map-mix-art">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/art/agriculture/drink-${unlocked[0]?.id ?? "lychee"}.webp`} alt="" />
+                  <img src={unlocked[0]?.image ?? "/art/agriculture/drink-lychee.webp"} alt="" />
                 </span>
                 <strong>产地原料</strong>
                 <small>{unlocked.length ? `${unlocked.length} 种已收获` : "探索后解锁"}</small>

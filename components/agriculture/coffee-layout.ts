@@ -5,29 +5,25 @@ export type CoffeeSceneIndex = 0 | 1 | 2;
 export const COFFEE_LAYOUT = {
   harvest: { start: { x: 364, y: 978 }, target: { x: 430, y: 1380 }, radius: { x: 255, y: 110 } },
   roast: { start: { x: 230, y: 1425 }, target: { x: 600, y: 985 }, radius: { x: 110, y: 65 } },
-  pour: { start: { x: 585, y: 1280 }, target: { x: 548, y: 1185 } },
-  kettle: { x: -270, y: -250, width: 510, height: 337, spout: { x: -248, y: -219 }, angle: -14 },
-  filter: { x: 300, y: 1140, rx: 98, ry: 31, outletY: 1320 },
-  cup: { x: 160, y: 1295, width: 300, height: 245, bottom: 1510, full: 1395 },
+  pour: { start: { x: 650, y: 1450 }, target: { x: 462, y: 1171 } },
+  // Same kettle and lip calibration as tea, scaled to this scene's table.
+  kettle: {
+    x: -178.5,
+    y: -378,
+    width: 357,
+    height: 483,
+    spout: { x: -161.7, y: -151.2 },
+    angle: -14,
+  },
+  filter: { x: 300, y: 1140, rx: 98, ry: 31 },
 } as const;
 
+// Only core-action feedback is timed; omitted processing is explained by the bird.
 export const COFFEE_TIMELINES = [
-  [
-    { id: "collect", label: "采收入篮", ms: 1500 },
-    { id: "sort", label: "分拣鲜果", ms: 1300 },
-    { id: "pulp", label: "去果皮", ms: 1200 },
-    { id: "wash", label: "脱胶清洗", ms: 1100 },
-    { id: "dry", label: "摊晒干燥", ms: 1100 },
-    { id: "hull", label: "脱壳成生豆", ms: 1100 },
-    { id: "ready", label: "生豆备好", ms: 1000 },
-  ],
+  [{ id: "collect", label: "采收入篮", ms: 1500 }],
   [
     { id: "load", label: "生豆入炉", ms: 1000 },
     { id: "roast", label: "烘焙", ms: 1600 },
-    { id: "cool", label: "冷却", ms: 1300 },
-    { id: "grind", label: "研磨", ms: 1700 },
-    { id: "grounds", label: "咖啡粉入滤杯", ms: 1300 },
-    { id: "ready", label: "准备冲泡", ms: 700 },
   ],
   [{ id: "settle", label: "过滤出杯", ms: 800 }],
 ] as const;

@@ -26,24 +26,48 @@ export function normalizeOriginProgress(value: ExperienceSession): ExperienceSes
       flowVersions: { ...result.flowVersions, [origin]: 2 },
     };
   }
-  return result;
+  return normalizePandanProgress(result);
+}
+/** The old recipe was a locked placeholder, never a seven-scene completion. */
+export function normalizePandanProgress(value: ExperienceSession): ExperienceSession {
+  if (value.flowVersions?.pandan === 1) return value;
+  return {
+    ...value,
+    progress: "pandan" in value.progress ? { ...value.progress, pandan: 0 } : value.progress,
+    completed: value.completed.filter((id) => id !== "pandan"),
+    liquidIds: value.liquidIds.filter(
+      (id) => !["hainan-pandan-liquid", "hainan-coconut-milk"].includes(id),
+    ),
+    recipeIds: value.recipeIds.filter((id) => id !== "pandan-coconut"),
+    flowVersions: { ...value.flowVersions, pandan: 1 },
+  };
 }
 export interface DrinkRecipe {
   id: string;
   name: string;
   verified: boolean;
   sourceUrl: string | null;
+  sourceNote?: string;
   portions: { catalogId: string; amountMl: number }[];
   steps: string[];
 }
-// No quantities are invented for the unverified two-liquid recipe.
+// Source review and project adoption do not claim an industry standard or taste validation.
 export const drinkRecipes: readonly DrinkRecipe[] = [
   {
     id: "pandan-coconut",
     name: "斑兰椰奶",
-    verified: false,
-    sourceUrl: null,
-    portions: [],
-    steps: [],
+    verified: true,
+    sourceUrl: "https://www.greedygirlgourmet.com/pandan-milk/",
+    sourceNote:
+      "项目参考配方，未经实饮验证。参考斑兰奶饮食谱的 1∶1 比例，以椰奶替换奶基底，不另加糖；为项目改编，并非行业标准。",
+    portions: [
+      { catalogId: "hainan-pandan-liquid", amountMl: 120 },
+      { catalogId: "hainan-coconut-milk", amountMl: 120 },
+    ],
+    steps: [
+      "备好可用于饮品的斑兰原液与椰奶；斑兰糖浆、浓缩香精、椰子水不能直接替代。",
+      "使用 300 ml 直身杯，先量取并倒入斑兰原液 120 ml。",
+      "再量取并倒入椰奶 120 ml，轻轻混匀，共 240 ml，不另加糖。",
+    ],
   },
 ];

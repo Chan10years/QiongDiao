@@ -30,7 +30,7 @@ const entries = [
   },
   {
     id: "hainan-pandan-liquid",
-    name: "斑兰液",
+    name: "斑兰原液",
     origin: "pandan",
     image: "/art/agriculture/drink-pandan.webp",
     color: "#a8c978",
@@ -70,7 +70,12 @@ export const drinkCatalog: readonly CatalogDrink[] = entries.map((entry, priorit
     enabled: true,
     reviewed: true,
     priority,
-    regionalSource: origin.sources[0].url,
+    regionalSource:
+      entry.id === "hainan-coconut-milk"
+        ? "https://drivemehungry.com/how-to-make-homemade-coconut-milk-with-fresh-or-shredded-coconut/"
+        : entry.id === "hainan-pandan-liquid"
+          ? "https://www.greedygirlgourmet.com/homemade-pandan-juice-recipe/"
+          : origin.sources[0].url,
     regionalDescription: origin.place + " · 已加工液体，实际制作需自行备齐。",
     image: entry.image,
     imageRights: "本项目生成的农业插画",

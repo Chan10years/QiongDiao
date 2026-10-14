@@ -1,43 +1,58 @@
 import { useId, type SVGProps } from "react";
-import { COFFEE_LAYOUT, type CoffeePoint } from "./coffee-layout";
+import { type CoffeePoint } from "./coffee-layout";
+import { COFFEE_ART } from "./coffee-assets";
+import { TeaCup } from "./tea-art";
 
-export function CoffeeSprite({ name, ...props }: SVGProps<SVGImageElement> & { name: string }) {
-  return <image href={`/art/agriculture/coffee/${name}.webp`} pointerEvents="none" {...props} />;
+export function CoffeeSprite({
+  name,
+  ...props
+}: SVGProps<SVGImageElement> & { name: keyof typeof COFFEE_ART }) {
+  return <image href={COFFEE_ART[name]} pointerEvents="none" {...props} />;
 }
 
-const beanPositions = [
-  [-105, -20, -24],
-  [-63, -39, 20],
-  [-20, -45, -9],
-  [23, -39, 28],
-  [67, -24, -22],
-  [100, -2, 12],
-  [-82, 5, 24],
-  [-38, -7, -15],
-  [5, -5, 23],
-  [46, 10, -12],
-  [-42, 28, 30],
-  [4, 29, -22],
-  [80, 28, 30],
-];
+// Keep the tray and heap independent so the existing pour/cooling animations can layer them.
 export function CoffeeBeans({
   roasted = false,
-  parchment = false,
+  compact = false,
 }: {
   roasted?: boolean;
-  parchment?: boolean;
+  compact?: boolean;
 }) {
   return (
-    <g className={parchment ? "coffee-parchment" : undefined}>
-      {beanPositions.map(([x, y, angle], i) => (
+    <g
+      data-layer={roasted ? "coffee-beans-roasted" : "coffee-beans-heap"}
+      style={roasted ? { filter: "sepia(1) saturate(2) brightness(.52)" } : undefined}
+    >
+      <CoffeeSprite
+        name="beans-heap-green"
+        x={compact ? -105 : -176}
+        y={compact ? -70 : -165}
+        width={compact ? 210 : 490}
+        height={compact ? 140 : 327}
+      />
+    </g>
+  );
+}
+
+const scatteredBeans = [
+  [90, -205, -14],
+  [145, -225, 20],
+  [570, -10, -28],
+  [352, 94, 42],
+  [394, 113, -7],
+  [305, 210, 16],
+  [110, 235, -35],
+  [60, 260, 63],
+  [-72, 230, 22],
+  [-161, 187, -18],
+];
+
+export function CoffeeScatteredBeans() {
+  return (
+    <g data-layer="coffee-scattered-beans" pointerEvents="none" aria-hidden="true">
+      {scatteredBeans.map(([x, y, angle], i) => (
         <g key={i} transform={`translate(${x} ${y}) rotate(${angle})`}>
-          <CoffeeSprite
-            name={roasted ? "bean-roasted" : "bean-green"}
-            x={-29}
-            y={-24}
-            width={58}
-            height={48}
-          />
+          <CoffeeSprite name="bean-single-green" x={-40} y={-34} width={80} height={68} />
         </g>
       ))}
     </g>
@@ -51,27 +66,27 @@ export function CoffeeTray({
   children?: React.ReactNode;
   front?: boolean;
 }) {
-  const id = useId();
+  const rim = useId();
   return (
-    <g pointerEvents="none">
+    <g pointerEvents="none" data-layer={front ? "coffee-tray-front" : "coffee-tray-back"}>
       <defs>
-        <clipPath id={id}>
-          <path d="M-183 3Q0 87 183 3V110H-183Z" />
+        <clipPath id={rim}>
+          {/* Only redraw the near rim; the full tray would cover the separate bean mound. */}
+          <path d="M-191 70Q70 202 330 70V225H-191Z" />
         </clipPath>
       </defs>
       <CoffeeSprite
         name="tray"
-        x={-185}
-        y={-80}
-        width={370}
-        height={170}
-        clipPath={front ? `url(#${id})` : undefined}
+        x={-210}
+        y={-150}
+        width={560}
+        height={373}
+        clipPath={front ? `url(#${rim})` : undefined}
       />
       {children}
     </g>
   );
 }
-
 export function CoffeeGuide({ from, to }: { from: CoffeePoint; to: CoffeePoint }) {
   return (
     <g className="coffee-drag-guide" pointerEvents="none" aria-hidden="true">
@@ -97,68 +112,43 @@ export function CoffeeGuide({ from, to }: { from: CoffeePoint; to: CoffeePoint }
 
 export function CoffeeCup({ water, pouring = false }: { water: number; pouring?: boolean }) {
   const id = useId();
-  const { bottom, full } = COFFEE_LAYOUT.cup;
-  const level = bottom - water * (bottom - full),
-    radius = 104 - water * 25;
+  const level = 324 - water * 90;
   return (
-    <g data-layer="coffee-cup">
+    <g data-layer="coffee-cup" transform="translate(-26 927) scale(1.8)">
       <defs>
         <clipPath id={`${id}-inside`}>
-          <path d="M246 1343Q300 1328 357 1343L403 1502Q309 1542 216 1502Z" />
+          <path d="M125 218Q181 196 237 218L224 321Q181 338 137 321Z" />
         </clipPath>
-        <linearGradient id={`${id}-body`} x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#60341b" />
-          <stop offset="1" stopColor="#9a4c1e" />
-        </linearGradient>
-        <radialGradient id={`${id}-surface`}>
-          <stop stopColor="#9b562a" />
-          <stop offset="1" stopColor="#4d291b" />
-        </radialGradient>
       </defs>
+      <TeaCup />
       {water > 0 && (
         <g clipPath={`url(#${id}-inside)`} data-layer="coffee-liquid">
+          <rect x={120} y={level} width={125} height={120} fill="#633320" opacity={0.94} />
+          <ellipse cx={181} cy={level} rx={59} ry={12} fill="#b87636" />
           <path
-            d={`M${310 - radius} ${level}Q310 ${level - 18} ${310 + radius} ${level}L416 1527H202Z`}
-            fill={`url(#${id}-body)`}
-            opacity={0.94}
-          />
-          <ellipse
-            cx={310}
-            cy={level}
-            rx={radius}
-            ry={18}
-            fill={`url(#${id}-surface)`}
-            stroke="#d89950"
-            strokeWidth={2}
-          />
-          <path
-            d={`M${322 - radius} ${level + 2}Q309 ${level + 24} ${297 + radius} ${level + 2}`}
+            d={`M146 ${level + 17}v43`}
             fill="none"
-            stroke="#efbd72"
-            strokeWidth={2}
-            opacity={0.6}
+            stroke="#fff6d8"
+            strokeWidth={5}
+            strokeLinecap="round"
+            opacity={0.4}
           />
         </g>
       )}
       {pouring && (
         <g clipPath={`url(#${id}-inside)`} data-layer="coffee-filter-stream">
           <path
-            d={`M300 1320Q306 1360 308 ${level}`}
+            d={`M181 218Q184 244 181 ${level}`}
             stroke="#783e20"
-            strokeWidth={4}
+            strokeWidth={2.5}
             strokeLinecap="round"
             fill="none"
           />
         </g>
       )}
-      <CoffeeSprite
-        name="cup"
-        x={COFFEE_LAYOUT.cup.x}
-        y={COFFEE_LAYOUT.cup.y}
-        width={COFFEE_LAYOUT.cup.width}
-        height={COFFEE_LAYOUT.cup.height}
-        data-layer="coffee-cup-glass"
-      />
+      <g data-layer="coffee-cup-glass">
+        <TeaCup front />
+      </g>
     </g>
   );
 }
@@ -178,7 +168,7 @@ export function CoffeeBrewStation({
   return (
     <g data-layer="coffee-brew-station">
       <CoffeeCup water={water} pouring={pouring} />
-      <CoffeeSprite name="dripper" x={145} y={1087} width={310} height={260} />
+      <CoffeeSprite name="dripper" x={151} y={1087} width={310} height={260} />
       <defs>
         <clipPath id={clip}>
           <ellipse cx={300} cy={1140} rx={110} ry={33} />

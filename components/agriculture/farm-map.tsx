@@ -9,9 +9,15 @@ import { PreviewFrame } from "./preview-frame";
 
 export function FarmMap() {
   const [unlocked, setUnlocked] = useState<string[]>([]);
+  const [liquidIds, setLiquidIds] = useState<string[]>([]);
+  const [recipeIds, setRecipeIds] = useState<string[]>([]);
   useEffect(() => {
     getExperience()
-      .then((value) => setUnlocked(value.completed))
+      .then((value) => {
+        setUnlocked(value.completed);
+        setLiquidIds(value.liquidIds);
+        setRecipeIds(value.recipeIds);
+      })
       .catch(() => {});
   }, []);
   const [recent, setRecent] = useState<PresetId | null>(null);
@@ -34,7 +40,7 @@ export function FarmMap() {
         {/* Art and accessible hit targets share one aspect ratio across viewport sizes. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/art/agriculture/map.webp"
+          src="/art/agriculture/map-hainan-v3.png"
           alt="海南农业地图：荔枝园、斑兰园、茶园与咖啡园"
           fetchPriority="high"
         />
@@ -75,7 +81,9 @@ export function FarmMap() {
               <span className="farm-preview-place">
                 {preset.kind === "origin" ? "原料产地" : "饮料预设"} ·{" "}
                 {preset.kind === "recipe"
-                  ? "待核验"
+                  ? recipeIds.includes("pandan-coconut")
+                    ? "已解锁"
+                    : "去制作"
                   : unlocked.includes(preset.id)
                     ? "已解锁"
                     : "未解锁"}
@@ -90,7 +98,7 @@ export function FarmMap() {
           </CircleLink>
         ))}
       </nav>
-      <MapMenu completed={unlocked} />
+      <MapMenu liquidIds={liquidIds} recipeIds={recipeIds} />
     </main>
   );
 }

@@ -14,7 +14,13 @@ export const LYCHEE_JUICE_BOWL_SCALE = 1.55;
 export const LYCHEE_JUICE_CUP = { x: 183 - (-8 + 181 * 1.7) * 0.9, y: -92, scale: 0.9 };
 const art = (name: string) => `/art/agriculture/lychee/juice-${name}-v4.png`;
 
-export function LycheeJuicer({ front = false }: { front?: boolean }) {
+export function LycheeJuicer({
+  front = false,
+  spoutFront = false,
+}: {
+  front?: boolean;
+  spoutFront?: boolean;
+}) {
   const id = useId();
   return (
     <svg
@@ -24,18 +30,24 @@ export function LycheeJuicer({ front = false }: { front?: boolean }) {
       height={499.2}
       viewBox="90 56 1340 997"
       pointerEvents="none"
-      data-layer={front ? "lychee-hopper-front" : "lychee-juicer"}
+      data-layer={
+        spoutFront ? "lychee-spout-front" : front ? "lychee-hopper-front" : "lychee-juicer"
+      }
     >
       <defs>
         <clipPath id={id}>
-          <path d="M400 103H1030V410H400Z" />
+          {spoutFront ? (
+            <rect x={85} y={400} width={225} height={225} />
+          ) : (
+            <path d="M400 103H1030V410H400Z" />
+          )}
         </clipPath>
       </defs>
       <image
         href={art("machine")}
         width={1448}
         height={1086}
-        clipPath={front ? `url(#${id})` : undefined}
+        clipPath={front || spoutFront ? `url(#${id})` : undefined}
       />
     </svg>
   );

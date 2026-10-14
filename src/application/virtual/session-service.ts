@@ -102,11 +102,21 @@ function checkWarnings(
     );
   return estimate;
 }
-function makeResult(s: VirtualSession, acknowledged: string[]) {
+function makeResult(s: VirtualSession, acknowledged: string[], recipes: readonly DrinkRecipe[]) {
   const estimate = checkWarnings(s, s.draft.portions, acknowledged);
+  const reference = recipes.find((recipe) => recipe.id === s.recipeId);
 
   s.result = {
     ...estimate,
+    ...(reference
+      ? {
+          referenceRecipe: {
+            name: reference.name,
+            sourceUrl: reference.sourceUrl,
+            sourceNote: reference.sourceNote,
+          },
+        }
+      : {}),
     id: randomUUID(),
     recipeId: randomUUID(),
     recipeVersion: 1,
@@ -411,7 +421,7 @@ export class VirtualSessionService {
               };
               proposal.status = "accepted";
             }
-            makeResult(s, p.acknowledgedWarningIds);
+            makeResult(s, p.acknowledgedWarningIds, this.recipes);
             break;
           }
           case "navigate": {

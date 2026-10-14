@@ -1,4 +1,5 @@
 "use client";
+import { RecipeReference } from "./recipe-reference";
 import { CircleLink, useCircleNavigation } from "../agriculture/circle-transition";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -530,22 +531,24 @@ export function Selection({ session, execute, busy, run }: ScreenProps) {
             <h2 id="recipes-title">农园配方</h2>
           </div>
           {recipes.map((recipe) => (
-            <button
-              key={recipe.id}
-              disabled={busy}
-              onClick={() => {
-                const replaceDraft = session.draft.portions.some((p) => p.amountMl > 0);
-                if (
-                  replaceDraft &&
-                  !window.confirm("载入配方将替换当前用量，保留手边饮料。继续吗？")
-                )
-                  return;
-                run(() => execute("load-recipe", { recipeId: recipe.id, replaceDraft }));
-              }}
-            >
-              使用{recipe.name}配方
-              <ArrowRight size={18} />
-            </button>
+            <div key={recipe.id}>
+              <RecipeReference recipe={recipe} />
+              <button
+                disabled={busy}
+                onClick={() => {
+                  const replaceDraft = session.draft.portions.some((p) => p.amountMl > 0);
+                  if (
+                    replaceDraft &&
+                    !window.confirm("载入配方将替换当前用量，保留手边饮料。继续吗？")
+                  )
+                    return;
+                  run(() => execute("load-recipe", { recipeId: recipe.id, replaceDraft }));
+                }}
+              >
+                使用{recipe.name}配方
+                <ArrowRight size={18} />
+              </button>
+            </div>
           ))}
         </section>
       )}
