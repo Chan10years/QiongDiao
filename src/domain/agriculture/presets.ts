@@ -65,8 +65,8 @@ export const farmPresets: readonly FarmExperience[] = [
       },
       {
         name: "烘焙",
-        title: "生豆入炉",
-        action: "倾倒生豆",
+        title: "生豆烘焙",
+        action: "处理高亮咖啡豆",
         gesture: "drag",
         kind: "roast",
         image: "/art/agriculture/coffee/cartoon/roaster.webp",

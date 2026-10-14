@@ -43,6 +43,7 @@ export function useCoffeeGesture(
     origin: CoffeePoint;
     moved: boolean;
   } | null>(null);
+  const clickBlocked = useRef(false);
   const callback = useRef(onComplete);
   useEffect(() => {
     callback.current = onComplete;
@@ -151,6 +152,7 @@ export function useCoffeeGesture(
     const p = point(e);
     if (!p) return;
     e.preventDefault();
+    clickBlocked.current = false;
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { pointer: e.pointerId, start: p, origin: live.current, moved: false };
     setHolding(true);
@@ -175,6 +177,7 @@ export function useCoffeeGesture(
   function release(cancelled = false, pointer?: number) {
     const d = drag.current;
     if (!d || (pointer !== undefined && d.pointer !== pointer)) return;
+    clickBlocked.current = cancelled || d.moved;
     drag.current = null;
     setHolding(false);
     setPouring(false);
@@ -183,7 +186,9 @@ export function useCoffeeGesture(
       place(coffeeStart(index));
       return;
     }
-    if (!cancelled && d.moved && coffeeDropInside(index, live.current)) {
+    if (!cancelled && index === 1 && !d.moved) {
+      accept();
+    } else if (!cancelled && d.moved && coffeeDropInside(index, live.current)) {
       // Animate from the real release point; snapping here would jump before the handoff.
       accept();
     } else {
@@ -203,7 +208,7 @@ export function useCoffeeGesture(
       setDetached(true);
       place({ x: 420, y: 1100 });
     } else {
-      place(index === 0 ? COFFEE_LAYOUT.harvest.target : COFFEE_LAYOUT.roast.target);
+      if (index === 0) place(COFFEE_LAYOUT.harvest.target);
       accept();
     }
   }
@@ -238,6 +243,9 @@ export function useCoffeeGesture(
     retry,
     retrying,
     handlers: {
+      onClick: () => {
+        if (index === 1 && !clickBlocked.current) accept();
+      },
       onPointerDown: down,
       onPointerMove: move,
       onPointerUp: (e: PointerEvent<SVGGElement>) => release(false, e.pointerId),

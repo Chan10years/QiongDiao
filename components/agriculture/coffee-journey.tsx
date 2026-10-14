@@ -8,7 +8,6 @@ import { CircleLink } from "./circle-transition";
 import { TeaBird, TeaPerch, TeaSpeechFrame } from "./tea-art";
 import { CoffeeSprite } from "./coffee-art";
 import { COFFEE_PRELOAD } from "./coffee-assets";
-import { TeaTableSetting } from "./tea-table-setting";
 import { CoffeeHarvest } from "./coffee-harvest";
 import { CoffeeRoast } from "./coffee-roast";
 import { CoffeePour } from "./coffee-pour";
@@ -16,6 +15,7 @@ import { type CoffeeSceneIndex } from "./coffee-layout";
 import { useCoffeeGesture } from "./use-coffee-gesture";
 import "./tea-journey.css";
 import "./coffee-journey.css";
+import "./farm-finish.css";
 
 interface Props {
   preset: FarmExperience;
@@ -46,7 +46,7 @@ export function CoffeeJourney({
     index === 0
       ? "键盘：按两次回车或空格，摘下并放入篮中。"
       : index === 1
-        ? "键盘：按回车或空格将生豆倒入烘焙器。"
+        ? "点击豆堆中高亮的咖啡豆，或拖入机器；键盘按回车或空格开始处理。"
         : "键盘：按住回车或空格注水，松开停止。";
   return (
     <main className="tea-world coffee-world" aria-label="兴隆咖啡液互动体验">
@@ -67,7 +67,32 @@ export function CoffeeJourney({
           <CoffeeSprite name="backdrop" width={862} height={1824} data-layer="coffee-backdrop" />
           {/* The setting is outside the keyed act: saving a step cannot replay its entry. */}
           <g className="coffee-worktable" data-layer="coffee-worktable">
-            <TeaTableSetting />
+            <g
+              className={index === 1 ? "coffee-shrubs-entry" : undefined}
+              data-layer="coffee-shrubs"
+              pointerEvents="none"
+            >
+              <image
+                href="/art/agriculture/tea/packing-shrubs.png"
+                y={-190}
+                width={862}
+                height={1800}
+                preserveAspectRatio="none"
+                data-layer="packing-shrubs"
+              />
+            </g>
+            <g
+              className={index === 1 ? "coffee-table-entry tea-pack-table" : undefined}
+              data-layer="packing-table"
+              pointerEvents="none"
+            >
+              <image
+                href="/art/agriculture/tea/worktable-reference.png"
+                width={862}
+                height={1824}
+                preserveAspectRatio="none"
+              />
+            </g>
           </g>
           <CoffeeAct
             key={index}
@@ -114,7 +139,7 @@ export function CoffeeJourney({
           {keyHelp}
         </p>
         {completed && (
-          <nav className="tea-finish coffee-finish" aria-label="体验完成">
+          <nav className="tea-finish farm-finish coffee-finish" aria-label="体验完成">
             <CircleLink className="tea-finish-secondary" href="/">
               <ArrowLeft />
               返回地图
@@ -161,7 +186,6 @@ function CoffeeAct({
       data-accepted={g.accepted}
       data-water={g.water.toFixed(3)}
       data-phase={g.phase}
-      data-table={index > 0 || g.phase >= 1}
     >
       {index === 0 ? (
         <CoffeeHarvest gesture={g} />

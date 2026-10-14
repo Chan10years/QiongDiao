@@ -1,10 +1,4 @@
-import {
-  CoffeeBrewStation,
-  CoffeeGuide,
-  CoffeeSprite,
-  CoffeeSteam,
-  CoffeeWater,
-} from "./coffee-art";
+import { CoffeeBrewStation, CoffeeSprite, CoffeeSteam, CoffeeWater } from "./coffee-art";
 import { COFFEE_LAYOUT, coffeeSpout } from "./coffee-layout";
 import type { CoffeeGesture } from "./use-coffee-gesture";
 
@@ -22,16 +16,19 @@ export function CoffeePour({
   const k = COFFEE_LAYOUT.kettle;
   return (
     <g className="coffee-pour-scene" data-pouring={g.pouring}>
-      <CoffeeBrewStation water={water} wet={water > 0} pouring={g.pouring} />
-      {g.pouring && (
-        <>
-          <CoffeeWater from={lip} to={impact} />
-        </>
-      )}
       <g
         className={g.holding ? "coffee-kettle-position is-held" : "coffee-kettle-position"}
         style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
       >
+        <g
+          className="coffee-kettle-shadow"
+          data-layer="coffee-kettle-shadow"
+          opacity={g.holding ? 0 : 1}
+          pointerEvents="none"
+          aria-hidden="true"
+        >
+          <ellipse cx={0} cy={128.1} rx={142.8} ry={21} fill="#876c43" opacity={0.22} />
+        </g>
         <g
           role="button"
           tabIndex={g.busy ? -1 : 0}
@@ -56,14 +53,13 @@ export function CoffeePour({
               height={k.height}
               preserveAspectRatio="none"
             />
-            <rect x={-125} y={-365} width={275} height={450} rx={50} fill="transparent" />
+            <rect x={k.x} y={k.y} width={k.width} height={k.height} rx={50} fill="transparent" />
           </g>
         </g>
       </g>
+      <CoffeeBrewStation water={water} wet={water > 0} pouring={g.pouring} />
+      {g.pouring && <CoffeeWater from={lip} to={impact} />}
       {water > 0 && <CoffeeSteam />}
-      {!g.holding && !g.busy && water === 0 && (
-        <CoffeeGuide from={{ x: 625, y: 1060 }} to={{ x: 468, y: 1015 }} />
-      )}
     </g>
   );
 }

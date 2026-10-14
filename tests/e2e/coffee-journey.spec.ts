@@ -22,6 +22,14 @@ async function scene(page: Page, index: number) {
   await expect(page.getByTestId("origin-stage")).toHaveAttribute("data-scene", String(index), {
     timeout: 18000,
   });
+  await page.getByTestId("origin-stage").evaluate((node) =>
+    Promise.all(
+      node
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation.effect?.getComputedTiming().iterations === 1)
+        .map((animation) => animation.finished.catch(() => {})),
+    ),
+  );
 }
 async function shot(page: Page, name: string, settle = true) {
   if (!process.env.ORIGIN_QA_DIR) return;
@@ -111,22 +119,21 @@ test("coffee: touch harvest, wrong drops, continuous setting, interrupted pour a
   await shot(page, "coffee-roast");
   await page.reload();
   await scene(page, 1);
-  await drag(page, [230, 1425], [280, 1050]);
+  await drag(page, [330, 1340], [280, 1050]);
   await expect(page.getByTestId("coffee-act")).toHaveAttribute("data-accepted", "false");
   const persistentTable = await page.locator('[data-layer="coffee-worktable"]').elementHandle();
-  await drag(page, [230, 1425], [600, 985]);
+  await drag(page, [330, 1340], [650, 725]);
   const released = await page
-    .locator(".coffee-tray-tip")
-    .locator("..")
-    .evaluate((el) => (el as SVGGraphicsElement).transform.baseVal.getItem(0).matrix.e);
-  expect(released).toBeCloseTo(600, 1);
+    .getByTestId("coffee-processing-bean")
+    .evaluate((el) => (el as SVGGElement).style.getPropertyValue("--bean-start-x"));
+  expect(parseFloat(released)).toBeCloseTo(650, 1);
   await expect(page.getByTestId("coffee-act")).toHaveAttribute("data-phase", "1");
   await shot(page, "coffee-roasting", false);
   await expect(page.locator(".coffee-cooling-tray, .coffee-grinder-entry")).toHaveCount(0);
   await scene(page, 2);
   expect(await persistentTable!.evaluate((node) => node.isConnected)).toBe(true);
   await shot(page, "coffee-pour");
-  await drag(page, [630, 1250], [442, 971], false);
+  await drag(page, [585, 1170], [543, 1090], false);
   await expect(page.locator(".coffee-kettle-position")).toHaveClass(/is-held/);
   await page.waitForTimeout(700);
   await shot(page, "coffee-pouring", false);
@@ -150,8 +157,10 @@ test("coffee: touch harvest, wrong drops, continuous setting, interrupted pour a
   expect(Number(partial)).toBeLessThan(1);
   await page.waitForTimeout(300);
   await expect(page.getByTestId("coffee-act")).toHaveAttribute("data-water", partial!);
-  await drag(page, [630, 1250], [442, 971], false);
-  await page.waitForTimeout(3800);
+  await drag(page, [585, 1170], [543, 1090], false);
+  await expect(page.getByTestId("coffee-act")).toHaveAttribute("data-water", "1.000", {
+    timeout: 10000,
+  });
   await page.mouse.up();
   await expect(page.getByRole("heading", { name: "兴隆咖啡液已备好" })).toBeVisible({
     timeout: 10000,
@@ -200,13 +209,15 @@ test("coffee: save retry once and narrow reduced-motion keyboard completion", as
   await scene(page, 1);
   expect(submissions).toBe(2);
   await shot(page, "coffee-narrow-roast");
-  await page.getByRole("button", { name: "倾倒生豆" }).focus();
+  await page.getByRole("button", { name: "处理高亮咖啡豆" }).focus();
   await page.keyboard.press("Enter");
   await scene(page, 2);
   await shot(page, "coffee-narrow-pour");
   await page.getByRole("button", { name: "提壶注水" }).focus();
   await page.keyboard.down("Space");
-  await page.waitForTimeout(3800);
+  await expect(page.getByTestId("coffee-act")).toHaveAttribute("data-water", "1.000", {
+    timeout: 10000,
+  });
   await page.keyboard.up("Space");
   await expect(page.getByRole("heading", { name: "兴隆咖啡液已备好" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -243,7 +254,7 @@ test("coffee: leaving filter stops flow before release and desktop remains cente
   await page.setViewportSize({ width: 1280, height: 1000 });
   await skipTo(page, 2);
   await shot(page, "coffee-desktop");
-  await drag(page, [630, 1250], [442, 971], false);
+  await drag(page, [585, 1170], [543, 1090], false);
   await page.waitForTimeout(500);
   const outside = await coords(page, 750, 950);
   await page.mouse.move(outside.x, outside.y, { steps: 10 });

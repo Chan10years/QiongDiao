@@ -12,6 +12,7 @@ import { LYCHEE_JUICE_LAYOUT } from "./lychee-juice-art";
 import { useOriginGesture, type OriginAction } from "./use-origin-gesture";
 import "./tea-journey.css";
 import "./origin-journey.css";
+import "./farm-finish.css";
 
 export interface OriginJourneyProps {
   preset: FarmExperience;
@@ -128,7 +129,7 @@ export function OriginJourney({
           </div>
         )}
         {completed && (
-          <nav className="tea-finish origin-finish" aria-label="体验完成">
+          <nav className="tea-finish farm-finish origin-finish" aria-label="体验完成">
             <CircleLink className="tea-finish-secondary" href="/">
               <ArrowLeft />
               返回地图

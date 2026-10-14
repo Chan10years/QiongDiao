@@ -1,5 +1,5 @@
 import { useId, type SVGProps } from "react";
-import { type CoffeePoint } from "./coffee-layout";
+import { COFFEE_LAYOUT, type CoffeePoint } from "./coffee-layout";
 import { COFFEE_ART } from "./coffee-assets";
 import { TeaCup } from "./tea-art";
 
@@ -25,26 +25,26 @@ export function CoffeeBeans({
     >
       <CoffeeSprite
         name="beans-heap-green"
-        x={compact ? -105 : -176}
-        y={compact ? -70 : -165}
-        width={compact ? 210 : 490}
-        height={compact ? 140 : 327}
+        x={compact ? -105 : -131}
+        y={compact ? -70 : -110}
+        width={compact ? 210 : 400}
+        height={compact ? 140 : 267}
       />
     </g>
   );
 }
 
+// Keep table beans outside the enlarged tray and away from the baked-in broom.
 const scatteredBeans = [
   [90, -205, -14],
   [145, -225, 20],
   [570, -10, -28],
-  [352, 94, 42],
-  [394, 113, -7],
-  [305, 210, 16],
-  [110, 235, -35],
-  [60, 260, 63],
-  [-72, 230, 22],
-  [-161, 187, -18],
+  [450, -85, 42],
+  [305, 320, 16],
+  [110, 330, -35],
+  [60, 375, 63],
+  [-72, 330, 22],
+  [-161, 300, -18],
 ];
 
 export function CoffeeScatteredBeans() {
@@ -168,23 +168,30 @@ export function CoffeeBrewStation({
   return (
     <g data-layer="coffee-brew-station">
       <CoffeeCup water={water} pouring={pouring} />
-      <CoffeeSprite name="dripper" x={151} y={1087} width={310} height={260} />
+      <CoffeeSprite
+        name="dripper"
+        x={95}
+        y={1024}
+        width={430}
+        height={340}
+        data-layer="coffee-dripper"
+      />
       <defs>
         <clipPath id={clip}>
-          <ellipse cx={300} cy={1140} rx={110} ry={33} />
+          <ellipse cx={300} cy={1094} rx={152} ry={45} />
         </clipPath>
       </defs>
       {grounds && (
         <g clipPath={`url(#${clip})`} data-layer="coffee-powder-bed">
           <CoffeeSprite
             name="grounds"
-            x={187}
-            y={1115}
-            width={226}
-            height={55}
+            x={144}
+            y={1061}
+            width={313}
+            height={77}
             className={wet ? "coffee-wet-grounds" : undefined}
           />
-          {wet && <ellipse cx={300} cy={1143} rx={97} ry={21} fill="#66351e" opacity={0.25} />}
+          {wet && <ellipse cx={300} cy={1097} rx={134} ry={29} fill="#66351e" opacity={0.25} />}
         </g>
       )}
     </g>
@@ -249,7 +256,7 @@ export function CoffeeSteam() {
           key={i}
           className="coffee-steam-wisp"
           style={{ animationDelay: `${i * -1.3}s`, animationDuration: `${3.8 + i * 0.7}s` }}
-          d={`M${265 + i * 35} 1135c-20-34 20-52 3-80s-10-49 6-75c-8 37 17 43 3 79s-15 44-4 76Z`}
+          d={`M${265 + i * 35} ${COFFEE_LAYOUT.filter.y - 5}c-20-34 20-52 3-80s-10-49 6-75c-8 37 17 43 3 79s-15 44-4 76Z`}
           fill={`url(#${id})`}
           filter={`url(#${id}-soft)`}
         />

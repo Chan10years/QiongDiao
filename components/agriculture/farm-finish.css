@@ -1,0 +1,40 @@
+/* Shared completion controls for the coffee and lychee experiences. */
+.tea-page .farm-finish {
+  position: absolute;
+  top: 81.5%;
+  left: 8%;
+  right: 8%;
+  z-index: 5;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(16px, 4.5cqw, 24px);
+  row-gap: clamp(24px, 6cqw, 32px);
+  animation: farm-finish-rise 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tea-page .farm-finish a {
+  min-height: 50px;
+  font-size: max(13px, 3.1cqw);
+  padding: 12px 10px;
+  border: 2px solid #007d89;
+  border-radius: 999px;
+  background: #007d89;
+  color: #fffced;
+  box-shadow: 0 4px 0 #075963;
+}
+.tea-page .farm-finish a:hover {
+  background: #006c76;
+  border-color: #006c76;
+}
+.tea-page .farm-finish .tea-finish-restart {
+  min-width: 144px;
+  padding: 10px 22px;
+}
+@keyframes farm-finish-rise {
+  from {
+    translate: 0 160px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
