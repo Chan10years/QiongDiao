@@ -34,7 +34,19 @@ export function OriginHarvestScene({
             />
           </g>
           <OriginBasket />
-          {g.accepted && <OriginSprite name={fruit} x={520} y={1290} width={130} height={130} />}
+          {g.accepted &&
+            (coffee ? (
+              <>
+                <ellipse cx={584} cy={1451} rx={39} ry={10} fill="#64391d" opacity={0.28} />
+                <g transform="translate(587 1445)" data-layer="coffee-fruit-in-basket">
+                  <g className="coffee-fruit-settle">
+                    <OriginSprite name={fruit} x={-48} y={-76} width={96} height={110} />
+                  </g>
+                </g>
+              </>
+            ) : (
+              <OriginSprite name={fruit} x={520} y={1290} width={130} height={130} />
+            ))}
           <OriginBasket front />
           <TeaHarvestForeground />
           {!g.accepted && (

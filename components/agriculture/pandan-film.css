@@ -1,0 +1,149 @@
+.pandan-page .tea-header > div {
+  top: 4.7%;
+}
+.pandan-page .tea-header h1 {
+  font-size: 5cqw;
+}
+.pandan-page .tea-speech {
+  top: 14%;
+}
+.pandan-page .tea-speech p {
+  font-size: max(12px, 2.7cqw);
+}
+.pandan-film-landscape {
+  touch-action: pan-y;
+}
+.pandan-film-action {
+  outline: none;
+  touch-action: none;
+  cursor: grab;
+}
+.pandan-film-action:active {
+  cursor: grabbing;
+}
+.pandan-film-action[aria-disabled="true"] {
+  cursor: default;
+}
+.pandan-film-action:focus-visible > g:first-child {
+  filter: brightness(1.12);
+}
+.pandan-film-invite {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: pandan-film-invite 4.5s ease-in-out infinite;
+}
+@keyframes pandan-film-invite {
+  0%,
+  8%,
+  28%,
+  100% {
+    transform: rotate(0);
+    filter: brightness(1);
+  }
+  13%,
+  23% {
+    transform: rotate(-2.2deg);
+    filter: brightness(1.07);
+  }
+  18% {
+    transform: rotate(2.2deg);
+    filter: brightness(1.12);
+  }
+}
+.pandan-film-vortex {
+  animation: pandan-film-vortex 340ms ease-in-out infinite alternate;
+}
+@keyframes pandan-film-vortex {
+  to {
+    transform: translateY(6px);
+  }
+}
+.pandan-film-steam {
+  animation: pandan-film-steam 2.4s ease-in-out infinite alternate;
+}
+@keyframes pandan-film-steam {
+  to {
+    opacity: 0.3;
+    transform: translateY(-9px);
+  }
+}
+.pandan-film-landscape[data-paused="true"] * {
+  animation-play-state: paused;
+}
+.pandan-film-controls {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 7.8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5cqw;
+  color: #656e43;
+  font-size: 2.7cqw;
+  z-index: 3;
+}
+.pandan-film-dots {
+  display: flex;
+  gap: 1cqw;
+}
+.pandan-film-dots i {
+  height: 0.65cqw;
+  width: 2.4cqw;
+  border-radius: 1cqw;
+  background: #96794366;
+}
+.pandan-film-dots i[data-current="true"],
+.pandan-film-dots i[data-done="true"] {
+  background: #53744c;
+}
+.pandan-film-controls button {
+  display: flex;
+  align-items: center;
+  gap: 0.6cqw;
+  padding: 1.5cqw 2cqw;
+  min-height: 38px;
+  min-width: 68px;
+  border: 1px solid #867e4b66;
+  border-radius: 2cqw;
+  background: #fcf0ccdc;
+  color: #52643e;
+  cursor: pointer;
+  font-size: max(12px, 2.5cqw);
+}
+.pandan-film-controls svg {
+  width: 3cqw;
+  height: 3cqw;
+}
+.pandan-page .pandan-choices {
+  top: 77%;
+}
+.pandan-page .pandan-choice {
+  padding: 3cqw;
+  box-shadow: 0 3px 0 #68784522;
+}
+.pandan-page .pandan-choice-number {
+  font-size: 2.4cqw;
+}
+.pandan-page .pandan-choice strong {
+  font-size: 4cqw;
+}
+.pandan-page .pandan-finish {
+  top: 82%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pandan-film-invite,
+  .pandan-film-vortex,
+  .pandan-film-steam {
+    animation: none;
+  }
+}
+
+.pandan-film-key-help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+}

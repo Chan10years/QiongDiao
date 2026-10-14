@@ -18,7 +18,7 @@ const sections = [
   { id: "mix", label: "自由调饮", icon: Droplets },
   { id: "unlocked", label: "已解锁", icon: Leaf },
 ] as const;
-const origins = farmPresets.filter((preset) => preset.kind === "origin");
+const origins = farmPresets;
 
 export function MapMenu({ completed }: { completed: string[] }) {
   const [section, setSection] = useState<"unlocked" | "mix" | null>(null);

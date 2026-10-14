@@ -1,0 +1,823 @@
+.coffee-machine-enter {
+  animation: coffee-machine-enter 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.coffee-brew-kettle:not(.is-held) {
+  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.coffee-prep-container {
+  transition:
+    transform 800ms cubic-bezier(0.22, 0.7, 0.25, 1),
+    opacity 650ms ease;
+}
+.coffee-bamboo-container > image {
+  transition:
+    y 700ms ease,
+    height 700ms ease;
+}
+.coffee-prep-mat {
+  transition: opacity 650ms ease;
+}
+.coffee-peel-object:not(.is-held):not(.is-automatic) {
+  transition: transform 350ms cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+.coffee-basket-journey {
+  transition: transform 1400ms cubic-bezier(0.3, 0.05, 0.25, 1);
+  pointer-events: none;
+}
+.coffee-interaction-glow {
+  animation: coffee-interaction-glow 1800ms ease-in-out infinite;
+}
+@keyframes coffee-interaction-glow {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.coffee-cherry-sway {
+  transform-box: view-box;
+  transform-origin: 0 -31px;
+}
+.coffee-pick[data-hint-active="true"] .coffee-cherry-sway {
+  animation: coffee-cherry-sway 4s ease-in-out infinite;
+}
+@keyframes coffee-cherry-sway {
+  0%,
+  55%,
+  100% {
+    rotate: 0deg;
+    filter: brightness(1.03);
+  }
+  14% {
+    rotate: 4deg;
+    filter: brightness(1.12) saturate(1.04);
+  }
+  30% {
+    rotate: -3deg;
+    filter: brightness(1.08);
+  }
+  43% {
+    rotate: 1.5deg;
+    filter: brightness(1.05);
+  }
+}
+.coffee-selected-fruit {
+  animation: coffee-selected-fruit 900ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
+}
+@keyframes coffee-selected-fruit {
+  0% {
+    transform: translate(var(--selected-from-x), var(--selected-from-y)) rotate(-12deg)
+      scale(0.8056);
+  }
+  45% {
+    transform: translate(4px, 15px) rotate(8deg) scale(1);
+  }
+  85% {
+    transform: translate(0, -3px) rotate(-2deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+}
+.coffee-prep-arrive {
+  animation: coffee-prep-arrive 650ms cubic-bezier(0.2, 0.7, 0.25, 1) 850ms both;
+}
+@keyframes coffee-prep-arrive {
+  from {
+    translate: 0 900px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+.coffee-peel-discard {
+  animation: coffee-peel-discard 740ms cubic-bezier(0.3, 0.05, 0.65, 1) both;
+}
+@keyframes coffee-peel-discard {
+  0% {
+    transform: translate(var(--peel-from-x), var(--peel-from-y)) rotate(-45deg) scale(1.15);
+  }
+  32% {
+    transform: translate(
+        calc((var(--peel-from-x) + var(--peel-to-x)) / 2),
+        calc(var(--peel-from-y) - 22px)
+      )
+      rotate(12deg) scale(1.05);
+  }
+  83% {
+    transform: translate(var(--peel-to-x), var(--peel-to-y)) rotate(10deg);
+  }
+  94% {
+    transform: translate(var(--peel-to-x), calc(var(--peel-to-y) - 2px)) rotate(5deg);
+  }
+  100% {
+    transform: translate(var(--peel-to-x), var(--peel-to-y)) rotate(8deg);
+  }
+}
+.coffee-sorted-fruit {
+  transition: transform 350ms ease;
+}
+.coffee-peel-first-fruit {
+  animation: coffee-peel-first-fruit 800ms ease-out both;
+}
+@keyframes coffee-peel-first-fruit {
+  0%,
+  70% {
+    opacity: 0;
+    pointer-events: none;
+  }
+  100% {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.coffee-peeled-seeds-land {
+  animation: coffee-peeled-seeds-land 550ms ease-out both;
+}
+.coffee-seed-landing {
+  animation: coffee-seed-landing 560ms both;
+}
+.coffee-seed-contact {
+  animation: coffee-seed-contact 560ms both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes coffee-seed-landing {
+  0% {
+    transform: translate(var(--seed-from-x), var(--seed-from-y));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.6);
+  }
+  74% {
+    transform: translate(0, 0);
+    animation-timing-function: ease-out;
+  }
+  86% {
+    transform: translate(1px, -1.5px) rotate(var(--seed-turn));
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes coffee-seed-contact {
+  0% {
+    opacity: 0.02;
+    transform: scale(1.5);
+    transform-origin: center;
+  }
+  74%,
+  100% {
+    opacity: 0.2;
+    transform: scale(1);
+    transform-origin: center;
+  }
+}
+.coffee-picking-stage {
+  transition: translate 1000ms cubic-bezier(0.5, 0.05, 0.6, 1);
+}
+.coffee-picking-stage.is-leaving {
+  translate: -700px 0;
+  pointer-events: none;
+}
+.coffee-worktable-arrive {
+  animation: coffee-worktable-arrive 1000ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+@keyframes coffee-worktable-arrive {
+  from {
+    translate: 0 1100px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes coffee-peeled-seeds-land {
+  0% {
+    translate: 0 -15px;
+    rotate: -8deg;
+  }
+  70% {
+    translate: 0 2px;
+    rotate: 3deg;
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+.coffee-tumbling-bean {
+  animation: coffee-bean-tumble 1.25s ease-in-out var(--bean-delay) infinite;
+}
+.coffee-heat-glow {
+  animation: coffee-heat 1.4s ease-in-out infinite alternate;
+}
+.coffee-status-light {
+  animation: coffee-heat 0.75s ease-in-out infinite alternate;
+}
+.coffee-cooling-tray {
+  animation: coffee-tray-arrive 650ms ease-out both;
+}
+.coffee-cooling-steam {
+  animation: coffee-cool-steam 1.7s ease-out infinite;
+}
+.coffee-bean-drop {
+  animation: coffee-drop 600ms ease-in both;
+}
+.coffee-dish-tip {
+  animation: coffee-dish-tip 1600ms ease-in-out both;
+}
+.coffee-dish-beans {
+  animation: coffee-dish-beans 800ms 400ms linear both;
+}
+.coffee-target-guide {
+  animation: coffee-target-pulse 1.7s ease-in-out infinite;
+}
+.coffee-grinder-working {
+  transform-origin: 580px 1370px;
+  animation: coffee-grinder-vibrate 130ms linear infinite alternate;
+}
+.coffee-ground-fall {
+  animation: coffee-powder-fall 650ms linear infinite;
+}
+.coffee-grounds-ready {
+  animation: coffee-ready 350ms ease-out both;
+}
+.coffee-crank {
+  touch-action: none;
+}
+.coffee-discharge-bean {
+  animation: coffee-discharge 550ms ease-in both;
+}
+.coffee-fruit-settle {
+  animation: coffee-fruit-settle 700ms cubic-bezier(0.28, 0.64, 0.4, 1) both;
+}
+.coffee-picked-fruit-land {
+  animation: coffee-picked-fruit-land 600ms ease-out both;
+}
+.coffee-picking-tree-leave {
+  animation: origin-harvest-out 450ms ease-in 650ms forwards;
+}
+@keyframes coffee-picked-fruit-land {
+  0% {
+    translate: 0 0;
+    scale: 2;
+    rotate: 0deg;
+  }
+  60% {
+    translate: 5px -7px;
+    scale: 1.03;
+    rotate: 46deg;
+  }
+  85% {
+    translate: 7px -9px;
+    scale: 1;
+    rotate: 61deg;
+  }
+  100% {
+    translate: 8px -7px;
+    scale: 1;
+    rotate: 58deg;
+  }
+}
+.coffee-bloom-bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: coffee-bloom-bubble 1100ms ease-in-out infinite;
+}
+.coffee-brew-ripples,
+.coffee-wash-ripples {
+  animation: coffee-water-shimmer 800ms ease-in-out infinite alternate;
+}
+@keyframes coffee-fruit-settle {
+  0% {
+    translate: 0 -118px;
+    scale: 1.12;
+    rotate: -12deg;
+  }
+  62% {
+    translate: 0 6px;
+    scale: 0.86;
+    rotate: 10deg;
+  }
+  82% {
+    translate: 0 -7px;
+    scale: 0.88;
+    rotate: 5deg;
+  }
+  100% {
+    translate: 0 0;
+    scale: 0.86;
+    rotate: 7deg;
+  }
+}
+@keyframes coffee-bloom-bubble {
+  0%,
+  100% {
+    scale: 0.7;
+    opacity: 0.3;
+  }
+  55% {
+    scale: 1.2;
+    opacity: 0.9;
+  }
+}
+@keyframes coffee-water-shimmer {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+@keyframes coffee-discharge {
+  from {
+    translate: 0 0;
+    opacity: 1;
+  }
+  to {
+    translate: -431px 140px;
+    opacity: 0.3;
+  }
+}
+@keyframes coffee-machine-enter {
+  from {
+    translate: 900px 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes coffee-bean-tumble {
+  0%,
+  100% {
+    translate: 0 18px;
+    rotate: 0deg;
+  }
+  35% {
+    translate: 12px -23px;
+    rotate: var(--bean-turn);
+  }
+  70% {
+    translate: -10px 7px;
+    rotate: 220deg;
+  }
+}
+@keyframes coffee-heat {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+@keyframes coffee-tray-arrive {
+  from {
+    translate: 0 -80px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes coffee-cool-steam {
+  from {
+    translate: 0 5px;
+    opacity: 0.7;
+  }
+  to {
+    translate: 8px -45px;
+    opacity: 0;
+  }
+}
+@keyframes coffee-drop {
+  0% {
+    translate: -28px -35px;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    translate: 4px 115px;
+    opacity: 0;
+    rotate: 90deg;
+  }
+}
+@keyframes coffee-dish-tip {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25%,
+  80% {
+    transform: translate(var(--dish-x), var(--dish-y)) rotate(32deg);
+  }
+  100% {
+    transform: translate(var(--dish-x), var(--dish-y)) rotate(32deg);
+    opacity: 0;
+  }
+}
+@keyframes coffee-dish-beans {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes coffee-target-pulse {
+  50% {
+    stroke-opacity: 0.35;
+    fill-opacity: 0.08;
+  }
+}
+@keyframes coffee-grinder-vibrate {
+  from {
+    translate: -0.8px 0;
+  }
+  to {
+    translate: 0.8px 0;
+  }
+}
+@keyframes coffee-powder-fall {
+  from {
+    translate: 0 0;
+    opacity: 0.9;
+  }
+  to {
+    translate: 2px 100px;
+    opacity: 0.2;
+  }
+}
+@keyframes coffee-ready {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coffee-seed-landing,
+  .coffee-seed-contact {
+    animation: none;
+  }
+  .coffee-seed-contact {
+    opacity: 0.2;
+  }
+  .coffee-selected-fruit,
+  .coffee-interaction-glow,
+  .coffee-pick[data-hint-active="true"] .coffee-cherry-sway,
+  .coffee-prep-arrive {
+    animation: none;
+  }
+  .coffee-peel-discard {
+    animation: none;
+    transform: translate(var(--peel-to-x), var(--peel-to-y)) rotate(8deg);
+  }
+  .coffee-prep-container,
+  .coffee-basket-journey,
+  .coffee-brew-kettle,
+  .coffee-prep-mat,
+  .coffee-peel-object,
+  .coffee-sorted-fruit,
+  .coffee-bamboo-container > image,
+  .coffee-picking-stage {
+    transition: none !important;
+  }
+  .coffee-peeled-seeds-land,
+  .coffee-peel-first-fruit,
+  .coffee-worktable-arrive {
+    animation: none;
+  }
+  .coffee-machine-enter,
+  .coffee-tumbling-bean,
+  .coffee-heat-glow,
+  .coffee-status-light,
+  .coffee-cooling-tray,
+  .coffee-cooling-steam,
+  .coffee-bean-drop,
+  .coffee-dish-tip,
+  .coffee-dish-beans,
+  .coffee-target-guide,
+  .coffee-grinder-working,
+  .coffee-ground-fall,
+  .coffee-grounds-ready {
+    animation: none;
+  }
+  .coffee-discharge-bean,
+  .coffee-fruit-settle,
+  .coffee-picked-fruit-land,
+  .coffee-picking-tree-leave,
+  .coffee-bloom-bubble,
+  .coffee-brew-ripples,
+  .coffee-wash-ripples {
+    animation: none;
+  }
+  .coffee-picked-fruit-land {
+    translate: 8px -7px;
+    rotate: 58deg;
+  }
+}
+.origin-page[data-origin="coffee"] {
+  background-color: #e9dfc3;
+  color: #344b3e;
+}
+.origin-page[data-origin="coffee"] .tea-header > div {
+  top: 3.5%;
+  left: 17%;
+  width: 66%;
+  padding: 2.8cqw 2cqw 2.3cqw;
+  box-sizing: border-box;
+  border: 1px solid #b8a57980;
+  border-radius: 2cqw 2cqw 5cqw 5cqw;
+  background: linear-gradient(135deg, #fff9e9f5, #eee3c8ed);
+  box-shadow:
+    0 0.8cqw 2cqw #59452a12,
+    inset 0 0 0 0.6cqw #fffaf155;
+  text-align: center;
+}
+.origin-page[data-origin="coffee"] .tea-header h1 {
+  color: #344b3e;
+  font-size: 5.3cqw;
+  letter-spacing: 0.1em;
+}
+.origin-page[data-origin="coffee"] .tea-header > div > span {
+  color: #85724b;
+  font-size: 2.6cqw;
+}
+.coffee-chapters {
+  display: flex;
+  justify-content: center;
+  gap: 2.2cqw;
+  margin: 2.4cqw 0 0;
+  padding: 0;
+  list-style: none;
+}
+.coffee-chapters li {
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
+  font-size: 2.35cqw;
+  letter-spacing: 0.02em;
+  color: #8b816a;
+}
+.coffee-chapters i {
+  display: grid;
+  place-items: center;
+  width: 3.6cqw;
+  height: 3.6cqw;
+  border: 1px solid #b4aa90;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 2.2cqw;
+}
+.coffee-chapters [aria-current="step"] {
+  color: #354e40;
+  font-weight: 600;
+}
+.coffee-chapters [aria-current="step"] i,
+.coffee-chapters [data-done="true"] i {
+  background: #456350;
+  border-color: #456350;
+  color: #fff7df;
+}
+.origin-page[data-origin="coffee"] .tea-header > button {
+  background: #f7eed8ed;
+  border: 1px solid #b8a57980;
+  box-shadow: 0 1cqw 2cqw #59452a12;
+  color: #456350;
+}
+.origin-page[data-origin="coffee"] .tea-bird {
+  top: 15.2%;
+}
+.origin-page[data-origin="coffee"] .tea-perch {
+  top: 16.2%;
+}
+.origin-page[data-origin="coffee"] .tea-speech {
+  top: 19.2%;
+  left: 10%;
+  width: 62%;
+}
+.origin-page[data-origin="coffee"] .tea-speech p {
+  color: #4c5541;
+}
+.origin-page[data-origin="coffee"] .tea-speech-frame path {
+  stroke: #a9956a;
+  fill: #fff8e4;
+}
+.origin-page[data-origin="coffee"] .origin-object:focus-visible {
+  filter: drop-shadow(0 0 4px #fff1bd);
+  outline: none;
+}
+.origin-page[data-origin="coffee"] .coffee-pick,
+.origin-page[data-origin="coffee"] .coffee-pick:focus-visible {
+  filter: none;
+}
+.coffee-pick[data-holding="false"]:hover .coffee-cherry-sway,
+.coffee-pick[data-holding="false"]:focus-visible .coffee-cherry-sway {
+  animation: none;
+  filter: brightness(1.14) saturate(1.04);
+}
+.coffee-table-fruit-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: coffee-table-fruit-sway 4s ease-in-out infinite;
+}
+@keyframes coffee-table-fruit-sway {
+  0%,
+  48%,
+  100% {
+    rotate: 0deg;
+    filter: brightness(1.03);
+  }
+  10% {
+    rotate: -4deg;
+    filter: brightness(1.1);
+  }
+  20% {
+    rotate: 3deg;
+    filter: brightness(1.07);
+  }
+  30% {
+    rotate: -3deg;
+    filter: brightness(1.1);
+  }
+  40% {
+    rotate: 2deg;
+    filter: brightness(1.05);
+  }
+}
+.origin-page[data-origin="coffee"] .coffee-select-fruit:focus-visible {
+  filter: none;
+}
+.coffee-select-fruit:hover .coffee-table-fruit-sway,
+.coffee-select-fruit:focus-visible .coffee-table-fruit-sway {
+  filter: brightness(1.12);
+}
+.coffee-select-fruit:active .coffee-table-fruit-sway {
+  animation: none;
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .coffee-table-fruit-sway {
+    animation: none;
+    filter: brightness(1.08);
+  }
+}
+
+/* Like the tea journey, each prop moves on an outer group so gesture coordinates stay local. */
+.coffee-phase-tool {
+  animation: coffee-tool-arrive 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.coffee-phase-tool.is-leaving {
+  animation: coffee-tool-leave 650ms 180ms cubic-bezier(0.5, 0, 0.8, 1) both;
+}
+.coffee-basin-water {
+  transition: opacity 800ms ease;
+}
+.coffee-seed-surface {
+  transition: filter 650ms ease;
+}
+.coffee-wash-bean-arrive {
+  animation: coffee-wash-bean-arrive 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes coffee-wash-bean-arrive {
+  from {
+    transform: translate(var(--spread-x), var(--spread-y));
+    opacity: var(--spread-opacity);
+  }
+  to {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+.coffee-sunlight-arrive {
+  animation: coffee-sunlight-arrive 1200ms ease both;
+}
+.coffee-roaster-clear {
+  animation: coffee-machine-leave 900ms 1300ms cubic-bezier(0.5, 0, 0.8, 1) both;
+}
+.coffee-grinder-clear {
+  animation: coffee-machine-leave 750ms 600ms cubic-bezier(0.5, 0, 0.8, 1) both;
+}
+.coffee-filter-arrive {
+  animation: coffee-filter-arrive 650ms 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.coffee-kettle-arrive {
+  animation: coffee-machine-enter 650ms 2400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.coffee-accessories-arrive {
+  animation: coffee-accessories-arrive 650ms 2650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.coffee-ground-cup-travel {
+  animation: coffee-ground-cup-travel 3500ms linear both;
+}
+.coffee-filter-ground-fall {
+  animation: coffee-filter-ground-fall 340ms linear infinite;
+}
+@keyframes coffee-tool-arrive {
+  from {
+    translate: 540px -120px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes coffee-tool-leave {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 540px -120px;
+  }
+}
+@keyframes coffee-machine-leave {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 900px 0;
+  }
+}
+@keyframes coffee-filter-arrive {
+  from {
+    translate: -650px 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes coffee-accessories-arrive {
+  from {
+    translate: 0 600px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes coffee-sunlight-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes coffee-ground-cup-travel {
+  0%,
+  17% {
+    transform: translate(580px, 1310px);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  40% {
+    transform: translate(399px, 845px) rotate(-65deg);
+  }
+  70% {
+    transform: translate(399px, 845px) rotate(-65deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  86%,
+  100% {
+    transform: translate(-150px, 1390px) rotate(0deg);
+  }
+}
+@keyframes coffee-filter-ground-fall {
+  from {
+    translate: 0 0;
+    opacity: 0.9;
+  }
+  to {
+    translate: -2px 40px;
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coffee-phase-tool,
+  .coffee-wash-bean-arrive,
+  .coffee-sunlight-arrive,
+  .coffee-roaster-clear,
+  .coffee-grinder-clear,
+  .coffee-filter-arrive,
+  .coffee-kettle-arrive,
+  .coffee-accessories-arrive,
+  .coffee-ground-cup-travel,
+  .coffee-filter-ground-fall {
+    animation: none;
+  }
+  .coffee-basin-water,
+  .coffee-seed-surface {
+    transition: none;
+  }
+  .coffee-ground-cup-travel {
+    transform: translate(-150px, 1390px);
+  }
+  .coffee-grinder-clear {
+    visibility: hidden;
+  }
+}

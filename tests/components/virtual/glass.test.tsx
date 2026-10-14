@@ -3,6 +3,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Glass } from "@/components/virtual/glass";
 import { cups, unknownAttributes, type Drink } from "@/src/domain/virtual/model";
+import { drinkCatalog } from "@/src/domain/virtual/catalog";
 
 afterEach(cleanup);
 const material: Drink = {
@@ -59,5 +60,39 @@ describe("glass presentation", () => {
       const id = element.getAttribute("clip-path")!.slice(5, -1);
       expect(ids).toContain(id);
     }
+  });
+  it("refreshes saved catalogue pandan milk without recoloring manually entered drinks", () => {
+    const materials = drinkCatalog.filter((item) =>
+      ["hainan-pandan-liquid", "hainan-coconut-milk"].includes(item.id),
+    );
+    const portions = materials.map((item) => ({
+      materialId: item.id,
+      amountMl: item.id === "hainan-pandan-liquid" ? 64 : 136,
+    }));
+    const props = {
+      cupId: "short_200" as const,
+      materials,
+      portions,
+      color: "#e8e7c5",
+      opacity: 0.854,
+    };
+    const { container, rerender } = render(<Glass {...props} />);
+    const liquid = container.querySelector('[data-liquid="final"]')!;
+    const fill = liquid.getAttribute("fill")!;
+    expect(Number(liquid.getAttribute("opacity"))).toBeGreaterThan(0.98);
+    const [r, g, b] = [1, 3, 5].map((offset) => parseInt(fill.slice(offset, offset + 2), 16));
+    expect(g - r).toBeGreaterThan(25);
+    expect(g - b).toBeGreaterThan(25);
+    rerender(
+      <Glass
+        {...props}
+        materials={materials.map((item) => ({ ...item, source: "manual", catalogId: null }))}
+      />,
+    );
+    expect(container.querySelector('[data-liquid="final"]')).toHaveAttribute("fill", props.color);
+    expect(container.querySelector('[data-liquid="final"]')).toHaveAttribute(
+      "opacity",
+      String(props.opacity),
+    );
   });
 });

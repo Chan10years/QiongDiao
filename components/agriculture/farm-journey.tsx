@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import { getExperience, advanceExperience } from "./experience-client";
 import { CircleLink, useCircleNavigation, useCircleSceneAction } from "./circle-transition";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
@@ -11,8 +10,12 @@ import { FarmToken } from "./farm-token";
 import { useFarmTimeline } from "./use-farm-timeline";
 import { TeaJourney } from "./tea-journey";
 import { OriginJourney } from "./origin-journey";
+import { PandanJourney } from "./pandan-journey";
 
 export function FarmJourney({ preset }: { preset: FarmExperience }) {
+  return preset.id === "pandan" ? <PandanJourney /> : <BasicFarmJourney preset={preset} />;
+}
+function BasicFarmJourney({ preset }: { preset: FarmExperience }) {
   const navigate = useCircleNavigation();
   const transitionScene = useCircleSceneAction();
   const [index, setIndex] = useState(0);
@@ -51,25 +54,6 @@ export function FarmJourney({ preset }: { preset: FarmExperience }) {
     setIndex(0);
     setCompleted(false);
   }
-  if (preset.kind === "recipe")
-    return (
-      <Scene title={preset.name} subtitle="饮料预设 · 配方待核验" onBack={() => navigate("/")}>
-        <Image
-          className="farm-art"
-          src="/art/agriculture/drink-pandan.webp"
-          alt="斑兰椰奶概念插画"
-          width={400}
-          height={400}
-        />
-        <h2>斑兰椰奶</h2>
-        <p>这是斑兰与椰奶的复合饮料，区别于原料产地产出的基础液体。</p>
-        <p>目前尚未取得符合本项目范围的完整来源配方，暂不开放制作和解锁，不提供未经核验的用量。</p>
-        <p>核验完成后，可获得斑兰液、椰奶和完整配方。</p>
-        <CircleLink className="farm-primary" href="/">
-          返回地图
-        </CircleLink>
-      </Scene>
-    );
   if (!ready)
     return (
       <Scene title={preset.name} subtitle={preset.place}>
@@ -94,7 +78,9 @@ export function FarmJourney({ preset }: { preset: FarmExperience }) {
   if (preset.id === "coffee" || preset.id === "lychee")
     return (
       <OriginJourney
-        key={`${preset.id}:${index}:${completed}`}
+        key={
+          preset.id === "coffee" ? `${preset.id}:${index}` : `${preset.id}:${index}:${completed}`
+        }
         preset={preset}
         step={preset.steps[index]}
         index={index}

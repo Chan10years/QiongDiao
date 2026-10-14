@@ -32,6 +32,7 @@ export interface OriginGestureLayout {
   radius: Point;
   phaseDelay: number;
   completionDelay?: number;
+  pour?: { spout: Point; surface: Point };
 }
 
 export function useOriginGesture(
@@ -120,9 +121,13 @@ export function useOriginGesture(
       setAccepted(true);
       setPouring(false);
       setHolding(false);
+      if (action === "pour") {
+        live.current = start;
+        setPosition(start);
+      }
     }, 0);
     return () => clearTimeout(timer);
-  }, [water, completed]);
+  }, [water, completed, action, start]);
 
   function point(e: PointerEvent<SVGGElement>): Point {
     // All hit areas and sprite anchors use the same artboard, including responsive scaling.
@@ -153,8 +158,12 @@ export function useOriginGesture(
         : { x: clamp(d.origin.x + dx, 100, 750), y: clamp(d.origin.y + dy, 720, 1510) };
     place(next);
     if (action === "pour") {
-      const spout = { x: next.x - 154, y: next.y - 144 };
-      setPouring(Math.abs(spout.x - 300) < 58 && spout.y > 975 && spout.y < 1085);
+      const offset = layout?.pour?.spout ?? { x: -154, y: -144 };
+      const surface = layout?.pour?.surface ?? { x: 300, y: 1100 };
+      const spout = { x: next.x + offset.x, y: next.y + offset.y };
+      setPouring(
+        Math.abs(spout.x - surface.x) < 58 && spout.y > surface.y - 125 && spout.y < surface.y - 15,
+      );
     }
   }
   function release(cancelled = false, pointer?: number) {
@@ -165,7 +174,7 @@ export function useOriginGesture(
     setPouring(false);
     if (!d || busy) return;
     if (action === "pour") {
-      place(ORIGIN_START.pour);
+      place(start);
       return;
     }
     const p = live.current,
@@ -196,7 +205,7 @@ export function useOriginGesture(
     if (busy || e.repeat || !["Enter", " "].includes(e.key)) return;
     e.preventDefault();
     if (action === "pour") {
-      place(ORIGIN_TARGET.pour);
+      place(target);
       setHolding(true);
       setPouring(true);
     } else if (action === "harvest" && !detached) {
@@ -211,7 +220,7 @@ export function useOriginGesture(
     if (action === "pour" && ["Enter", " "].includes(e.key)) {
       setHolding(false);
       setPouring(false);
-      place(ORIGIN_START.pour);
+      place(start);
     }
   }
   async function retry() {
@@ -248,7 +257,7 @@ export function useOriginGesture(
       onBlur: () => {
         setPouring(false);
         setHolding(false);
-        if (action === "pour") place(ORIGIN_START.pour);
+        if (action === "pour") place(start);
       },
     },
   };

@@ -5,6 +5,7 @@ export interface ExperienceSession {
   liquidIds: string[];
   recipeIds: string[];
   flowVersions?: Record<string, number>;
+  pandan?: import("./pandan-flow").PandanProgress;
 }
 /** Five-step tea progress cannot be interpreted as progress through the new three scenes. */
 export function normalizeTeaProgress(value: ExperienceSession): ExperienceSession {

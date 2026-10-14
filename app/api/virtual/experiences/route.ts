@@ -11,17 +11,25 @@ export async function POST(request: Request) {
         id: z.string().uuid().optional(),
         originId: z.string().optional(),
         step: z.number().int().min(0).optional(),
+        pandanPart: z.enum(["pandan", "coconut", "blend"]).optional(),
       })
       .strict()
       .refine(
         (input) =>
-          (input.originId === undefined && input.step === undefined) ||
-          (input.id !== undefined && input.originId !== undefined && input.step !== undefined),
+          (input.originId === undefined &&
+            input.pandanPart === undefined &&
+            input.step === undefined) ||
+          (input.id !== undefined &&
+            input.step !== undefined &&
+            ((input.originId !== undefined && input.pandanPart === undefined) ||
+              (input.originId === undefined && input.pandanPart !== undefined))),
         "保存步骤需要完整的体验标识、产地和步骤。",
       )
       .parse(await request.json());
     const store = virtualRuntime().experiences;
     if (!input.id) return respond(store.create());
+    if (input.pandanPart !== undefined && input.step !== undefined)
+      return respond(store.advancePandan(input.id, input.pandanPart, input.step));
     if (input.originId !== undefined && input.step !== undefined)
       return respond(store.advance(input.id, input.originId, input.step));
     return respond(store.get(input.id));

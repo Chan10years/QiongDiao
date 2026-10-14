@@ -27,3 +27,12 @@ export async function advanceExperience(originId: string, step: number) {
   const experience = await getExperience();
   return request({ id: experience.id, originId, step });
 }
+export async function advancePandan(
+  part: import("@/src/domain/agriculture/pandan-flow").PandanPart,
+  step: number,
+) {
+  // The journey has already loaded this session; avoid a second read request
+  // before every ordered checkpoint at the end of an animation.
+  const id = sessionStorage.getItem(key) ?? (await getExperience()).id;
+  return request({ id, pandanPart: part, step });
+}

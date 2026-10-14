@@ -73,12 +73,8 @@ export function FarmMap() {
             <span className="farm-preview-card">
               <PreviewFrame />
               <span className="farm-preview-place">
-                {preset.kind === "origin" ? "原料产地" : "饮料预设"} ·{" "}
-                {preset.kind === "recipe"
-                  ? "待核验"
-                  : unlocked.includes(preset.id)
-                    ? "已解锁"
-                    : "未解锁"}
+                {preset.kind === "origin" ? "原料产地" : "双原料制作"} ·{" "}
+                {unlocked.includes(preset.id) ? "已解锁" : "未解锁"}
               </span>
               <strong>{preset.name}</strong>
               {/* eslint-disable-next-line @next/next/no-img-element */}

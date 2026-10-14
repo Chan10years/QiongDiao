@@ -3,6 +3,7 @@ import { useId, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { getCup, type CupId, type Drink, type Portion } from "@/src/domain/virtual/model";
 import { usePourPlayback } from "./use-pour-playback";
 import { estimateMix } from "@/src/domain/virtual/estimate";
+import { pandanMilkAppearance, pandanMilkPourColor } from "./pandan-milk-appearance";
 
 export function Glass({
   cupId,
@@ -47,8 +48,12 @@ export function Glass({
         false,
       )
     : null;
-  const displayColor = play ? liquid!.estimatedColor : color;
-  const displayOpacity = play ? liquid!.estimatedOpacity : opacity;
+  const appearanceTone = pandanMilkAppearance(materials, motion.visible, {
+    color: play ? liquid!.estimatedColor : color,
+    opacity: play ? liquid!.estimatedOpacity : opacity,
+  });
+  const displayColor = appearanceTone.color;
+  const displayOpacity = appearanceTone.opacity;
   // The entry illustration can taper; calibrated mixing cups retain their constant-section cavity.
   const entry = appearance === "entry";
   const width = entry ? 176 : cup.width;
@@ -63,7 +68,8 @@ export function Glass({
   const fill = Math.min(1, visibleTotal / cup.capacityMl) * (cup.height - 22);
   const pouring = materials.find((item) => item.id === motion.active?.materialId);
   const flowing = play && motion.phase === "pouring";
-  const liquidColor = pouring?.attributes.color ?? color ?? "#abcac4";
+  const liquidColor = pandanMilkPourColor(pouring, pouring?.attributes.color ?? color ?? "#abcac4");
+  const reflection = appearanceTone.creamy ? 0.45 : 1;
   const nozzle = top - 16;
   const ripple = (motion.elapsed % 800) / 800;
   useLayoutEffect(() => {
@@ -199,17 +205,17 @@ export function Glass({
           <path
             d={`M${x + 16} ${top + 9} L${x + 35} ${top + 13} L${footLeft + 29} 284 Q${footLeft + 21} 291 ${footLeft + 17} 281 Z`}
             fill="#f6fff2"
-            opacity=".57"
+            opacity={0.57 * reflection}
           />
           <path
             d={`M${x + 46} ${top + 15} L${x + 54} ${top + 16} L${footLeft + 47} 272 L${footLeft + 39} 278 Z`}
             fill="#f6fff2"
-            opacity=".3"
+            opacity={0.3 * reflection}
           />
           <path
             d={`M${251 - x} ${top + 8} L${241 - x} ${top + 11} Q${footRight - 22} 212 ${footRight - 16} 282 L${footRight - 7} 277 Z`}
             fill="#fafff3"
-            opacity=".66"
+            opacity={0.66 * reflection}
           />
           {entry && (
             <path

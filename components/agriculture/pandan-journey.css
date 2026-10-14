@@ -1,0 +1,543 @@
+.pandan-page {
+  color: #416846;
+  background-color: #9cdbb0;
+}
+.pandan-page .tea-header > div {
+  top: 4.3%;
+  left: 19%;
+  width: 68%;
+}
+.pandan-page .tea-header h1 {
+  font-size: 5.3cqw;
+  letter-spacing: 0.06em;
+  color: #395b41;
+}
+.pandan-page .tea-header span {
+  color: #657b50;
+  font-size: 2.6cqw;
+}
+.pandan-eyebrow {
+  font-size: 2.45cqw;
+  letter-spacing: 0.2em;
+  color: #777746;
+  margin: 0 0 1.5cqw;
+}
+.pandan-chapters {
+  display: flex;
+  justify-content: center;
+  gap: 3cqw;
+  padding: 0;
+  margin: 2.3cqw 0 0;
+  list-style: none;
+}
+.pandan-chapters li {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  color: #7f8b66;
+  font-size: 2.25cqw;
+  white-space: nowrap;
+}
+.pandan-chapters li i {
+  width: 1cqw;
+  height: 1cqw;
+  border-radius: 50%;
+  background: #b0b48b;
+}
+.pandan-chapters li[aria-current] {
+  color: #436a43;
+  font-weight: 700;
+}
+.pandan-chapters li[data-done="true"] {
+  color: #3a744d;
+}
+.pandan-chapters svg {
+  width: 2.6cqw;
+  height: 2.6cqw;
+}
+.pandan-page .tea-speech {
+  left: 14%;
+  top: 15%;
+  width: 59%;
+}
+.pandan-page .tea-speech p {
+  color: #536844;
+  font-size: max(12px, 2.8cqw);
+  line-height: 1.7;
+}
+.pandan-page .tea-speech-frame path {
+  stroke: #8b9d6d;
+  fill: #fff9e6;
+}
+.pandan-page .tea-header > button {
+  background: #fff9e5;
+  color: #53774f;
+  box-shadow: 0 2px 0 #55774624;
+}
+.pandan-choices {
+  position: absolute;
+  z-index: 3;
+  left: 9%;
+  right: 9%;
+  top: 76%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3cqw;
+}
+.pandan-choice {
+  border: 1px solid #b7bc86;
+  border-radius: 4cqw 4.8cqw 3.5cqw 4.2cqw;
+  background: #fff8dcf2;
+  color: #405f41;
+  padding: 4cqw 3cqw 3cqw;
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 #7a895626,
+    inset 0 0 0 3px #fffcdf;
+  position: relative;
+}
+.pandan-choice strong {
+  display: block;
+  font-size: 4.15cqw;
+  margin: 1.3cqw 0;
+  letter-spacing: 0.07em;
+}
+.pandan-choice > span:last-of-type {
+  font-size: 2.5cqw;
+  line-height: 1.8;
+  color: #7b825b;
+  display: block;
+}
+.pandan-choice-number {
+  font-size: 2.8cqw;
+  color: #8d976c;
+  letter-spacing: 0.12em;
+}
+.pandan-choice > svg {
+  position: absolute;
+  top: 3cqw;
+  right: 3cqw;
+  width: 4cqw;
+}
+.pandan-choice-number svg {
+  width: 4cqw;
+  height: 4cqw;
+}
+.pandan-choice[data-ready="true"] {
+  background: #e8efd2ed;
+}
+.pandan-choice:disabled {
+  cursor: default;
+}
+.pandan-choice:hover:not(:disabled),
+.pandan-choice:focus-visible {
+  transform: translateY(-3px);
+  border-color: #6e915a;
+}
+.pandan-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  min-height: 11cqw;
+  background: #487c58;
+  border: 1px solid #35654b;
+  border-radius: 3cqw;
+  color: #fff9e0;
+  font-size: 3cqw;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 2cqw;
+  box-shadow: 0 3px 0 #3b61442b;
+}
+.pandan-primary svg {
+  width: 4cqw;
+}
+.pandan-combine {
+  grid-column: 1 / -1;
+}
+.pandan-finish {
+  position: absolute;
+  z-index: 3;
+  bottom: 6%;
+  left: 10%;
+  right: 10%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3cqw;
+}
+.pandan-finish > button {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  color: #5b7350;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 3cqw;
+}
+.pandan-finish > button svg {
+  width: 4cqw;
+}
+.pandan-load,
+.pandan-save-error {
+  position: absolute;
+  z-index: 5;
+  left: 15%;
+  right: 15%;
+  top: 65%;
+  padding: 4cqw;
+  background: #fff9e5;
+  border: 1px solid #aebc88;
+  border-radius: 3cqw;
+  color: #4f6642;
+  font-size: 3.3cqw;
+}
+.pandan-save-error button,
+.pandan-load button {
+  background: #547d51;
+  border: none;
+  border-radius: 2cqw;
+  padding: 2cqw 3cqw;
+  color: #fff9e5;
+  cursor: pointer;
+}
+.pandan-step-indicator {
+  position: absolute;
+  z-index: 2;
+  bottom: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 3.5cqw;
+  color: #6d7550;
+  letter-spacing: 0.1em;
+  pointer-events: none;
+}
+.pandan-step-indicator span {
+  color: #919277;
+  font-size: 2.8cqw;
+}
+.pandan-action {
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+}
+.pandan-action[data-holding="true"] {
+  cursor: grabbing;
+}
+.pandan-action[aria-disabled="true"] {
+  cursor: default;
+  pointer-events: none;
+}
+.pandan-natural-hint {
+  transform-box: fill-box;
+  transform-origin: 50% 75%;
+  animation: pandan-hint 4.5s ease-in-out infinite;
+}
+.pandan-action:focus-visible > g:first-child {
+  filter: brightness(1.14);
+}
+.pandan-page .tea-key-help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.pandan-page:has(.pandan-action:focus-visible) .tea-key-help {
+  clip-path: none;
+  width: auto;
+  height: auto;
+  top: 29%;
+  left: 12%;
+  right: 12%;
+  padding: 2cqw;
+  border-radius: 2cqw;
+  background: #fff9e5;
+  font-size: 2.65cqw;
+  color: #526e48;
+  z-index: 4;
+}
+/* The backdrop stays mounted. Tools and material arrangements clear the table before the next enters. */
+.pandan-landscape [data-testid="pandan-scene-content"] {
+  animation: pandan-table-enter 650ms cubic-bezier(0.16, 0.8, 0.26, 1) both;
+}
+.pandan-landscape [data-testid="pandan-scene-content"][data-leaving="true"] {
+  animation: pandan-table-exit 650ms cubic-bezier(0.5, 0, 0.75, 0.4) both;
+}
+.pandan-blender-material {
+  transform-origin: 0 120px;
+}
+.pandan-blender-material.is-running {
+  animation: pandan-macerate 450ms linear infinite;
+}
+.pandan-vortex {
+  transform-origin: 0 90px;
+  animation: pandan-macerate 800ms linear infinite;
+}
+.pandan-wash-ripples {
+  animation: pandan-ripples 800ms ease-out infinite;
+  transform-origin: 0 0;
+}
+.pandan-material-fall {
+  animation: pandan-fall 650ms ease-in infinite;
+}
+.pandan-stream-glints {
+  animation: pandan-stream 800ms linear infinite;
+}
+.pandan-warm-steam {
+  animation: pandan-steam 2.5s ease-in-out infinite;
+}
+.pandan-gentle-heat {
+  animation: pandan-heat 1.2s ease-in-out infinite alternate;
+}
+.pandan-scissor-arm {
+  transform-origin: 0 0;
+  transition: transform 220ms cubic-bezier(0.45, 0.05, 0.4, 1);
+}
+.pandan-cut-chip {
+  animation: pandan-cut-chip 430ms cubic-bezier(0.35, 0, 0.6, 1) both;
+}
+.pandan-cut-leaf-feed {
+  animation: pandan-cut-leaf-feed 220ms ease-in-out 240ms both;
+}
+.pandan-scissors-action:not([data-holding="true"]) {
+  cursor: pointer;
+}
+@keyframes pandan-cut-chip {
+  from {
+    transform: translate(var(--chip-x), var(--chip-y)) rotate(0);
+  }
+  80% {
+    transform: translate(0, 2px) rotate(var(--chip-angle));
+  }
+  to {
+    transform: translate(0, 0) rotate(var(--chip-angle));
+  }
+}
+@keyframes pandan-cut-leaf-feed {
+  from {
+    transform: translateX(-26px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.pandan-tool-art.is-knife {
+  animation: pandan-tool 500ms ease-in-out infinite alternate;
+}
+.pandan-tool-art.is-spoon {
+  animation: pandan-stir 900ms ease-in-out infinite;
+}
+.pandan-tool-art.is-hammer {
+  animation: pandan-hammer 350ms ease-in-out;
+  transform-origin: 0 110px;
+}
+.pandan-clock-hand {
+  transform-origin: 0 0;
+  animation: pandan-clock 5s linear both;
+}
+@keyframes pandan-hint {
+  0%,
+  45%,
+  100% {
+    transform: rotate(0);
+    filter: brightness(1);
+  }
+  10%,
+  30% {
+    transform: rotate(-2.8deg);
+    filter: brightness(1.1);
+  }
+  20%,
+  40% {
+    transform: rotate(2.2deg);
+    filter: brightness(1.05);
+  }
+}
+@keyframes pandan-table-enter {
+  from {
+    transform: translateY(680px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes pandan-table-exit {
+  to {
+    transform: translateY(850px);
+  }
+}
+@keyframes pandan-macerate {
+  0%,
+  100% {
+    transform: translateX(-7px) skewX(-8deg);
+  }
+  50% {
+    transform: translateX(7px) skewX(8deg);
+  }
+}
+@keyframes pandan-ripples {
+  from {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+@keyframes pandan-fall {
+  from {
+    transform: translateY(-30px);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(50px);
+    opacity: 0.4;
+  }
+}
+@keyframes pandan-stream {
+  to {
+    stroke-dashoffset: -62;
+  }
+}
+@keyframes pandan-steam {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(-18px);
+    opacity: 0.7;
+  }
+}
+@keyframes pandan-heat {
+  to {
+    transform: scaleY(0.9);
+    opacity: 0.75;
+  }
+}
+@keyframes pandan-tool {
+  to {
+    transform: translateY(18px) rotate(5deg);
+  }
+}
+@keyframes pandan-stir {
+  0%,
+  100% {
+    transform: translate(-13px, 0) rotate(-7deg);
+  }
+  50% {
+    transform: translate(13px, 4px) rotate(7deg);
+  }
+}
+@keyframes pandan-hammer {
+  50% {
+    transform: rotate(-25deg);
+  }
+}
+@keyframes pandan-clock {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Keep shared machines and the saucepan in place across consecutive operations. */
+.pandan-landscape:is(
+    [data-step="water"],
+    [data-step="blend"],
+    [data-step="sugar"],
+    [data-step="salt"],
+    [data-step="stir"],
+    [data-step="cool"]
+  )
+  [data-testid="pandan-scene-content"],
+.pandan-landscape:is(
+    [data-step="load"],
+    [data-step="water"],
+    [data-step="juice"],
+    [data-step="sugar"],
+    [data-step="salt"],
+    [data-step="stir"],
+    [data-step="serve"]
+  )
+  [data-testid="pandan-scene-content"][data-leaving="true"] {
+  animation: none;
+}
+.pandan-landscape:is(
+    [data-step="water"],
+    [data-step="sugar"],
+    [data-step="salt"],
+    [data-step="stir"]
+  )
+  .pandan-action
+  > g:first-child {
+  animation: pandan-tool-enter 650ms ease-out both;
+}
+.pandan-landscape:is(
+    [data-step="water"],
+    [data-step="juice"],
+    [data-step="sugar"],
+    [data-step="salt"],
+    [data-step="stir"]
+  )
+  [data-leaving="true"]
+  .pandan-action
+  > g:first-child {
+  animation: pandan-tool-exit 650ms ease-in both;
+}
+.pandan-landscape[data-step="wash"] [data-layer="packing-table"] {
+  animation: pandan-table-enter 650ms cubic-bezier(0.16, 0.8, 0.26, 1) both;
+}
+.pandan-tray-return {
+  animation: pandan-tray-return 900ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+.pandan-serve-return {
+  animation: pandan-serve-return 900ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+@keyframes pandan-tool-enter {
+  from {
+    transform: translateX(-700px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes pandan-tool-exit {
+  to {
+    transform: translateX(-850px);
+  }
+}
+@keyframes pandan-tray-return {
+  from {
+    transform: rotate(50deg) scale(0.85);
+  }
+  to {
+    transform: translate(-215px, 630px) scale(0.75);
+  }
+}
+@keyframes pandan-serve-return {
+  from {
+    transform: rotate(58deg);
+  }
+  to {
+    transform: translate(-195px, 110px);
+  }
+}
+.pandan-action[data-mode="hold"]:not([data-holding="true"]) {
+  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pandan-page svg *,
+  .pandan-page button {
+    animation: none !important;
+    transition: none !important;
+  }
+  .pandan-natural-hint {
+    filter: brightness(1.08);
+  }
+}

@@ -16,6 +16,33 @@ export function OriginSprite({
   height?: number;
   className?: string;
 }) {
+  const spriteId = useId();
+  if (name === "coffee-cherry") {
+    // Normalize the generated sprite's transparent padding so stems, shadows and hit areas align.
+    return (
+      <svg
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        viewBox="108 250 800 1040"
+        className={className}
+        pointerEvents="none"
+      >
+        <defs>
+          <clipPath id={`${spriteId}-cherry`}>
+            <path d="M481 370Q501 342 497 292Q488 257 529 263Q587 261 590 293Q574 330 577 368Q756 426 841 594Q913 748 896 900Q888 1105 742 1209Q642 1287 510 1282Q357 1288 242 1198Q123 1075 125 841Q125 605 283 455Q377 395 481 370Z" />
+          </clipPath>
+        </defs>
+        <image
+          href="/art/agriculture/origins/coffee-cherry-painted.webp"
+          width={1024}
+          height={1536}
+          clipPath={`url(#${spriteId}-cherry)`}
+        />
+      </svg>
+    );
+  }
   return (
     <image
       href={`/art/agriculture/origins/${name}.webp`}
@@ -102,7 +129,11 @@ export function OriginCup({
   const id = useId();
   const level = 324 - 90 * fill;
   return (
-    <g transform="translate(-8 887) scale(1.7)" data-layer="origin-cup">
+    <g
+      transform="translate(-8 887) scale(1.7)"
+      data-layer="origin-cup"
+      data-surface-y={887 + level * 1.7}
+    >
       <defs>
         <clipPath id={id}>
           <path d="M125 218Q181 196 237 218L224 321Q181 338 137 321Z" />
@@ -135,14 +166,15 @@ export function OriginCup({
       {streamFrom && (
         <g className="origin-stream" pointerEvents="none">
           <path
+            data-layer={coffee ? "coffee-filter-stream" : "origin-cup-stream"}
             d={`M${(streamFrom.x + 8) / 1.7} ${(streamFrom.y - 887) / 1.7}L181 ${level}`}
-            stroke="#faf1ce"
-            strokeWidth={7}
+            stroke={coffee ? "#663923" : "#faf1ce"}
+            strokeWidth={coffee ? 4.7 : 7}
             fill="none"
           />
           <path
             d={`M${(streamFrom.x + 8) / 1.7 + 1} ${(streamFrom.y - 887) / 1.7}L182 ${level}`}
-            stroke="#fff"
+            stroke={coffee ? "#c38a50" : "#fff"}
             strokeWidth={2}
             opacity={0.75}
             fill="none"
