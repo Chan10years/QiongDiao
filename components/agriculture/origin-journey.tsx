@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
 import type { FarmExperience, FarmStep } from "@/src/domain/agriculture/presets";
 import { CircleLink } from "./circle-transition";
+import { FarmReadingLink } from "./farm-reading";
 import { TeaBird, TeaPerch, TeaSpeechFrame } from "./tea-art";
 import { LycheeScene } from "./lychee-scene";
 import { LYCHEE_PEEL_LAYOUT } from "./lychee-peel-scene";
@@ -100,6 +101,7 @@ export function OriginJourney({
               <p>
                 {lycheeHarvest && g.phase < 0 ? "一穗荔枝，藏着果农的心意。" : displayStep.culture}
               </p>
+              <FarmReadingLink />
             </div>
           )}
         </section>

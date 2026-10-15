@@ -1,4 +1,4 @@
-import { useId, type SVGProps } from "react";
+import { useId, type CSSProperties, type SVGProps } from "react";
 import { COFFEE_LAYOUT, type CoffeePoint } from "./coffee-layout";
 import { COFFEE_ART } from "./coffee-assets";
 import { TeaCup } from "./tea-art";
@@ -158,11 +158,15 @@ export function CoffeeBrewStation({
   wet = false,
   grounds = true,
   pouring = false,
+  filling = false,
+  impactX = 300,
 }: {
   water?: number;
   wet?: boolean;
   grounds?: boolean;
   pouring?: boolean;
+  filling?: boolean;
+  impactX?: number;
 }) {
   const clip = useId();
   return (
@@ -178,22 +182,74 @@ export function CoffeeBrewStation({
       />
       <defs>
         <clipPath id={clip}>
-          <ellipse cx={300} cy={1094} rx={152} ry={45} />
+          <ellipse cx={300} cy={1094} rx={142} ry={37} />
+        </clipPath>
+        <clipPath id={`${clip}-front`}>
+          {/* Reuse the actual ceramic rim pixels to occlude the powder, not a painted substitute. */}
+          <path d="M95 1086 Q300 1177 492 1080 L525 1364 H95Z" />
+        </clipPath>
+        <clipPath id={`${clip}-wet`}>
+          <ellipse cx={impactX} cy={1100} rx={18 + water * 210} ry={7 + water * 55} />
         </clipPath>
       </defs>
       {grounds && (
         <g clipPath={`url(#${clip})`} data-layer="coffee-powder-bed">
-          <CoffeeSprite
-            name="grounds"
-            x={144}
-            y={1061}
-            width={313}
-            height={77}
-            className={wet ? "coffee-wet-grounds" : undefined}
-          />
-          {wet && <ellipse cx={300} cy={1097} rx={134} ry={29} fill="#66351e" opacity={0.25} />}
+          <g className={filling ? "coffee-bed-fill" : undefined}>
+            <g style={{ transform: `translateY(${Math.min(1, water * 3) * 2}px)` }}>
+              <CoffeeSprite
+                name="grounds-bed"
+                x={168}
+                y={1070}
+                width={264}
+                height={68}
+                preserveAspectRatio="none"
+              />
+              {wet && (
+                <g clipPath={`url(#${clip}-wet)`} opacity={Math.min(1, water * 7)}>
+                  <CoffeeSprite
+                    name="grounds-bed"
+                    x={168}
+                    y={1070}
+                    width={264}
+                    height={68}
+                    preserveAspectRatio="none"
+                    className="coffee-wet-grounds"
+                  />
+                </g>
+              )}
+            </g>
+          </g>
         </g>
       )}
+      {filling && <CoffeeFallingGrounds />}
+      <g clipPath={`url(#${clip}-front)`} pointerEvents="none" data-layer="coffee-dripper-front">
+        <CoffeeSprite name="dripper" x={95} y={1024} width={430} height={340} />
+      </g>
+    </g>
+  );
+}
+
+// Fixed seeds keep the stream stable across renders; CSS drives the short gravity fall.
+function CoffeeFallingGrounds() {
+  return (
+    <g className="coffee-ground-stream" data-layer="coffee-ground-stream" pointerEvents="none">
+      {Array.from({ length: 42 }, (_, i) => (
+        <ellipse
+          key={i}
+          cx={300 + ((i * 17) % 31) - 15}
+          cy={957}
+          rx={1.6 + (i % 3) * 0.65}
+          ry={1.1 + (i % 2) * 0.65}
+          fill={["#57351f", "#785035", "#94613c"][i % 3]}
+          className="coffee-ground-grain"
+          style={
+            {
+              "--grain-delay": `${3000 + i * 15}ms`,
+              "--grain-drift": `${((i * 7) % 23) - 11}px`,
+            } as CSSProperties
+          }
+        />
+      ))}
     </g>
   );
 }
@@ -240,27 +296,37 @@ export function CoffeeWater({ from, to }: { from: CoffeePoint; to: CoffeePoint }
 export function CoffeeSteam() {
   const id = useId();
   return (
-    <g data-layer="coffee-steam" pointerEvents="none">
+    <g
+      data-layer="coffee-steam"
+      pointerEvents="none"
+      // Align the tea-style vapour with the coffee filter surface.
+      transform={`translate(${COFFEE_LAYOUT.filter.x} ${COFFEE_LAYOUT.filter.y}) scale(2) translate(-181 -246)`}
+    >
       <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#fff8de" stopOpacity={0} />
-          <stop offset=".5" stopColor="#fff8de" stopOpacity={0.5} />
-          <stop offset="1" stopColor="#fff8de" stopOpacity={0} />
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="158" x2="0" y2="248">
+          <stop stopColor="#fff9e8" stopOpacity="0" />
+          <stop offset=".32" stopColor="#fff9e8" stopOpacity=".7" />
+          <stop offset=".7" stopColor="#fff9e8" stopOpacity=".48" />
+          <stop offset="1" stopColor="#fff9e8" stopOpacity="0" />
         </linearGradient>
-        <filter id={`${id}-soft`}>
-          <feGaussianBlur stdDeviation={2} />
+        <filter id={`${id}-soft`} x="-60%" y="-20%" width="220%" height="150%">
+          <feGaussianBlur stdDeviation=".75" />
         </filter>
       </defs>
-      {[0, 1, 2].map((i) => (
+      <g fill={`url(#${id})`} filter={`url(#${id}-soft)`}>
         <path
-          key={i}
-          className="coffee-steam-wisp"
-          style={{ animationDelay: `${i * -1.3}s`, animationDuration: `${3.8 + i * 0.7}s` }}
-          d={`M${265 + i * 35} ${COFFEE_LAYOUT.filter.y - 5}c-20-34 20-52 3-80s-10-49 6-75c-8 37 17 43 3 79s-15 44-4 76Z`}
-          fill={`url(#${id})`}
-          filter={`url(#${id}-soft)`}
+          className="coffee-vapour coffee-vapour-one"
+          d="M163 245C155 232 172 217 165 203S157 181 169 163C161 183 164 191 171 204S161 230 166 245Z"
         />
-      ))}
+        <path
+          className="coffee-vapour coffee-vapour-two"
+          d="M180 247C174 234 189 220 183 207S175 182 184 164C179 184 181 195 188 207S179 235 183 247Z"
+        />
+        <path
+          className="coffee-vapour coffee-vapour-three"
+          d="M199 244C209 227 191 216 199 201S210 182 202 170C216 184 202 194 204 207S214 231 201 244Z"
+        />
+      </g>
     </g>
   );
 }

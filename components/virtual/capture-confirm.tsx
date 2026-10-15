@@ -1,5 +1,4 @@
 "use client";
-import { RecipeReference } from "./recipe-reference";
 import { CircleLink, useCircleNavigation } from "../agriculture/circle-transition";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -532,7 +531,6 @@ export function Selection({ session, execute, busy, run }: ScreenProps) {
           </div>
           {recipes.map((recipe) => (
             <div key={recipe.id}>
-              <RecipeReference recipe={recipe} />
               <button
                 disabled={busy}
                 onClick={() => {

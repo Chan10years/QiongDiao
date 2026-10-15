@@ -9,6 +9,8 @@ import {
 } from "react";
 import { PANDAN_LAYOUT, PANDAN_PORTION_ML, pandanHit, type PandanPoint } from "./pandan-layout";
 
+import { PANDAN_JUICE_MS } from "./pandan-layout";
+
 export function usePandanGesture(
   index: number,
   svg: RefObject<SVGSVGElement | null>,
@@ -74,15 +76,18 @@ export function usePandanGesture(
   useEffect(() => {
     if (!accepted || restored.current) return;
     const controller = new AbortController();
-    // A short result hold is feedback, not an automatic processing sequence.
-    const timer = window.setTimeout(() => {
-      void callback.current(controller.signal);
-    }, 450);
+    // Let the harvest exit and juice animation finish before advancing the saved scene.
+    const timer = window.setTimeout(
+      () => {
+        void callback.current(controller.signal);
+      },
+      index === 1 ? PANDAN_JUICE_MS : index === 4 ? 4200 : index === 0 || index === 3 ? 1600 : index === 2 ? 1100 : 450,
+    );
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [accepted]);
+  }, [accepted, index]);
   useEffect(() => {
     if (!pouring) return;
     let frame = 0,

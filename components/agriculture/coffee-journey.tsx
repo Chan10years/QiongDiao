@@ -5,6 +5,7 @@ import { preload } from "react-dom";
 import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
 import type { FarmExperience } from "@/src/domain/agriculture/presets";
 import { CircleLink } from "./circle-transition";
+import { FarmReadingLink } from "./farm-reading";
 import { TeaBird, TeaPerch, TeaSpeechFrame } from "./tea-art";
 import { CoffeeSprite } from "./coffee-art";
 import { COFFEE_PRELOAD } from "./coffee-assets";
@@ -132,6 +133,7 @@ export function CoffeeJourney({
                 <X />
               </button>
               <p>{step.culture}</p>
+              <FarmReadingLink />
             </div>
           )}
         </section>

@@ -57,7 +57,7 @@ export function CoffeePour({
           </g>
         </g>
       </g>
-      <CoffeeBrewStation water={water} wet={water > 0} pouring={g.pouring} />
+      <CoffeeBrewStation water={water} wet={water > 0} pouring={g.pouring} impactX={impact.x} />
       {g.pouring && <CoffeeWater from={lip} to={impact} />}
       {water > 0 && <CoffeeSteam />}
     </g>

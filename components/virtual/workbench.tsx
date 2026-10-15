@@ -1,6 +1,4 @@
 "use client";
-import { RecipeReference } from "./recipe-reference";
-import { drinkRecipes } from "@/src/domain/agriculture/experience";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
@@ -211,6 +209,14 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
     }));
   const liquid = estimateMix(session.materials, { ...draft, portions: displayed }, false);
   const started = poured.some((p) => portionAmount(p) > 0);
+  const nextIngredient = draft.portions.find(
+    (p) =>
+      portionAmount(p) > 0 &&
+      !poured.some((done) => done.materialId === p.materialId && portionAmount(done) > 0),
+  );
+  const nextIngredientName = session.materials.find(
+    (item) => item.id === nextIngredient?.materialId,
+  )?.name;
   function portionCard(index: number) {
     const original = draft.portions[index];
     const portion =
@@ -303,6 +309,16 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
       }
       visual={
         <section className="mix-preview" aria-label="配比预览">
+          {session.recipeId === "pandan-coconut" && (
+            <p className="pandan-mix-guide" role="status" data-testid="pandan-mix-guide">
+              {injection
+                ? "正在注入，稍等片刻…"
+                : started
+                  ? `接着确认注入${nextIngredientName ?? "剩余原料"}，完成这一杯。`
+                  : "先确认注入斑兰原液，再加入椰奶。"}
+              <span>参考配比：斑兰原液 120 ml ＋ 椰奶 120 ml，可在下方调整用量。</span>
+            </p>
+          )}
           <CupTransition
             injectionSpace
             key={injection?.serial ?? "rest"}
@@ -319,7 +335,6 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
       }
     >
       <section className="mix-controls">
-        <RecipeReference recipe={drinkRecipes.find((recipe) => recipe.id === session.recipeId)} />
         <div className="cup-selector" role="group" aria-label="杯型">
           {cups.map((item) => (
             <button

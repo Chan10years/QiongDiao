@@ -9,6 +9,7 @@ import type { FarmExperience, FarmStep } from "@/src/domain/agriculture/presets"
 import { FarmToken } from "./farm-token";
 import { useFarmTimeline } from "./use-farm-timeline";
 import { TeaJourney } from "./tea-journey";
+import { FarmStoryLayout } from "./farm-reading";
 import { OriginJourney } from "./origin-journey";
 import { CoffeeJourney } from "./coffee-journey";
 import dynamic from "next/dynamic";
@@ -71,43 +72,49 @@ function OriginFarmJourney({ preset }: { preset: FarmExperience }) {
     );
   if (preset.id === "tea")
     return (
-      <TeaJourney
-        // Keep the pour scene mounted when saving finishes so liquid and steam keep animating.
-        key={index}
-        step={preset.steps[index]}
-        index={index}
-        completed={completed}
-        error={error}
-        onComplete={advance}
-        onRestart={() => transitionScene(restart)}
-        onBack={() => navigate("/")}
-      />
+      <FarmStoryLayout preset={preset} index={index}>
+        <TeaJourney
+          // Keep the pour scene mounted when saving finishes so liquid and steam keep animating.
+          key={index}
+          step={preset.steps[index]}
+          index={index}
+          completed={completed}
+          error={error}
+          onComplete={advance}
+          onRestart={() => transitionScene(restart)}
+          onBack={() => navigate("/")}
+        />
+      </FarmStoryLayout>
     );
   if (preset.id === "coffee")
     return (
-      <CoffeeJourney
-        preset={preset}
-        index={index}
-        completed={completed}
-        error={error}
-        onComplete={advance}
-        onRestart={restart}
-        onBack={() => navigate("/")}
-      />
+      <FarmStoryLayout preset={preset} index={index}>
+        <CoffeeJourney
+          preset={preset}
+          index={index}
+          completed={completed}
+          error={error}
+          onComplete={advance}
+          onRestart={restart}
+          onBack={() => navigate("/")}
+        />
+      </FarmStoryLayout>
     );
   if (preset.id === "lychee")
     return (
-      <OriginJourney
-        key={`${preset.id}:${index}:${completed}`}
-        preset={preset}
-        step={preset.steps[index]}
-        index={index}
-        completed={completed}
-        error={error}
-        onComplete={advance}
-        onRestart={() => transitionScene(restart)}
-        onBack={() => navigate("/")}
-      />
+      <FarmStoryLayout preset={preset} index={index}>
+        <OriginJourney
+          key={`${preset.id}:${index}:${completed}`}
+          preset={preset}
+          step={preset.steps[index]}
+          index={index}
+          completed={completed}
+          error={error}
+          onComplete={advance}
+          onRestart={() => transitionScene(restart)}
+          onBack={() => navigate("/")}
+        />
+      </FarmStoryLayout>
     );
   return (
     <>
@@ -309,7 +316,7 @@ function FarmStepView({
             {active && (
               <div className="farm-animation-status" role="status">
                 <span>{step.phases[phase]}</span>
-                <span>{timeline.paused ? "已暂停" : "工艺演示 · 时间已压缩"}</span>
+                <span>{timeline.paused ? "已暂停" : "加工中"}</span>
                 <div className="farm-meter">
                   <i style={{ transform: `scaleX(${progress})` }} />
                 </div>

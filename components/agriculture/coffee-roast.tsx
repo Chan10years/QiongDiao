@@ -88,7 +88,7 @@ export function CoffeeRoast({ gesture: g }: { gesture: CoffeeGesture }) {
       {g.accepted && (
         <>
           <g className="coffee-next-station" pointerEvents="none">
-            <CoffeeBrewStation />
+            <CoffeeBrewStation filling />
           </g>
           <g
             className="coffee-processing-bean"
@@ -111,15 +111,10 @@ export function CoffeeRoast({ gesture: g }: { gesture: CoffeeGesture }) {
                 height={68}
               />
             </g>
-            <CoffeeSprite
-              className="coffee-processing-grounds"
-              name="grounds"
-              x={-75}
-              y={-28}
-              width={150}
-              height={56}
-            />
           </g>
+          <text className="coffee-processing-note" x={431} y={925} textAnchor="middle">
+            冷却、研磨后，准备冲泡
+          </text>
         </>
       )}
     </g>

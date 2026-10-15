@@ -1,0 +1,12 @@
+{
+  "tool": "built-in imagegen",
+  "references": [
+    "tea/shrub-reference.png",
+    "drink-lychee.webp"
+  ],
+  "prompt": "Flat cartoon vector-style pandan plant and matching detachable central tuft. Long narrow leaves, broad emerald/lime solid color regions, clean dark green outlines, no fine texture, transparent background.",
+  "assets": [
+    "plant.webp",
+    "harvest-tuft.webp"
+  ]
+}

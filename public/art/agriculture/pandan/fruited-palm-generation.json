@@ -1,0 +1,13 @@
+{
+  "mode": "built-in image_gen edit",
+  "tree": {
+    "output": "palm-fruited.webp",
+    "source": "exec-3f39dedc-221b-4d5d-9ac6-8a033820ea70.png",
+    "prompt": "Preserve the original palm silhouette and lineless vector cartoon style. Paint three small natural ochre coconuts attached under the crown, with stems, varied angles, partial leaf occlusion and room for one interactive fruit. No duplicated icon pile, no dark outlines. Transparent background."
+  },
+  "fruit": {
+    "output": "coconut.webp",
+    "source": "exec-07b96ad3-e8ce-4187-85bf-50f46b24b8e7.png",
+    "prompt": "One single oval mature coconut matching the reference palm fruit. Warm ochre flat cel shading, lineless cartoon style, no dark contour, black eyes, scratches, shadow or glow. Transparent background."
+  }
+}

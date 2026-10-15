@@ -1,5 +1,4 @@
 "use client";
-import { RecipeReference } from "./recipe-reference";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ClipboardList } from "lucide-react";
 import {
@@ -68,7 +67,6 @@ export function MakingGuide({ result, onClose }: { result: MixResult; onClose: (
       }
     >
       <section className="making-content">
-        <RecipeReference recipe={result.referenceRecipe} />
         {result.materials.some(
           (item) =>
             used.some((p) => p.materialId === item.id) &&
@@ -91,7 +89,7 @@ export function MakingGuide({ result, onClose }: { result: MixResult; onClose: (
             >
               椰奶
             </a>
-            来自椰肉加水打浆过滤，不是透明椰子水。采摘数量和演示时长不是真实加工参数。
+            来自椰肉加水打浆过滤，不是透明椰子水。
           </p>
         )}
         {step < 0 ? (
@@ -124,16 +122,14 @@ export function MakingGuide({ result, onClose }: { result: MixResult; onClose: (
                     </strong>
                     <small>
                       {item.source === "hainan_catalog"
-                        ? "虚拟选用：需实际备齐对应的成品基底"
+                        ? "备齐对应的饮品基底"
                         : "核对手边材料与配方一致"}
                     </small>
                   </span>
                 </label>
               );
             })}
-            <p className="farm-note">
-              使用按标签处理妥当的成品基底。这份指南从备好的液体开始；农业演示里的生果、鲜叶和生豆不能直接替代。
-            </p>
+            <p className="farm-note">备好可直接用于饮品的原液、茶汤或椰奶。</p>
             <button className="primary" disabled={!ready} onClick={() => setStep(0)}>
               材料已备齐，开始制作 <ArrowRight />
             </button>

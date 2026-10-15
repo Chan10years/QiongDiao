@@ -17,6 +17,7 @@ test-results/
 data/
 backups/
 tmp/
+*.log
 
 # Planning artwork stays local; commit the planning documents only.
 /系统策划案/图片/

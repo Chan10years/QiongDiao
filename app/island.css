@@ -665,6 +665,23 @@
 .mix-preview {
   text-align: center;
 }
+.pandan-mix-guide {
+  flex-shrink: 0;
+  width: min(90%, 440px);
+  margin: 8px auto;
+  padding: 10px 16px;
+  border: 1px solid #78b9a9;
+  border-radius: 18px;
+  background: #fffbeded;
+  color: #215f59;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pandan-mix-guide span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+}
 .cup-selector {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

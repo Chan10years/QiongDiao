@@ -14,7 +14,8 @@ const baseURL = `http://127.0.0.1:${port}`;
 const distDir = `.next-e2e-${port}-${process.pid}`;
 
 function cleanupRuntimeDirectory(): void {
-  rmSync(runtimeDirectory, { recursive: true, force: true });
+  // Windows can briefly retain SQLite handles after the dev server stops.
+  rmSync(runtimeDirectory, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
 
 process.once("exit", cleanupRuntimeDirectory);

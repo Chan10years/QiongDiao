@@ -23,7 +23,7 @@ async function drag(page: Page, from: [number, number], to: [number, number], re
   if (release) await page.mouse.up();
 }
 async function snapshot(page: Page, name: string) {
-  if (!process.env.PANDAN_QA_DIR) return;
+  // Interaction anchors must settle even when screenshot output is disabled.
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
@@ -40,6 +40,7 @@ async function snapshot(page: Page, name: string) {
       }),
     );
   });
+  if (!process.env.PANDAN_QA_DIR) return;
   await mkdir(process.env.PANDAN_QA_DIR, { recursive: true });
   await page.screenshot({
     path: `${process.env.PANDAN_QA_DIR}/${name}.png`,
@@ -67,7 +68,7 @@ async function skipTo(page: Page, index: number) {
   await page.reload();
   await scene(page, index);
 }
-test("seven scenes: touch/mouse, invalid drop, separate unlocks, precision mix, recipe and replay", async ({
+test("six scenes: touch/mouse, ingredient unlocks, leaf handoff, workbench mixing and replay", async ({
   page,
   context,
 }) => {
@@ -81,14 +82,16 @@ test("seven scenes: touch/mouse, invalid drop, separate unlocks, precision mix, 
   await page.goto("/farm/pandan");
   await scene(page, 0);
   await snapshot(page, "pandan-01-harvest-390");
+  await expect(page.locator('ellipse[stroke-dasharray="6 12"]')).toHaveCount(0);
+  const harvestedLeaf = await page.getByTestId("pandan-object").elementHandle();
   await page.getByRole("button", { name: "关闭讲解" }).click();
   await page.getByRole("button", { name: "小鸟讲解" }).click();
   await expect(page.locator(".tea-speech")).toBeVisible();
-  await drag(page, [340, 1070], [350, 900]);
+  await drag(page, [280, 1175], [350, 900]);
   await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-accepted", "false");
   const cdp = await context.newCDPSession(page),
     a = await coords(page, 350, 900),
-    b = await coords(page, 650, 1370);
+    b = await coords(page, 577.5, 1450);
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [a] });
   for (let i = 1; i <= 12; i++)
     await cdp.send("Input.dispatchTouchEvent", {
@@ -96,71 +99,125 @@ test("seven scenes: touch/mouse, invalid drop, separate unlocks, precision mix, 
       touchPoints: [{ x: a.x + ((b.x - a.x) * i) / 12, y: a.y + ((b.y - a.y) * i) / 12 }],
     });
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(page.getByTestId("pandan-object")).toHaveClass(/pandan-tuft-landing/);
+  await expect(page.getByTestId("pandan-object")).toHaveCSS("animation-name", "pandan-tuft-land");
+  expect(
+    await harvestedLeaf!.evaluate(
+      (el) => el === document.querySelector('[data-testid="pandan-object"]'),
+    ),
+  ).toBe(true);
+  await expect(page.getByTestId("pandan-object").locator("image")).toHaveAttribute(
+    "href",
+    /harvest-tuft.webp/,
+  );
+  if (process.env.PANDAN_QA_DIR) {
+    await page.waitForTimeout(610);
+    await page.screenshot({
+      path: `${process.env.PANDAN_QA_DIR}/pandan-01-landed.png`,
+      fullPage: true,
+    });
+  }
   await scene(page, 1);
+  await expect(page.locator(".tea-pack-table")).toHaveCSS("animation-name", "tea-table-enter");
+  await expect(page.locator(".tea-pack-table")).toHaveCSS("animation-delay", "0s");
+  await expect(page.locator('[data-layer="packing-shrubs"]')).toHaveCSS("animation-delay", "0.65s");
+  await expect(page.locator('[data-layer="packing-shrubs"]')).toHaveCSS(
+    "animation-name",
+    "tea-table-enter",
+  );
   await snapshot(page, "pandan-02-juice");
-  await drag(page, [235, 1400], [472, 905]);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await snapshot(page, "pandan-02-juice-desktop");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await drag(page, [350, 1400], [527, 771]);
+  await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-accepted", "true");
+  await expect(page.locator('[data-layer="pandan-juice-stream"]')).toBeVisible();
+  await expect(
+    page.locator('.pandan-juice-equipment-entry [data-layer="lychee-hopper-front"]'),
+  ).toHaveCount(1);
+  await expect
+    .poll(async () =>
+      Number(await page.getByTestId("pandan-juice-scene").getAttribute("data-progress")),
+    )
+    .toBeGreaterThan(0.3);
+  if (process.env.PANDAN_QA_DIR)
+    await page.screenshot({
+      path: process.env.PANDAN_QA_DIR + "/pandan-02-juicing.png",
+      fullPage: true,
+    });
   await scene(page, 2);
-  await drag(page, [660, 1300], [470, 1177], false);
+  await snapshot(page, "pandan-03-filter-rest");
+  expect(await page.getByTestId("pandan-object").evaluate((kettle) => {
+    const cup = document.querySelector(".pandan-filter-cup-entry")!;
+    return Boolean(kettle.compareDocumentPosition(cup) & Node.DOCUMENT_POSITION_FOLLOWING);
+  })).toBe(true);
+  await expect(page.locator(".pandan-filter-cup-entry")).toHaveCSS(
+    "animation-name",
+    "tea-tray-enter",
+  );
+  await expect(page.getByTestId("pandan-object").locator("text")).toHaveCount(0);
+  const pouringKettle = await page.getByTestId("pandan-object").elementHandle();
+  await drag(page, [640, 1210], [548.4, 1165.2], false);
   await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-pouring", "true");
+  await expect(page.locator('[data-layer="pandan-filter-stream"]')).toBeVisible();
   await snapshot(page, "pandan-03-filter");
   await expect(page.getByRole("heading", { name: "斑兰原液已解锁" })).toBeVisible({
     timeout: 10000,
   });
   await page.mouse.up();
+  await expect(page.locator(".pandan-kettle-return")).toBeVisible();
+  expect(await pouringKettle!.evaluate((node) => node === document.querySelector(".pandan-kettle-return"))).toBe(true);
+  await expect(page.locator(".pandan-kettle-return")).toHaveCSS("transform", "matrix(1, 0, 0, 1, 640, 1210)");
+  await expect(page.locator(".pandan-sieve-exit")).toHaveCSS("transform", "matrix(1, 0, 0, 1, -720, 0)");
+  await snapshot(page, "pandan-03-kettle-returned");
   expect((await saved(page)).liquidIds).toEqual(["hainan-pandan-liquid"]);
   expect((await saved(page)).recipeIds).toEqual([]);
   await page.getByRole("button", { name: /继续制作椰奶/ }).click();
+  await expect(page.getByTestId("circle-transition")).toHaveAttribute("data-phase", "closing");
   await scene(page, 3);
+  await expect(page.getByTestId("circle-transition")).toBeHidden();
   await snapshot(page, "pandan-04-coconut");
-  await drag(page, [350, 1010], [650, 1370]);
+  await expect(page.locator('image[href="/art/agriculture/pandan/palm-fruited.webp"]')).toHaveCount(1);
+  await expect(page.locator('[data-layer="coconut-cluster"]')).toHaveCount(0);
+  const coconutNode = await page.getByTestId("pandan-object").elementHandle();
+  await drag(page, [318, 850], [530, 1400]);
+  await expect(page.getByTestId("pandan-object")).toHaveClass(/pandan-coconut-landing/);
+  expect(await coconutNode!.evaluate((node) => node === document.querySelector('[data-testid="pandan-object"]'))).toBe(true);
+  if (process.env.PANDAN_QA_DIR) {
+    await page.waitForTimeout(660);
+    await page.screenshot({ path: process.env.PANDAN_QA_DIR + "/coconut-landed.png", fullPage: true });
+  }
   await scene(page, 4);
+  await expect(page.locator(".tea-pack-table")).toHaveCSS("animation-name", "tea-table-enter");
+  await expect(page.locator('[data-layer="packing-shrubs"]')).toHaveCSS("animation-delay", "0.65s");
   await snapshot(page, "pandan-05-crack");
+  await expect(page.locator('.pandan-crack-pile image[href$="coconut-pile.webp"]')).toHaveCount(1);
+  await expect(page.locator('.pandan-crack-pile image[href$="coconut.webp"]')).toHaveCount(0);
+  await expect(page.locator('.pandan-coconut-highlight')).toHaveCount(1);
   await page.getByTestId("pandan-object").click();
+  await expect(page.getByTestId("pandan-crack-scene")).toHaveClass(/is-opening/);
+  if (process.env.PANDAN_QA_DIR) {
+    await page.waitForTimeout(1850);
+    await page.screenshot({ path: process.env.PANDAN_QA_DIR + "/coconut-open-centered.png", fullPage: true });
+  }
+  await expect(page.getByTestId("pandan-milk-arrival")).toHaveCSS("animation-delay", "2.5s");
+  const milkTransform = await page.locator('[data-layer="pandan-milk-machine"]').getAttribute("transform");
   await scene(page, 5);
+  await expect(page.locator('[data-layer="pandan-milk-machine"]')).toHaveAttribute("transform", milkTransform!);
   await snapshot(page, "pandan-06-milk");
   await drag(page, [235, 1400], [472, 905]);
   await expect(page.getByRole("heading", { name: "椰奶已解锁" })).toBeVisible();
   expect((await saved(page)).liquidIds).toEqual(["hainan-pandan-liquid", "hainan-coconut-milk"]);
-  expect((await saved(page)).recipeIds).toEqual([]);
-  await page.getByRole("button", { name: /继续制作斑兰椰奶/ }).click();
-  await scene(page, 6);
-  await snapshot(page, "pandan-07-mix-start");
-  await drag(page, [660, 1270], [470, 1137], false);
-  await expect
-    .poll(async () => Number(await page.getByTestId("pandan-stage").getAttribute("data-pandan-ml")))
-    .toBeGreaterThan(10);
-  await page.mouse.up();
-  const partial = await page.getByTestId("pandan-stage").getAttribute("data-pandan-ml");
-  await page.waitForTimeout(150);
-  await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-pandan-ml", partial!);
-  // Re-grab at the retained position; leaving the cup mouth must stop immediately.
-  await drag(page, [470, 1137], [700, 1300], false);
-  await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-pouring", "false");
-  const target = await coords(page, 470, 1137);
-  await page.mouse.move(target.x, target.y, { steps: 12 });
-  await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-active-liquid", "1", {
-    timeout: 10000,
-  });
-  await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-pandan-ml", "120.00");
-  await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-coconut-ml", "0.00");
-  await page.mouse.up();
-  await drag(page, [660, 1270], [470, 1137], false);
-  await snapshot(page, "pandan-07-coconut-pour");
-  await expect(page.getByRole("heading", { name: "斑兰椰奶已完成" })).toBeVisible({
-    timeout: 10000,
-  });
-  await page.mouse.up();
-  await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-coconut-ml", "120.00");
-  await snapshot(page, "pandan-08-completed-390");
   const earned = await saved(page);
   expect(earned.recipeIds).toEqual(["pandan-coconut"]);
   await page.reload();
-  await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-coconut-ml", "120.00");
-  await page.getByRole("link", { name: /使用这份配方/ }).click();
+  await scene(page, 5);
+  await page.getByRole("link", { name: /去调饮/ }).click();
+  await expect(page.getByTestId("circle-transition")).toHaveAttribute("data-phase", "closing");
   await expect(page.getByRole("heading", { name: "调一杯，试试看" })).toBeVisible({
     timeout: 20000,
   });
-  await expect(page.getByLabel("配方参考来源")).toContainText("未经实饮验证");
+  await expect(page.getByLabel("配方参考来源")).toHaveCount(0);
   await snapshot(page, "pandan-recipe-loaded");
   const url = page.url();
   const session = await (
@@ -169,20 +226,16 @@ test("seven scenes: touch/mouse, invalid drop, separate unlocks, precision mix, 
   expect(session.data.draft.portions.map((p: { amountMl: number }) => p.amountMl)).toEqual([
     120, 120,
   ]);
-  const simulation = await page.request.post(
-    "/api/virtual/sessions/" + session.data.id + "/simulations",
-    {
-      data: {
-        requestId: crypto.randomUUID(),
-        expectedVersion: session.data.version,
-        draftVersion: session.data.draft.version,
-      },
-    },
-  );
-  expect(simulation.ok()).toBe(true);
-  await page.reload();
+  await expect(page.getByTestId("pandan-mix-guide")).toContainText("120 ml");
+  await page.getByRole("button", { name: "确认注入斑兰原液", exact: true }).first().click();
+  await expect(page.getByTestId("pandan-mix-guide")).toContainText("接着确认注入椰奶", {
+    timeout: 15000,
+  });
+  await expect(page.getByRole("img", { name: "直身杯，120 毫升", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "确认注入椰奶", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "这一杯，会是什么味道？" })).toBeVisible({ timeout: 15000 });
   await page.getByRole("button", { name: "按步骤实际制作" }).click();
-  await expect(page.getByLabel("配方参考来源")).toContainText("未经实饮验证");
+  await expect(page.getByLabel("配方参考来源")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "斑兰原液", exact: true })).toHaveAttribute(
     "href",
     /homemade-pandan-juice/,
@@ -195,7 +248,7 @@ test("seven scenes: touch/mouse, invalid drop, separate unlocks, precision mix, 
   await expect(page.locator(".making-content")).toBeInViewport();
   await snapshot(page, "pandan-making-guide");
   await page.goto("/farm/pandan");
-  await scene(page, 6);
+  await scene(page, 5);
   await page.getByRole("button", { name: "重新体验" }).click();
   await scene(page, 0);
   await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-accepted", "false");
@@ -233,7 +286,7 @@ test("360px keyboard/reduced motion: retry saving, resume next scene, interrupt 
   await page.getByRole("button", { name: "已解锁", exact: true }).click();
   await expect(page.locator(".map-collection-heading")).toContainText("1 / 5");
   await expect(page.locator('.map-collection-card[data-unlocked="true"]')).toHaveCount(1);
-  await expect(page.locator(".map-recipe-status")).toContainText("制作成杯后解锁");
+  await expect(page.locator(".map-recipe-status")).toContainText("原料备齐后解锁");
   await page.goto("/farm/pandan");
   await scene(page, 3);
   for (let i = 3; i < 6; i++) {
@@ -242,23 +295,10 @@ test("360px keyboard/reduced motion: retry saving, resume next scene, interrupt 
     if (i < 5) await scene(page, i + 1);
   }
   await expect(page.getByRole("heading", { name: "椰奶已解锁" })).toBeVisible();
-  await page.getByRole("button", { name: /继续制作斑兰椰奶/ }).click();
-  await scene(page, 6);
-  await page.getByTestId("pandan-object").focus();
-  await page.keyboard.down("Space");
-  await expect
-    .poll(async () => Number(await page.getByTestId("pandan-stage").getAttribute("data-pandan-ml")))
-    .toBeGreaterThan(5);
-  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
-  await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-pouring", "false");
-  await page.keyboard.up("Space");
-  await page.reload();
-  await scene(page, 6);
-  await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-pandan-ml", "0.00");
-  await snapshot(page, "pandan-mix-360");
+  await page.getByRole("link", { name: /去调饮/ }).click();
+  await expect(page.getByTestId("pandan-mix-guide")).toBeVisible({ timeout: 20000 });
+  await snapshot(page, "pandan-workbench-360");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await snapshot(page, "pandan-desktop");
-  const box = await page.locator(".pandan-page").boundingBox();
-  expect(Math.abs(box!.x + box!.width / 2 - 720)).toBeLessThan(2);
+  await snapshot(page, "pandan-workbench-desktop");
 });

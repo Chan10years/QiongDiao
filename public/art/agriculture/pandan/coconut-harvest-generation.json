@@ -1,0 +1,8 @@
+{
+  "mode": "built-in imagegen",
+  "reference": "tea/shrub-reference.png",
+  "prompts": {
+    "palm": "Friendly flat vector coconut palm, airy asymmetrical arching crown, soft jade greens, slender tan curved trunk, subtle rings, no neon or heavy outlines. Transparent background. Fixed coconuts composited in scene around interactive fruit.",
+    "coconut": "Whole brown coconut, clean flat cartoon vector, broad amber cel shading, three small eyes, few contour grooves, no realistic fibre texture, transparent background."
+  }
+}

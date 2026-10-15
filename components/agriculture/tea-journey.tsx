@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } fr
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import type { FarmStep } from "@/src/domain/agriculture/presets";
 import { CircleLink } from "./circle-transition";
+import { FarmReadingLink } from "./farm-reading";
 import {
   TeaBird,
   TeaPerch,
@@ -289,6 +290,7 @@ export function TeaJourney({
                 </svg>
               </button>
               <p>{step.culture}</p>
+              <FarmReadingLink />
             </div>
           )}
         </section>

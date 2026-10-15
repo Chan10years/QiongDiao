@@ -8,14 +8,21 @@ export const TEA_KETTLE_SPOUT = { x: -77, y: -72 };
 export const TEA_STREAM_THROW = 14;
 export const TEA_BUNDLE_BOTTOM_Y = 302;
 
-export function TeaTableSetting({ entering = false }: { entering?: boolean }) {
+export function TeaTableSetting({
+  entering = false,
+  staggerShrubs = false,
+}: {
+  entering?: boolean;
+  staggerShrubs?: boolean;
+}) {
   return (
     <g
-      className={entering ? "tea-pack-table" : undefined}
+      className={entering && !staggerShrubs ? "tea-pack-table" : undefined}
       data-layer="packing-table"
       pointerEvents="none"
     >
       <image
+        className={entering && staggerShrubs ? "pandan-shrubs-enter" : undefined}
         href="/art/agriculture/tea/packing-shrubs.png"
         y={-190}
         width={862}
@@ -24,6 +31,7 @@ export function TeaTableSetting({ entering = false }: { entering?: boolean }) {
         data-layer="packing-shrubs"
       />
       <image
+        className={entering && staggerShrubs ? "tea-pack-table" : undefined}
         href="/art/agriculture/tea/worktable-reference.png"
         width={862}
         height={1824}

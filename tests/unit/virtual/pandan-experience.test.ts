@@ -4,9 +4,30 @@ import { createDatabase, type DatabaseHandle } from "@/src/infrastructure/db/cli
 import { ExperienceStore } from "@/src/infrastructure/virtual/experience-store";
 import { DrizzleVirtualRepository } from "@/src/infrastructure/virtual/repository";
 import { VirtualSessionService } from "@/src/application/virtual/session-service";
-import { drinkRecipes } from "@/src/domain/agriculture/experience";
+import { drinkRecipes, normalizePandanProgress } from "@/src/domain/agriculture/experience";
 import type { VirtualSession } from "@/src/domain/virtual/model";
 let db: DatabaseHandle;
+it("moves old ready ingredients to workbench without resetting partial progress", () => {
+  const base = {
+    id: "old",
+    progress: { pandan: 6 },
+    completed: [],
+    liquidIds: ["hainan-pandan-liquid", "hainan-coconut-milk"],
+    recipeIds: [],
+    flowVersions: { pandan: 1 },
+  };
+  const ready = normalizePandanProgress(base);
+  expect(ready.completed).toContain("pandan");
+  expect(ready.recipeIds).toEqual(["pandan-coconut"]);
+  expect(ready.liquidIds).toEqual(base.liquidIds);
+  const partial = normalizePandanProgress({
+    ...base,
+    progress: { pandan: 4 },
+    liquidIds: ["hainan-pandan-liquid"],
+  });
+  expect(partial.progress.pandan).toBe(4);
+  expect(partial.recipeIds).toEqual([]);
+});
 afterEach(() => db?.close());
 function setup() {
   db = createDatabase(":memory:");
@@ -25,9 +46,9 @@ function setup() {
     service.execute(s.id, action, { requestId: randomUUID(), expectedVersion: s.version, ...body });
   return { store, experience, repo, call };
 }
-it("grants ingredients at scenes 3/6 and recipe only at 7; rejects skips and isolates sessions", async () => {
+it("grants ingredients at scenes 3/6 and recipe at 6; rejects skips and isolates sessions", async () => {
   const { store, experience: e, repo, call } = setup();
-  for (let step = 0; step < 7; step++) {
+  for (let step = 0; step < 6; step++) {
     expect(() => store.advance(e.id, "pandan", step + 1)).toThrow(/顺序/);
     const value = store.advance(e.id, "pandan", step);
     expect(value.progress.pandan).toBe(step + 1);
@@ -38,9 +59,9 @@ it("grants ingredients at scenes 3/6 and recipe only at 7; rejects skips and iso
           ? ["hainan-pandan-liquid"]
           : ["hainan-pandan-liquid", "hainan-coconut-milk"],
     );
-    expect(value.recipeIds).toEqual(step < 6 ? [] : ["pandan-coconut"]);
+    expect(value.recipeIds).toEqual(step < 5 ? [] : ["pandan-coconut"]);
     expect(store.get(e.id)).toEqual(value);
-    if (step < 6)
+    if (step < 5)
       await expect(
         call(repo.create(randomUUID(), undefined, e.id), "load-recipe", {
           recipeId: "pandan-coconut",
@@ -56,7 +77,7 @@ it("grants ingredients at scenes 3/6 and recipe only at 7; rejects skips and iso
     }
   }
   const earned = store.get(e.id);
-  for (let step = 0; step < 7; step++) expect(store.advance(e.id, "pandan", step)).toEqual(earned);
+  for (let step = 0; step < 6; step++) expect(store.advance(e.id, "pandan", step)).toEqual(earned);
   expect(store.create().liquidIds).toEqual([]);
 });
 it("legacy placeholder cannot grant new completion; unrelated progress and raw snapshot remain intact", () => {
@@ -80,11 +101,11 @@ it("legacy placeholder cannot grant new completion; unrelated progress and raw s
   expect(
     db.sqlite.prepare("SELECT snapshot_json FROM experience_sessions WHERE id=?").get(e.id),
   ).toEqual({ snapshot_json: JSON.stringify(old) });
-  expect(store.advance(e.id, "pandan", 0).flowVersions?.pandan).toBe(1);
+  expect(store.advance(e.id, "pandan", 0).flowVersions?.pandan).toBe(2);
 });
 it("loads 120+120 into 300 ml, preserves confirmation/dedup/capacity and snapshots provenance", async () => {
   const { store, experience: e, repo, call } = setup();
-  for (let step = 0; step < 7; step++) store.advance(e.id, "pandan", step);
+  for (let step = 0; step < 6; step++) store.advance(e.id, "pandan", step);
   let s = repo.create(randomUUID(), "pandan", e.id);
   s = await call(s, "load-recipe", { recipeId: "pandan-coconut" });
   expect(s.draft.cupId).toBe("straight_300");

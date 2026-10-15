@@ -6,30 +6,17 @@ import { getCup } from "@/src/domain/virtual/model";
 export function PandanSprite({ name, ...props }: SVGProps<SVGImageElement> & { name: string }) {
   return <image href={`/art/agriculture/pandan/${name}.webp`} pointerEvents="none" {...props} />;
 }
-export function PandanKettle({
-  coconut = false,
-  tilted = false,
-}: {
-  coconut?: boolean;
-  tilted?: boolean;
-}) {
+export function PandanKettle({ tilted = false }: { coconut?: boolean; tilted?: boolean }) {
   return (
-    <g transform={`rotate(${tilted ? -24 : 0} ${PANDAN_SPOUT.x} ${PANDAN_SPOUT.y})`}>
+    <g
+      className="tea-kettle-tilt"
+      style={{
+        transform: `translate(${PANDAN_SPOUT.x}px, ${PANDAN_SPOUT.y}px) rotate(${tilted ? -24 : 0}deg) translate(${-PANDAN_SPOUT.x}px, ${-PANDAN_SPOUT.y}px)`,
+      }}
+    >
       <g transform="scale(1.35)">
         <TeaKettle />
       </g>
-      <ellipse
-        cx={8}
-        cy={-24}
-        rx={40}
-        ry={27}
-        fill={coconut ? "#fff5dc" : "#70a74d"}
-        stroke="#377c70"
-        strokeWidth={3}
-      />
-      <text x={8} y={-16} textAnchor="middle" fontSize={22} fill={coconut ? "#5b6550" : "white"}>
-        {coconut ? "椰奶" : "斑兰"}
-      </text>
     </g>
   );
 }
@@ -223,20 +210,37 @@ function PandanMixCup({
 }
 export function PandanSieve() {
   return (
-    <g data-layer="pandan-sieve" transform="translate(365 1150)">
+    <g data-layer="pandan-sieve">
+      <PandanSprite name="sieve" x={267} y={1068} width={320} height={160} />
+    </g>
+  );
+}
+
+export function PandanFilterStream({ spout }: { spout: { x: number; y: number } }) {
+  const d = `M${spout.x} ${spout.y}C${spout.x - 24} ${spout.y + 8} 365 ${spout.y + 45} 365 1130`;
+  return (
+    <g pointerEvents="none" data-layer="pandan-filter-stream">
+      <path d={d} fill="none" stroke="#709f4c" strokeWidth={9} strokeLinecap="round" />
+      <path d={d} fill="none" stroke="#dcebb3" strokeWidth={3} opacity={0.8} />
       <path
-        d="M-108 0Q-86 88 0 95Q86 88 108 0"
-        fill="#e6ebcf"
-        fillOpacity={0.9}
-        stroke="#437d70"
-        strokeWidth={6}
+        className="tea-stream-glints"
+        d={d}
+        fill="none"
+        stroke="#f5f9dc"
+        strokeWidth={2}
+        strokeDasharray="11 31 3 19"
       />
-      {[-60, -30, 0, 30, 60].map((x) => (
-        <path key={x} d={`M${x} -8L${x * 0.6} 72`} stroke="#9da887" strokeWidth={3} />
-      ))}
-      <path d="M-75 28Q0 48 75 28M-50 60Q0 76 50 60" fill="none" stroke="#9da887" strokeWidth={3} />
-      <ellipse rx={110} ry={25} fill="#dae6ba" fillOpacity={0.5} stroke="#3c7766" strokeWidth={7} />
-      <path d="M108 0h80" stroke="#3c7766" strokeWidth={14} strokeLinecap="round" />
+      <path d="M365 1198V1204" stroke="#a1bc68" strokeWidth={5} />
+      <g transform="translate(365 1130)">
+        <ellipse
+          className="tea-impact-ring"
+          rx={23}
+          ry={6}
+          fill="none"
+          stroke="#f4f5cf"
+          strokeWidth={2}
+        />
+      </g>
     </g>
   );
 }

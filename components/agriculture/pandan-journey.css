@@ -80,7 +80,6 @@
   right: 15%;
   text-align: center;
 }
-.pandan-finish,
 .pandan-status {
   position: absolute;
   left: 8%;
@@ -91,13 +90,6 @@
   gap: 8px;
   text-align: center;
 }
-.pandan-finish > div {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-.pandan-finish a,
-.pandan-finish button,
 .pandan-status button {
   min-height: 44px;
   border: 1px solid #538d78;
@@ -113,11 +105,6 @@
   font-size: max(12px, 3.1cqw);
   text-decoration: none;
   cursor: pointer;
-}
-.pandan-finish > a,
-.pandan-finish > button {
-  background: #1c7d70;
-  color: #fff9df;
 }
 .pandan-status {
   background: #fff8dc;
@@ -151,6 +138,191 @@
   text-decoration: underline;
 }
 
+.pandan-crack-focus { transform: translate(620px, 1410px); }
+.pandan-coconut-table-shadow { transition: opacity 220ms ease-out; }
+.pandan-crack-scene.is-opening .pandan-coconut-table-shadow { opacity: 0; }
+.pandan-coconut-highlight {
+  animation: pandan-coconut-glow 1800ms ease-in-out infinite;
+}
+@keyframes pandan-coconut-glow {
+  0%, 100% { filter: brightness(1.04) drop-shadow(0 0 5px #fff4b7); }
+  50% { filter: brightness(1.14) drop-shadow(0 0 12px #ffe58c); }
+}
+.pandan-crack-scene.is-opening .pandan-crack-focus {
+  pointer-events: none;
+  animation: pandan-crack-focus 4200ms ease-in-out both;
+}
+.pandan-crack-scene.is-opening .pandan-crack-pile {
+  animation: tea-tray-exit 750ms 500ms ease-in both;
+}
+.pandan-crack-scene.is-opening .pandan-crack-whole {
+  animation: pandan-whole-open 250ms 1050ms ease-out both;
+}
+.pandan-crack-halves { animation: pandan-halves-reveal 250ms 1050ms both; }
+.pandan-half-left { animation: pandan-half-left 850ms 1100ms cubic-bezier(.22, 1, .36, 1) both; }
+.pandan-half-right { animation: pandan-half-right 850ms 1100ms cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes pandan-crack-focus {
+  0% { transform: translate(620px, 1410px) scale(1); opacity: 1; }
+  21%, 46% { transform: translate(431px, 912px) scale(2.3); opacity: 1; }
+  60%, 100% { transform: translate(431px, 940px) scale(.8); opacity: 0; }
+}
+.pandan-milk-arrival {
+  animation: tea-tray-enter 650ms 2500ms cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes pandan-whole-open { to { opacity: 0; transform: scale(.94); } }
+@keyframes pandan-halves-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pandan-half-left {
+  from { transform: translate(0, 0) rotate(0); }
+  to { transform: translate(-65px, 8px) rotate(-18deg); }
+}
+@keyframes pandan-half-right {
+  from { transform: translate(0, 0) rotate(0); }
+  to { transform: translate(65px, 8px) rotate(18deg); }
+}
 .pandan-finish {
-  top: 87.5%;
+  position: absolute;
+  z-index: 5;
+  left: 8%;
+  right: 8%;
+  bottom: 1%;
+  animation: tea-finish-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Match tea's table/prop entrances; wrappers preserve drag coordinates. */
+.pandan-juice-scene.is-juicing .pandan-juice-equipment-entry {
+  animation: pandan-filter-equipment-exit 700ms 4400ms ease-in-out both;
+}
+.pandan-filter-cup-entry {
+  animation: tea-tray-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.pandan-filter-kettle-entry {
+  animation: pandan-equipment-enter 700ms 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Keep the pouring node mounted: straighten first, then settle at its table anchor. */
+.pandan-kettle-return {
+  pointer-events: none;
+  animation: pandan-kettle-return 1000ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.pandan-kettle-return .tea-kettle-tilt {
+  transition: transform 300ms ease-in-out;
+}
+@keyframes pandan-kettle-return {
+  0%, 28% { transform: translate(var(--drop-x), var(--drop-y)); }
+  100% { transform: translate(var(--rest-x), var(--rest-y)); }
+}
+.pandan-sieve-exit {
+  animation: pandan-sieve-exit 750ms 250ms cubic-bezier(.55, 0, .25, 1) both;
+}
+@keyframes pandan-sieve-exit {
+  from { transform: translateX(0); }
+  to { transform: translateX(-720px); }
+}
+@keyframes pandan-filter-equipment-exit {
+  to {
+    transform: translateX(950px);
+  }
+}
+.pandan-shrubs-enter {
+  animation: tea-table-enter 550ms 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.pandan-juice-equipment-entry {
+  animation: pandan-equipment-enter 650ms 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.pandan-juice-tray-entry {
+  animation: tea-tray-enter 650ms 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.pandan-leaves-feed {
+  animation: pandan-leaves-feed 950ms cubic-bezier(0.4, 0, 0.7, 1) both;
+}
+.pandan-empty-tray-exit {
+  animation: pandan-tray-exit 800ms 3400ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes pandan-equipment-enter {
+  from {
+    transform: translateX(950px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes pandan-leaves-feed {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(70px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(95px);
+    opacity: 0;
+  }
+}
+@keyframes pandan-tray-exit {
+  to {
+    transform: translateX(-700px);
+  }
+}
+.pandan-stage[data-scene="0"] .tea-harvest-tree.is-leaving,
+.pandan-stage[data-scene="0"] .tea-harvest-basket.is-leaving,
+.pandan-stage[data-scene="3"] .tea-harvest-tree.is-leaving,
+.pandan-stage[data-scene="3"] .tea-harvest-basket.is-leaving {
+  animation-delay: 700ms;
+}
+.pandan-stage[data-scene="3"] .tea-harvest-tree.is-leaving {
+  animation-name: pandan-palm-exit;
+}
+@keyframes pandan-palm-exit {
+  to { transform: translateX(-1100px); }
+}
+.pandan-coconut-landing {
+  pointer-events: none;
+  animation: pandan-coconut-land 650ms cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes pandan-coconut-land {
+  from { transform: translate(var(--drop-x), var(--drop-y)) rotate(0) scale(1); }
+  55% { transform: translate(530px, 1418px) rotate(20deg) scale(.87); }
+  78% { transform: translate(530px, 1405px) rotate(13deg) scale(.9); }
+  to { transform: translate(530px, 1412px) rotate(16deg) scale(.9); }
+}
+.pandan-tuft-landing {
+  pointer-events: none;
+  animation: pandan-tuft-land 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes pandan-tuft-land {
+  from {
+    transform: translate(var(--drop-x), var(--drop-y)) rotate(0) scale(1);
+  }
+  75% {
+    transform: translate(577.5px, 1457px) rotate(-67deg) scale(0.76);
+  }
+  to {
+    transform: translate(577.5px, 1450px) rotate(-62deg) scale(0.76);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pandan-coconut-highlight { animation: none; filter: brightness(1.12) drop-shadow(0 0 7px #ffe58c); }
+  .pandan-crack-scene.is-opening .pandan-crack-focus,
+  .pandan-crack-scene.is-opening .pandan-crack-pile,
+  .pandan-crack-scene.is-opening .pandan-crack-whole,
+  .pandan-crack-halves,
+  .pandan-milk-arrival,
+  .pandan-half-left,
+  .pandan-half-right,
+  .pandan-filter-cup-entry,
+  .pandan-filter-kettle-entry,
+  .pandan-kettle-return,
+  .pandan-sieve-exit,
+  .pandan-tuft-landing,
+  .pandan-coconut-landing,
+  .pandan-shrubs-enter,
+  .pandan-juice-equipment-entry,
+  .pandan-juice-tray-entry,
+  .pandan-page .tea-pack-table,
+  .pandan-page .tea-harvest-tree.is-leaving,
+  .pandan-page .tea-harvest-basket.is-leaving {
+    animation-duration: 1ms;
+    animation-delay: 0ms !important;
+  }
 }

@@ -1,0 +1,7 @@
+{
+  "tool": "built-in image_gen",
+  "reference": "dripper.webp",
+  "output": "grounds-bed.webp",
+  "prompt": "Production game sprite, a single coffee grounds bed viewed from slightly above, matching the attached teal ceramic dripper's polished hand-painted cartoon style and warm cel shading. ONLY the ground coffee surface, no cup, no dripper, no filter paper, no tools. A wide low oval disc of finely ground roasted coffee, width about four times height, almost level surface with gently rounded shallow mound in middle. Dark muted warm coffee brown, fine small crumb speckles, subtle soft highlights, no orange rocks or large lumps. Clearly visible top surface, matching the elliptical perspective of the reference cup opening. Clean silhouette with slightly irregular fine-grain edge, no thick external shadow, true transparent background, centered with ample margins. This will be inset inside existing filter paper, so make a flat shallow bed, NOT a tall side-view heap. No text.",
+  "packaging": "Trim transparent margins, resize to 640px width, WebP quality 93; preserve alpha."
+}

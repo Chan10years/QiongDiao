@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -19,7 +23,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": [
+        "./*"
+      ]
     }
   },
   "include": [
@@ -30,7 +36,47 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts",
     ".next-e2e/types/**/*.ts",
-    ".next-e2e/dev/types/**/*.ts"
+    ".next-e2e/dev/types/**/*.ts",
+    ".next-e2e-3200-25396/types/**/*.ts",
+    ".next-e2e-3200-25396/dev/types/**/*.ts",
+    ".next-e2e-3200-33156/types/**/*.ts",
+    ".next-e2e-3200-33156/dev/types/**/*.ts",
+    ".next-e2e-3200-24864/types/**/*.ts",
+    ".next-e2e-3200-24864/dev/types/**/*.ts",
+    ".next-e2e-3187-35064/types/**/*.ts",
+    ".next-e2e-3187-35064/dev/types/**/*.ts",
+    ".next-e2e-3188-39388/types/**/*.ts",
+    ".next-e2e-3188-39388/dev/types/**/*.ts",
+    ".next-e2e-3196-37592/types/**/*.ts",
+    ".next-e2e-3196-37592/dev/types/**/*.ts",
+    ".next-e2e-3189-2024/types/**/*.ts",
+    ".next-e2e-3189-2024/dev/types/**/*.ts",
+    ".next-e2e-3199-35380/types/**/*.ts",
+    ".next-e2e-3199-35380/dev/types/**/*.ts",
+    ".next-e2e-3191-39368/types/**/*.ts",
+    ".next-e2e-3191-39368/dev/types/**/*.ts",
+    ".next-e2e-3192-39244/types/**/*.ts",
+    ".next-e2e-3192-39244/dev/types/**/*.ts",
+    ".next-e2e-3193-27376/types/**/*.ts",
+    ".next-e2e-3193-27376/dev/types/**/*.ts",
+    ".next-e2e-3193-24340/types/**/*.ts",
+    ".next-e2e-3193-24340/dev/types/**/*.ts",
+    ".next-e2e-3193-39256/types/**/*.ts",
+    ".next-e2e-3193-39256/dev/types/**/*.ts",
+    ".next-e2e-3187-41684/types/**/*.ts",
+    ".next-e2e-3187-41684/dev/types/**/*.ts",
+    ".next-coffee-v2/types/**/*.ts",
+    ".next-coffee-v2/dev/types/**/*.ts",
+    ".next-e2e-3000-46288/types/**/*.ts",
+    ".next-e2e-3000-46288/dev/types/**/*.ts",
+    ".next-e2e-3000-49196/types/**/*.ts",
+    ".next-e2e-3000-49196/dev/types/**/*.ts",
+    ".next-e2e-43187-35380/types/**/*.ts",
+    ".next-e2e-43187-35380/dev/types/**/*.ts",
+    ".next-e2e-4310-41416/types/**/*.ts",
+    ".next-e2e-4310-41416/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules"
+  ]
 }

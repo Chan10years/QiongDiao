@@ -13,6 +13,7 @@ export const COFFEE_ART = {
   "bean-green": `${art}/coffee/cartoon/bean-green.webp`,
   "bean-roasted": `${art}/coffee/cartoon/bean-roasted.webp`,
   grounds: `${art}/coffee/cartoon/grounds.webp`,
+  "grounds-bed": `${art}/coffee/cartoon/grounds-bed.webp`,
   grinder: `${art}/coffee/cartoon/grinder.webp`,
   dripper: `${art}/coffee/cartoon/dripper.webp`,
   cup: `${art}/tea/cup.png`,

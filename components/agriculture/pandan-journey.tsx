@@ -3,16 +3,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
 import type { FarmExperience } from "@/src/domain/agriculture/presets";
 import { getExperience, advanceExperience } from "./experience-client";
-import { CircleLink, useCircleNavigation } from "./circle-transition";
+import { CircleLink, useCircleNavigation, useCircleSceneAction } from "./circle-transition";
 import { TeaBird, TeaPerch, TeaSpeechFrame } from "./tea-art";
 import { PandanScene } from "./pandan-scene";
-import { RecipeReference } from "../virtual/recipe-reference";
-import { drinkRecipes } from "@/src/domain/agriculture/experience";
 import "./tea-journey.css";
 import "./pandan-journey.css";
 
 export function PandanJourney({ preset }: { preset: FarmExperience }) {
   const navigate = useCircleNavigation();
+  const transitionScene = useCircleSceneAction();
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
   const [done, setDone] = useState(false);
@@ -27,7 +26,7 @@ export function PandanJourney({ preset }: { preset: FarmExperience }) {
     getExperience()
       .then((value) => {
         if (!mounted.current) return;
-        setIndex(Math.min(value.progress.pandan ?? 0, 6));
+        setIndex(Math.min(value.progress.pandan ?? 0, 5));
         setDone(value.completed.includes("pandan"));
         setReady(true);
         sessionStorage.setItem("farm:v1:recent", "pandan");
@@ -48,7 +47,7 @@ export function PandanJourney({ preset }: { preset: FarmExperience }) {
       try {
         await advanceExperience("pandan", index, signal);
         if (signal?.aborted || !mounted.current) return;
-        if ([2, 5, 6].includes(index)) setDone(true);
+        if ([2, 5].includes(index)) setDone(true);
         else {
           setIndex(index + 1);
           setSpeaking(true);
@@ -64,7 +63,7 @@ export function PandanJourney({ preset }: { preset: FarmExperience }) {
     [index],
   );
   const step = preset.steps[index];
-  const final = done && index === 6;
+  const final = done && index === 5;
   const title = done
     ? index === 2
       ? "斑兰原液已解锁"
@@ -86,7 +85,7 @@ export function PandanJourney({ preset }: { preset: FarmExperience }) {
           <div>
             <h1>{title}</h1>
             <span>
-              {index < 3 ? "屯昌 · 林下香料园" : index < 6 ? "椰肉的醇香" : "饮料预设 · 参考配比"}
+              {index < 3 ? "屯昌 · 林下香料园" : index < 6 ? "椰肉的醇香" : "饮料预设 · 斑兰椰奶"}
             </span>
           </div>
         </header>
@@ -143,49 +142,62 @@ export function PandanJourney({ preset }: { preset: FarmExperience }) {
           </span>
         )}
         {done && (
-          <div className="pandan-finish" data-testid="pandan-finish">
+          <nav
+            className="tea-finish pandan-finish"
+            data-testid="pandan-finish"
+            aria-label="体验完成"
+          >
+            <CircleLink className="tea-finish-secondary" href="/">
+              <ArrowLeft aria-hidden="true" />
+              返回地图
+            </CircleLink>
             {final ? (
-              <CircleLink href="/mix?preset=pandan&recipe=pandan-coconut">
-                使用这份配方 <ArrowRight size={18} />
+              <CircleLink
+                className="tea-finish-primary"
+                href="/mix?preset=pandan&recipe=pandan-coconut"
+              >
+                去调饮 <ArrowRight size={18} />
               </CircleLink>
             ) : (
               <button
+                className="tea-finish-primary"
                 onClick={() => {
-                  setDone(false);
-                  setIndex(index + 1);
-                  setSpeaking(true);
+                  const nextScene = () => {
+                    setDone(false);
+                    setIndex(index + 1);
+                    setSpeaking(true);
+                  };
+                  if (index === 2) transitionScene(nextScene);
+                  else nextScene();
                 }}
               >
                 继续制作{index === 2 ? "椰奶" : "斑兰椰奶"}
                 <ArrowRight size={18} />
               </button>
             )}
-            <div>
-              <CircleLink href="/">返回地图</CircleLink>
-              {!final && <CircleLink href="/mix">使用已解锁原料</CircleLink>}
-              {final && (
-                <button
-                  onClick={() => {
-                    setIndex(0);
-                    setDone(false);
-                    setError("");
-                    setReplay(replay + 1);
-                    setSpeaking(true);
-                  }}
-                >
-                  <RotateCcw size={15} />
-                  重新体验
-                </button>
-              )}
-            </div>
-          </div>
+            {!final && (
+              <CircleLink className="tea-finish-restart" href="/mix">
+                使用已解锁原料
+              </CircleLink>
+            )}
+            {final && (
+              <button
+                className="tea-finish-restart"
+                onClick={() => {
+                  setIndex(0);
+                  setDone(false);
+                  setError("");
+                  setReplay(replay + 1);
+                  setSpeaking(true);
+                }}
+              >
+                <RotateCcw size={15} />
+                重新体验
+              </button>
+            )}
+          </nav>
         )}
       </div>
-      {index === 6 && (
-        <div className="pandan-reference">
-          <RecipeReference recipe={drinkRecipes.find((recipe) => recipe.id === preset.recipeId)} />
-        </div>
-      )}
     </main>
   );
 }

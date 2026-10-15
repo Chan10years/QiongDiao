@@ -30,7 +30,21 @@ export function normalizeOriginProgress(value: ExperienceSession): ExperienceSes
 }
 /** The old recipe was a locked placeholder, never a seven-scene completion. */
 export function normalizePandanProgress(value: ExperienceSession): ExperienceSession {
-  if (value.flowVersions?.pandan === 1) return value;
+  if (value.flowVersions?.pandan === 2) return value;
+  if (value.flowVersions?.pandan === 1) {
+    // Existing ingredient progress survives moving the final mixing step to the workbench.
+    const ready = (value.progress.pandan ?? 0) >= 6;
+    return {
+      ...value,
+      progress:
+        "pandan" in value.progress
+          ? { ...value.progress, pandan: Math.min(value.progress.pandan, 6) }
+          : value.progress,
+      completed: ready ? [...new Set([...value.completed, "pandan"])] : value.completed,
+      recipeIds: ready ? [...new Set([...value.recipeIds, "pandan-coconut"])] : value.recipeIds,
+      flowVersions: { ...value.flowVersions, pandan: 2 },
+    };
+  }
   return {
     ...value,
     progress: "pandan" in value.progress ? { ...value.progress, pandan: 0 } : value.progress,
@@ -39,7 +53,7 @@ export function normalizePandanProgress(value: ExperienceSession): ExperienceSes
       (id) => !["hainan-pandan-liquid", "hainan-coconut-milk"].includes(id),
     ),
     recipeIds: value.recipeIds.filter((id) => id !== "pandan-coconut"),
-    flowVersions: { ...value.flowVersions, pandan: 1 },
+    flowVersions: { ...value.flowVersions, pandan: 2 },
   };
 }
 export interface DrinkRecipe {
