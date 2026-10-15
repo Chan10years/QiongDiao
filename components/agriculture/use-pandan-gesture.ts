@@ -81,7 +81,7 @@ export function usePandanGesture(
       () => {
         void callback.current(controller.signal);
       },
-      index === 1 ? PANDAN_JUICE_MS : index === 4 ? 4200 : index === 0 || index === 3 ? 1600 : index === 2 ? 1100 : 450,
+      index === 1 || index === 5 ? PANDAN_JUICE_MS : index === 4 ? 4200 : index === 0 || index === 3 ? 1600 : index === 2 ? 1100 : 450,
     );
     return () => {
       clearTimeout(timer);

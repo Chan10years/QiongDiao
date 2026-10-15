@@ -7,6 +7,7 @@ import { CircleLink, useCircleNavigation, useCircleSceneAction } from "./circle-
 import { TeaBird, TeaPerch, TeaSpeechFrame } from "./tea-art";
 import { PandanScene } from "./pandan-scene";
 import "./tea-journey.css";
+import "./farm-finish.css";
 import "./pandan-journey.css";
 
 export function PandanJourney({ preset }: { preset: FarmExperience }) {
@@ -143,7 +144,7 @@ export function PandanJourney({ preset }: { preset: FarmExperience }) {
         )}
         {done && (
           <nav
-            className="tea-finish pandan-finish"
+            className="tea-finish farm-finish pandan-finish"
             data-testid="pandan-finish"
             aria-label="体验完成"
           >

@@ -72,9 +72,7 @@
     ".next-e2e-3000-49196/types/**/*.ts",
     ".next-e2e-3000-49196/dev/types/**/*.ts",
     ".next-e2e-43187-35380/types/**/*.ts",
-    ".next-e2e-43187-35380/dev/types/**/*.ts",
-    ".next-e2e-4310-41416/types/**/*.ts",
-    ".next-e2e-4310-41416/dev/types/**/*.ts"
+    ".next-e2e-43187-35380/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

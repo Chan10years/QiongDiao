@@ -310,14 +310,20 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
       visual={
         <section className="mix-preview" aria-label="配比预览">
           {session.recipeId === "pandan-coconut" && (
-            <p className="pandan-mix-guide" role="status" data-testid="pandan-mix-guide">
+            <div className="pandan-mix-guide" role="status" data-testid="pandan-mix-guide">
+              <div className="pandan-guide-heading"><span>斑兰椰奶</span><span>1 : 1</span></div>
+              <p className="pandan-guide-status">
               {injection
                 ? "正在注入，稍等片刻…"
                 : started
                   ? `接着确认注入${nextIngredientName ?? "剩余原料"}，完成这一杯。`
                   : "先确认注入斑兰原液，再加入椰奶。"}
-              <span>参考配比：斑兰原液 120 ml ＋ 椰奶 120 ml，可在下方调整用量。</span>
-            </p>
+              </p>
+              <div className="pandan-guide-steps">
+                <div className={!started ? "is-current" : "is-done"}><span className="pandan-guide-number">1</span><span>斑兰原液</span><strong>120 <small>ml</small></strong></div>
+                <div className={started ? "is-current" : ""}><span className="pandan-guide-number">2</span><span>椰奶</span><strong>120 <small>ml</small></strong></div>
+              </div>
+            </div>
           )}
           <CupTransition
             injectionSpace

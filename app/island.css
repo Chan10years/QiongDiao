@@ -669,18 +669,31 @@
   flex-shrink: 0;
   width: min(90%, 440px);
   margin: 8px auto;
-  padding: 10px 16px;
+  padding: 12px 14px;
   border: 1px solid #78b9a9;
   border-radius: 18px;
-  background: #fffbeded;
+  background: #fffbed;
+  box-shadow: 0 3px 0 #24776b1a;
   color: #215f59;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
+  box-sizing: border-box;
+  text-align: left;
 }
-.pandan-mix-guide span {
-  display: block;
-  margin-top: 4px;
-  font-size: 12px;
+.pandan-guide-heading { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.pandan-guide-heading > span:last-child { font-size: 11px; padding: 1px 9px; border-radius: 99px; background: #e1ead3; color: #527344; }
+.pandan-mix-guide .pandan-guide-status { margin: 4px 0 10px; font-size: 12px; font-weight: 500; color: #52756c; }
+.pandan-guide-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pandan-guide-steps > div { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 2px 6px; padding: 8px 9px; border-radius: 12px; background: #eeeede; border: 1px solid #d9dfc9; }
+.pandan-guide-steps > .is-current { background: #e5f0dd; border-color: #80a877; }
+.pandan-guide-steps > .is-done { background: #e3efeb; border-color: #9fc8b9; }
+.pandan-guide-number { grid-row: span 2; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #d6dfc6; font-size: 11px; font-weight: 700; }
+.is-current > .pandan-guide-number { background: #23766a; color: #fffbed; }
+.pandan-guide-steps strong { grid-column: 2; font-size: 16px; line-height: 1.2; }
+.pandan-guide-steps small { font-size: 10px; font-weight: 500; }
+@media (max-width: 380px) {
+  .pandan-mix-guide { padding: 10px 12px; }
+  .pandan-guide-steps > div { padding: 7px; }
 }
 .cup-selector {
   display: grid;

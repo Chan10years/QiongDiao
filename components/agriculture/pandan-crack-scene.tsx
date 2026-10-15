@@ -20,7 +20,6 @@ export function PandanCrackScene({ gesture: g, action }: { gesture: PandanGestur
           <g transform="translate(310 1190) scale(2.25)"><MaterialDish /></g>
           <ellipse cx={310} cy={1310} rx={174} ry={30} fill="url(#pandan-coconut-contact)" />
           <PandanSprite name="coconut-pile" x={140} y={1070} width={340} height={260} />
-          <g transform="translate(310 1190) scale(2.25)"><MaterialDish front /></g>
         </g>
       </g>
       <g className="pandan-juice-tray-entry">

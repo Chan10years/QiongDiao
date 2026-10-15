@@ -205,8 +205,10 @@ test("six scenes: touch/mouse, ingredient unlocks, leaf handoff, workbench mixin
   await scene(page, 5);
   await expect(page.locator('[data-layer="pandan-milk-machine"]')).toHaveAttribute("transform", milkTransform!);
   await snapshot(page, "pandan-06-milk");
-  await drag(page, [235, 1400], [472, 905]);
-  await expect(page.getByRole("heading", { name: "椰奶已解锁" })).toBeVisible();
+  await expect(page.locator('[data-layer="pandan-juice-cup"]')).toBeVisible();
+  await drag(page, [350, 1400], [526.6, 771]);
+  await expect(page.locator('[data-layer="pandan-juice-stream"]')).toBeVisible();
+  await expect(page.getByRole("heading", { name: "椰奶已解锁" })).toBeVisible({ timeout: 10000 });
   expect((await saved(page)).liquidIds).toEqual(["hainan-pandan-liquid", "hainan-coconut-milk"]);
   const earned = await saved(page);
   expect(earned.recipeIds).toEqual(["pandan-coconut"]);
@@ -294,7 +296,7 @@ test("360px keyboard/reduced motion: retry saving, resume next scene, interrupt 
     await page.keyboard.press("Enter");
     if (i < 5) await scene(page, i + 1);
   }
-  await expect(page.getByRole("heading", { name: "椰奶已解锁" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "椰奶已解锁" })).toBeVisible({ timeout: 10000 });
   await page.getByRole("link", { name: /去调饮/ }).click();
   await expect(page.getByTestId("pandan-mix-guide")).toBeVisible({ timeout: 20000 });
   await snapshot(page, "pandan-workbench-360");

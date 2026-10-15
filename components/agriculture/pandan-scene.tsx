@@ -10,7 +10,6 @@ import {
 import { PANDAN_LAYOUT, PANDAN_SPOUT, PANDAN_FILTER_KETTLE_SCALE } from "./pandan-layout";
 import { TeaTableSetting } from "./tea-table-setting";
 import { PandanJuiceScene } from "./pandan-juice-scene";
-import { PandanMilkMachine, PandanMilkDish } from "./pandan-milk-art";
 import { PandanCrackScene } from "./pandan-crack-scene";
 
 export function PandanScene({
@@ -27,7 +26,6 @@ export function PandanScene({
   const svg = useRef<SVGSVGElement>(null);
   const g = usePandanGesture(index, svg, onComplete, completed);
   const harvest = index === 0 || index === 3;
-  const processing = index === 5;
   const pour = index === 2 || index === 6;
   const coconut = (index >= 3 && index <= 5) || (index === 6 && g.active === 1);
   const position = g.position;
@@ -54,6 +52,7 @@ export function PandanScene({
     >
       {!harvest && <TeaTableSetting entering={index === 1 || index === 4} staggerShrubs />}
       {index === 1 && <PandanJuiceScene gesture={g} action={action} />}
+      {index === 5 && <PandanJuiceScene gesture={g} action={action} coconut completed={completed} />}
       {index === 4 && <PandanCrackScene gesture={g} action={action} />}
       {harvest && (
         <>
@@ -84,7 +83,7 @@ export function PandanScene({
                 />
                 <ellipse cx={533} cy={1493} rx={132} ry={19} fill="url(#coconut-basket-contact)" />
               </g>
-              <image href="/art/agriculture/pandan/coconut-basket.webp" x={365} y={1255} width={330} height={297} />
+              <image href="/art/agriculture/pandan/coconut-basket-outlined.webp" x={365} y={1293.5} width={330} height={220} />
             </g>
           )}
           {/* Enlarge the whole palm, including its attached fruit, in front of the rear basket. */}
@@ -125,18 +124,30 @@ export function PandanScene({
           </g>}
         </>
       )}
-      {processing && !g.accepted && (
-        <PandanMilkMachine />
+      {index === 2 && (
+        <g className="pandan-filter-kettle-entry" pointerEvents="none">
+          <defs>
+            <radialGradient id="pandan-kettle-contact">
+              <stop offset="0" stopColor="#70401c" stopOpacity=".65" />
+              <stop offset=".65" stopColor="#825023" stopOpacity=".45" />
+              <stop offset="1" stopColor="#98602b" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="pandan-kettle-cast" x1="0" y1="0" x2=".7" y2="1">
+              <stop stopColor="#875025" stopOpacity=".38" />
+              <stop offset=".7" stopColor="#a4672c" stopOpacity=".23" />
+              <stop offset="1" stopColor="#ac7434" stopOpacity="0" />
+            </linearGradient>
+            <filter id="pandan-kettle-shadow-edge" x="-10%" y="-30%" width="120%" height="160%">
+              <feGaussianBlur stdDeviation="2" />
+            </filter>
+          </defs>
+          <g className={`pandan-kettle-shadow${g.accepted ? " is-resting" : g.holding ? " is-lifted" : ""}`}>
+            {/* Match the sprite's opaque base (about y=1298), not its padded image bounds. */}
+            <path d="M566 1272 Q657 1255 753 1277 C784 1285 820 1303 830 1317 C837 1334 776 1344 712 1335 C655 1328 603 1307 566 1290Z" fill="url(#pandan-kettle-cast)" filter="url(#pandan-kettle-shadow-edge)" />
+            <ellipse cx={666} cy={1293} rx={106} ry={14} fill="url(#pandan-kettle-contact)" />
+          </g>
+        </g>
       )}
-      {processing && g.accepted && (
-        <>
-          <PandanCup ml={240} coconutMl={index === 5 ? 240 : 0} />
-          <text x={365} y={1510} textAnchor="middle" fontSize={32} fill="#1f6c62">
-            {index === 5 ? "椰奶已备好" : "打浆结果"}
-          </text>
-        </>
-      )}
-      {g.pouring && index === 2 && <PandanFilterStream spout={spout} />}
       {g.pouring && index !== 2 && (
         <g pointerEvents="none" data-layer="pandan-stream">
           <path
@@ -157,7 +168,7 @@ export function PandanScene({
           </text>
         </g>
       )}
-      {(!g.accepted || harvest || index === 2) && index !== 1 && index !== 4 && (
+      {(!g.accepted || harvest || index === 2) && index !== 1 && index !== 4 && index !== 5 && (
         <g
           className={
             harvest && g.accepted
@@ -207,7 +218,6 @@ export function PandanScene({
                 height={index === 0 ? 350 : 100}
               />
             )}
-            {processing && <PandanMilkDish />}
             {pour && (
               <g transform={`scale(${kettleScale})`}>
                 <PandanKettle coconut={coconut} tilted={g.pouring} />
@@ -240,6 +250,9 @@ export function PandanScene({
           {index === 2 && (
             <g className={g.accepted ? "pandan-sieve-exit" : undefined} pointerEvents="none">
               <PandanSieve />
+              {/* Pour onto the visible mesh; only the near rim occludes the stream. */}
+              {g.pouring && <PandanFilterStream spout={spout} />}
+              {g.pouring && <PandanSieve front />}
             </g>
           )}
         </g>
@@ -247,8 +260,9 @@ export function PandanScene({
       {index === 3 && g.accepted && (
         <g className="tea-harvest-basket is-leaving" pointerEvents="none">
           {/* The original basket front occludes the same coconut as it settles inside. */}
-          <defs><clipPath id="coconut-basket-front"><path d="M365 1390 Q530 1455 695 1390 V1552 H365Z" /></clipPath></defs>
-          <image href="/art/agriculture/pandan/coconut-basket.webp" x={365} y={1255} width={330} height={297} clipPath="url(#coconut-basket-front)" />
+          {/* Follow the inner lip of this exact sprite, including its raised side edges. */}
+          <defs><clipPath id="coconut-basket-front"><path d="M372 1370 C392 1399 452 1412 530 1412 C608 1412 668 1399 688 1370 L695 1514 H365 V1370Z" /></clipPath></defs>
+          <image href="/art/agriculture/pandan/coconut-basket-outlined.webp" x={365} y={1293.5} width={330} height={220} clipPath="url(#coconut-basket-front)" />
         </g>
       )}
       {index === 0 && (
@@ -288,7 +302,7 @@ export function PandanScene({
           />
         </g>
       )}
-      {!g.accepted && !g.holding && !pour && index !== 0 && index !== 3 && index !== 4 && index !== 1 && (
+      {!g.accepted && !g.holding && !pour && index !== 0 && index !== 3 && index !== 4 && index !== 1 && index !== 5 && (
         <ellipse
           pointerEvents="none"
           cx={PANDAN_LAYOUT[index].target.x}

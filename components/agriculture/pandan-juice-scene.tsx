@@ -13,14 +13,18 @@ function ChoppedLeaves() {
 export function PandanJuiceScene({
   gesture: g,
   action,
+  coconut = false,
+  completed = false,
 }: {
   gesture: PandanGesture;
   action: string;
+  coconut?: boolean;
+  completed?: boolean;
 }) {
   const [elapsed, setElapsed] = useState(0);
   const clip = useId();
   useEffect(() => {
-    if (!g.accepted) return;
+    if (!g.accepted || completed) return;
     const start = performance.now();
     let frame = 0;
     const tick = (now: number) => {
@@ -29,34 +33,34 @@ export function PandanJuiceScene({
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [g.accepted]);
+  }, [g.accepted, completed]);
   // The same clock drives the outlet and cup level, matching the lychee juice sequence.
-  const progress = Math.max(0, Math.min(1, (elapsed - 1100) / 2800));
-  const flowing = elapsed >= 1100 && elapsed < 4200;
+  const progress = completed ? 1 : Math.max(0, Math.min(1, (elapsed - 1100) / 2800));
+  const flowing = !completed && elapsed >= 1100 && elapsed < 4200;
   const opacity = Math.max(0, Math.min(1, (elapsed - 1100) / 160, (4200 - elapsed) / 300));
   const { machine, spout, cup, tray, hopper } = PANDAN_JUICE_LAYOUT;
   const machineTransform = `translate(${machine.x} ${machine.y}) scale(${machine.scale})`;
   return (
     <g
-      className={g.accepted ? "pandan-juice-scene is-juicing" : "pandan-juice-scene"}
+      className={`pandan-juice-scene${g.accepted ? " is-juicing" : ""}${coconut ? " pandan-milk-scene" : ""}`}
       data-testid="pandan-juice-scene"
       data-progress={progress.toFixed(3)}
     >
       <g className="pandan-juice-equipment-entry">
-        <g transform={machineTransform} data-layer="pandan-juice-machine">
+        <g transform={machineTransform} data-layer={coconut ? "pandan-milk-machine" : "pandan-juice-machine"}>
           <LycheeJuicer />
         </g>
         <g
           transform={`translate(${cup.x - 365 * cup.scale} ${cup.rimY - 1190 * cup.scale}) scale(${cup.scale})`}
           data-layer="pandan-juice-cup"
         >
-          <PandanCup ml={progress * 240} pouring={flowing} />
+          <PandanCup ml={progress * 240} coconutMl={coconut ? progress * 240 : 0} pouring={flowing} />
         </g>
         {flowing && (
           <path
             data-layer="pandan-juice-stream"
             d={`M${spout.x - 3} ${spout.y}h6l-1 ${cup.rimY - spout.y + 3}h-4Z`}
-            fill="#90bb61"
+            fill={coconut ? "#fff6df" : "#90bb61"}
             opacity={opacity}
           />
         )}
@@ -76,7 +80,7 @@ export function PandanJuiceScene({
             <g clipPath={`url(#${clip})`} pointerEvents="none">
               <g transform={`translate(${hopper.x} ${hopper.y}) scale(.8)`}>
                 <g className="pandan-leaves-feed">
-                  <ChoppedLeaves />
+                  {coconut ? <PandanSprite name="flesh" x={-155} y={-155} width={310} height={210} /> : <ChoppedLeaves />}
                 </g>
               </g>
             </g>
@@ -86,7 +90,7 @@ export function PandanJuiceScene({
           </>
         )}
       </g>
-      <g className={g.accepted ? "pandan-empty-tray-exit" : "pandan-juice-tray-entry"}>
+      <g className={g.accepted && !coconut ? "pandan-empty-tray-exit" : "pandan-juice-tray-entry"}>
         <g
           transform={`translate(${tray.x} ${tray.y}) scale(${tray.scale})`}
           data-layer="pandan-juice-tray"
@@ -107,7 +111,7 @@ export function PandanJuiceScene({
             {...g.handlers}
           >
             <rect x={-180} y={-100} width={360} height={220} fill="transparent" />
-            <ChoppedLeaves />
+            {coconut ? <PandanSprite name="flesh" x={-155} y={-120} width={310} height={210} /> : <ChoppedLeaves />}
           </g>
         </g>
       )}

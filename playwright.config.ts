@@ -40,6 +40,8 @@ export default defineConfig({
     },
   ],
   webServer: {
+    // Migration, seed and a fresh Next cache can exceed one minute on Windows.
+    timeout: 120000,
     command: `node --import tsx scripts/db-migrate.ts && node --import tsx scripts/db-seed.ts && node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port ${port}`,
     url: baseURL,
     reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === "true",

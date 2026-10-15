@@ -187,10 +187,17 @@
   bottom: 1%;
   animation: tea-finish-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+.tea-page .farm-finish.pandan-finish { top: auto; bottom: 1%; }
 
 /* Match tea's table/prop entrances; wrappers preserve drag coordinates. */
 .pandan-juice-scene.is-juicing .pandan-juice-equipment-entry {
   animation: pandan-filter-equipment-exit 700ms 4400ms ease-in-out both;
+}
+/* The crack transition already brings these props in; keep the filled milk cup on the table. */
+.pandan-milk-scene .pandan-juice-equipment-entry,
+.pandan-milk-scene .pandan-juice-tray-entry,
+.pandan-milk-scene.is-juicing .pandan-juice-equipment-entry {
+  animation: none;
 }
 .pandan-filter-cup-entry {
   animation: tea-tray-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -203,6 +210,9 @@
   pointer-events: none;
   animation: pandan-kettle-return 1000ms cubic-bezier(.22, 1, .36, 1) both;
 }
+.pandan-kettle-shadow { opacity: 1; transition: opacity 250ms ease; }
+.pandan-kettle-shadow.is-lifted { opacity: .12; }
+.pandan-kettle-shadow.is-resting { transition: opacity 700ms 280ms ease; }
 .pandan-kettle-return .tea-kettle-tilt {
   transition: transform 300ms ease-in-out;
 }

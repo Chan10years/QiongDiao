@@ -208,10 +208,12 @@ function PandanMixCup({
     </g>
   );
 }
-export function PandanSieve() {
+export function PandanSieve({ front = false }: { front?: boolean }) {
+  const id = useId();
   return (
-    <g data-layer="pandan-sieve">
-      <PandanSprite name="sieve" x={267} y={1068} width={320} height={160} />
+    <g data-layer={front ? "pandan-sieve-front" : "pandan-sieve"}>
+      {front && <defs><clipPath id={id}><rect x={267} y={1152} width={320} height={46} /></clipPath></defs>}
+      <PandanSprite name="sieve" x={267} y={1068} width={320} height={160} clipPath={front ? `url(#${id})` : undefined} />
     </g>
   );
 }
@@ -230,8 +232,9 @@ export function PandanFilterStream({ spout }: { spout: { x: number; y: number } 
         strokeWidth={2}
         strokeDasharray="11 31 3 19"
       />
-      <path d="M365 1198V1204" stroke="#a1bc68" strokeWidth={5} />
+      <path d="M365 1198V1220" stroke="#a1bc68" strokeWidth={4} strokeLinecap="round" />
       <g transform="translate(365 1130)">
+        <ellipse rx={25} ry={7} fill="#8cb759" fillOpacity={.7} />
         <ellipse
           className="tea-impact-ring"
           rx={23}

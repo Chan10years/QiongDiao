@@ -26,7 +26,7 @@ export const PANDAN_LAYOUT = [
   // Palm and attached fruit share the foreground scale; the smaller basket sits farther back.
   { start: { x: 318, y: 850 }, target: { x: 530, y: 1400 }, radius: { x: 110, y: 75 } },
   { start: { x: 430, y: 1230 }, target: { x: 430, y: 1230 }, radius: { x: 140, y: 140 } },
-  { start: { x: 235, y: 1400 }, target: { x: 472, y: 905 }, radius: { x: 110, y: 85 } },
+  { start: PANDAN_JUICE_LAYOUT.leaves, target: PANDAN_JUICE_LAYOUT.hopper, radius: { x: 110, y: 85 } },
   { start: { x: 660, y: 1270 }, target: { x: 470, y: 1137 }, radius: { x: 55, y: 65 } },
 ] as const;
 export const pandanHit = (point: PandanPoint, index: number) => {
