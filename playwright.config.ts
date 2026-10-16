@@ -39,7 +39,7 @@ export default defineConfig({
     command: `"${process.execPath}" --import tsx scripts/e2e-server.ts`,
     url: baseURL,
     reuseExistingServer: false,
-    timeout: 180000,
+    timeout: 600000,
     env: {
       APP_BASE_URL: baseURL,
       E2E_RUNTIME_DIRECTORY: runtimeDirectory,
