@@ -25,7 +25,8 @@
   min-height: 0;
 }
 .farm-story-layout .tea-landscape,
-.farm-story-layout .coffee-stage {
+.farm-story-layout .coffee-stage,
+.farm-story-layout .pandan-stage {
   touch-action: pan-y pinch-zoom;
 }
 .farm-story-layout .tea-page.tea-page--illustrated .tea-speech {

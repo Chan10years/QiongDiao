@@ -1,0 +1,16 @@
+/* Filter only enabled SVG objects; never animate their transforms or table shadows. */
+.farm-story-layout svg [role="button"][tabindex="0"] {
+  filter: drop-shadow(0 0 1.5px #fff4a5) drop-shadow(0 0 4px #ffe795);
+  transition: filter 180ms ease;
+}
+.farm-story-layout svg [role="button"][tabindex="0"]:is(:hover, :focus-visible) {
+  filter: drop-shadow(0 0 2px #fff9d6) drop-shadow(0 0 7px #ffe795);
+}
+.farm-story-layout svg [role="button"][tabindex="-1"] {
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .farm-story-layout svg [role="button"] {
+    transition: none;
+  }
+}

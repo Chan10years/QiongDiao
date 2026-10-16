@@ -415,14 +415,7 @@
 .coffee-pick-bean {
   cursor: pointer;
 }
-.coffee-pick-bean[data-holding="false"] {
-  animation: coffee-bean-glow 1.8s ease-in-out infinite;
-}
-@keyframes coffee-bean-glow {
-  50% {
-    filter: drop-shadow(0 0 8px #fff4a5);
-  }
-}
+
 .coffee-roast-scene[data-accepted="true"] .coffee-roast-table-exit {
   animation: tea-tray-exit 750ms 500ms ease-in both;
 }

@@ -5,6 +5,7 @@ import type { FarmExperience } from "@/src/domain/agriculture/presets";
 import { getExperience, advanceExperience } from "./experience-client";
 import { CircleLink, useCircleNavigation, useCircleSceneAction } from "./circle-transition";
 import { TeaBird, TeaPerch, TeaSpeechFrame } from "./tea-art";
+import { FarmReadingLink, FarmStoryLayout } from "./farm-reading";
 import { PandanScene } from "./pandan-scene";
 import "./tea-journey.css";
 import "./farm-finish.css";
@@ -73,132 +74,135 @@ export function PandanJourney({ preset }: { preset: FarmExperience }) {
         : "斑兰椰奶已完成"
     : step.title;
   return (
-    <main className="tea-world pandan-world" aria-label="斑兰椰奶互动体验">
-      <div
-        className="tea-page tea-page--illustrated pandan-page"
-        data-scene={index}
-        data-completed={done}
-      >
-        <header className="tea-header pandan-header">
-          <button aria-label="返回地图" onClick={() => navigate("/")}>
-            <ArrowLeft />
-          </button>
-          <div>
-            <h1>{title}</h1>
-            <span>
-              {index < 3 ? "屯昌 · 林下香料园" : index < 6 ? "椰肉的醇香" : "饮料预设 · 斑兰椰奶"}
-            </span>
-          </div>
-        </header>
-        <section className="tea-story-space" aria-label="农事与文化">
-          <div className="tea-perch" aria-hidden="true">
-            <TeaPerch />
-          </div>
-          <button
-            className="tea-bird"
-            aria-label="小鸟讲解"
-            aria-expanded={speaking}
-            onClick={() => setSpeaking(!speaking)}
-          >
-            <TeaBird />
-          </button>
-          {speaking && (
-            <div className="tea-speech" id="pandan-speech">
-              <TeaSpeechFrame />
-              <button aria-label="关闭讲解" onClick={() => setSpeaking(false)}>
-                <X />
-              </button>
-              <p>{step.culture}</p>
+    <FarmStoryLayout preset={preset} index={index}>
+      <main className="tea-world pandan-world" aria-label="斑兰椰奶互动体验">
+        <div
+          className="tea-page tea-page--illustrated pandan-page"
+          data-scene={index}
+          data-completed={done}
+        >
+          <header className="tea-header pandan-header">
+            <button aria-label="返回地图" onClick={() => navigate("/")}>
+              <ArrowLeft />
+            </button>
+            <div>
+              <h1>{title}</h1>
+              <span>
+                {index < 3 ? "屯昌 · 林下香料园" : index < 6 ? "椰肉的醇香" : "饮料预设 · 斑兰椰奶"}
+              </span>
+            </div>
+          </header>
+          <section className="tea-story-space" aria-label="农事与文化">
+            <div className="tea-perch" aria-hidden="true">
+              <TeaPerch />
+            </div>
+            <button
+              className="tea-bird"
+              aria-label="小鸟讲解"
+              aria-expanded={speaking}
+              onClick={() => setSpeaking(!speaking)}
+            >
+              <TeaBird />
+            </button>
+            {speaking && (
+              <div className="tea-speech" id="pandan-speech">
+                <TeaSpeechFrame />
+                <button aria-label="关闭讲解" onClick={() => setSpeaking(false)}>
+                  <X />
+                </button>
+                <p>{step.culture}</p>
+                <FarmReadingLink />
+              </div>
+            )}
+          </section>
+          <p id="pandan-key-help" className="pandan-key-help">
+            键盘：回车或空格操作物件；倒水时按住，松开停止，Escape 取消。
+          </p>
+          {ready ? (
+            <PandanScene
+              key={`${index}:${replay}`}
+              index={index}
+              action={step.action}
+              completed={final}
+              onComplete={advance}
+            />
+          ) : (
+            <div className="pandan-loading" role="status">
+              {error || "正在走进香料园…"}
+              {error && <button onClick={() => window.location.reload()}>重新载入</button>}
             </div>
           )}
-        </section>
-        <p id="pandan-key-help" className="pandan-key-help">
-          键盘：回车或空格操作物件；倒水时按住，松开停止，Escape 取消。
-        </p>
-        {ready ? (
-          <PandanScene
-            key={`${index}:${replay}`}
-            index={index}
-            action={step.action}
-            completed={final}
-            onComplete={advance}
-          />
-        ) : (
-          <div className="pandan-loading" role="status">
-            {error || "正在走进香料园…"}
-            {error && <button onClick={() => window.location.reload()}>重新载入</button>}
-          </div>
-        )}
-        {error && ready && (
-          <div className="pandan-status" role="alert">
-            <p>{error}</p>
-            <button disabled={saving} onClick={() => void advance()}>
-              重试保存进度
-            </button>
-          </div>
-        )}
-        {saving && (
-          <span className="pandan-saving" role="status">
-            正在保存…
-          </span>
-        )}
-        {done && (
-          <nav
-            className="tea-finish farm-finish pandan-finish"
-            data-testid="pandan-finish"
-            aria-label="体验完成"
-          >
-            <CircleLink className="tea-finish-secondary" href="/">
-              <ArrowLeft aria-hidden="true" />
-              返回地图
-            </CircleLink>
-            {final ? (
-              <CircleLink
-                className="tea-finish-primary"
-                href="/mix?preset=pandan&recipe=pandan-coconut"
-              >
-                去调饮 <ArrowRight size={18} />
+          {error && ready && (
+            <div className="pandan-status" role="alert">
+              <p>{error}</p>
+              <button disabled={saving} onClick={() => void advance()}>
+                重试保存进度
+              </button>
+            </div>
+          )}
+          {saving && (
+            <span className="pandan-saving" role="status">
+              正在保存…
+            </span>
+          )}
+          {done && (
+            <nav
+              className="tea-finish farm-finish pandan-finish"
+              data-testid="pandan-finish"
+              aria-label="体验完成"
+            >
+              <CircleLink className="tea-finish-secondary" href="/">
+                <ArrowLeft aria-hidden="true" />
+                返回地图
               </CircleLink>
-            ) : (
-              <button
-                className="tea-finish-primary"
-                onClick={() => {
-                  const nextScene = () => {
+              {final ? (
+                <CircleLink
+                  className="tea-finish-primary"
+                  href="/mix?preset=pandan&recipe=pandan-coconut"
+                >
+                  去调饮 <ArrowRight size={18} />
+                </CircleLink>
+              ) : (
+                <button
+                  className="tea-finish-primary"
+                  onClick={() => {
+                    const nextScene = () => {
+                      setDone(false);
+                      setIndex(index + 1);
+                      setSpeaking(true);
+                    };
+                    if (index === 2) transitionScene(nextScene);
+                    else nextScene();
+                  }}
+                >
+                  继续制作{index === 2 ? "椰奶" : "斑兰椰奶"}
+                  <ArrowRight size={18} />
+                </button>
+              )}
+              {!final && (
+                <CircleLink className="tea-finish-restart" href="/mix">
+                  使用已解锁原料
+                </CircleLink>
+              )}
+              {final && (
+                <button
+                  className="tea-finish-restart"
+                  onClick={() => {
+                    setIndex(0);
                     setDone(false);
-                    setIndex(index + 1);
+                    setError("");
+                    setReplay(replay + 1);
                     setSpeaking(true);
-                  };
-                  if (index === 2) transitionScene(nextScene);
-                  else nextScene();
-                }}
-              >
-                继续制作{index === 2 ? "椰奶" : "斑兰椰奶"}
-                <ArrowRight size={18} />
-              </button>
-            )}
-            {!final && (
-              <CircleLink className="tea-finish-restart" href="/mix">
-                使用已解锁原料
-              </CircleLink>
-            )}
-            {final && (
-              <button
-                className="tea-finish-restart"
-                onClick={() => {
-                  setIndex(0);
-                  setDone(false);
-                  setError("");
-                  setReplay(replay + 1);
-                  setSpeaking(true);
-                }}
-              >
-                <RotateCcw size={15} />
-                重新体验
-              </button>
-            )}
-          </nav>
-        )}
-      </div>
-    </main>
+                  }}
+                >
+                  <RotateCcw size={15} />
+                  重新体验
+                </button>
+              )}
+            </nav>
+          )}
+        </div>
+      </main>
+    </FarmStoryLayout>
   );
 }

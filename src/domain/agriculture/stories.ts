@@ -1,4 +1,5 @@
-export type StoryOrigin = "tea" | "lychee" | "coffee";
+import { farmPresets } from "./presets";
+export type StoryOrigin = "tea" | "lychee" | "coffee" | "pandan";
 
 export interface FarmStory {
   title: string;
@@ -10,6 +11,7 @@ export interface FarmStory {
 }
 
 export const storySources: Record<StoryOrigin, { title: string; url: string }[]> = {
+  pandan: farmPresets.find((preset) => preset.id === "pandan")!.sources,
   tea: [
     {
       title: "中国热科院 · 鹧鸪茶，甘冽清爽味醇香",
@@ -31,7 +33,83 @@ export const storySources: Record<StoryOrigin, { title: string; url: string }[]>
 };
 
 // Reading content is separate from progress and interaction data: revisiting an essay cannot advance a scene.
-export const farmStories: Record<StoryOrigin, readonly [FarmStory, FarmStory, FarmStory]> = {
+export const farmStories: {
+  [K in StoryOrigin]: K extends "pandan"
+    ? readonly [FarmStory, FarmStory, FarmStory, FarmStory, FarmStory, FarmStory]
+    : readonly [FarmStory, FarmStory, FarmStory];
+} = {
+  pandan: [
+    {
+      title: "林下一丛香叶",
+      intro: "从香料园出发，认识斑兰椰奶里绿色的那一半。",
+      farming: ["斑兰叶是林下种植的香料作物。采下的叶片需要整理、清洗和剪碎，才能进入打浆环节。"],
+      culture: [
+        "从种植到调饮，同一片叶子串起了农园和餐桌。这里先认识原料的样子，再看它如何变成杯中的颜色与香气。",
+      ],
+      image: "/art/agriculture/pandan/plant.webp",
+      caption: "香气的起点，是一片叶",
+    },
+    {
+      title: "把叶香留在水里",
+      intro: "切碎、加水、打浆，让叶片进入下一种形态。",
+      farming: [
+        "处理好的斑兰叶加水打浆，形成带有叶片纤维的汁液。打浆与过滤是两个步骤，眼前的绿色汁液还需要继续处理。",
+      ],
+      culture: [
+        "一杯饮料的风味并不只来自最后的混合。回看清洗、剪碎与打浆这些动作，也能看见原料背后的加工过程。",
+      ],
+      image: "/art/agriculture/pandan/chopped-leaves.webp",
+      caption: "叶片变小，香气进入液体",
+    },
+    {
+      title: "一滤之后的清香",
+      intro: "留下原液，把叶片纤维分离出来。",
+      farming: [
+        "打浆后的汁液经过滤网，去除叶片纤维，得到斑兰原液。调饮时应使用适合饮品的原液，斑兰糖浆与浓缩香精不能直接当作同一份原料。",
+      ],
+      culture: [
+        "读懂一杯饮料，也是在辨认它的原料。叶片、原液与糖浆有不同的形态和用途；看清这些差别，才能理解调饮台上的选择。",
+      ],
+      image: "/art/agriculture/pandan/sieve.webp",
+      caption: "从叶片到原液，看见加工的分工",
+    },
+    {
+      title: "椰壳里的两种原料",
+      intro: "椰子水与椰奶，都与椰子有关，却来自不同的部分。",
+      farming: [
+        "椰壳里原有的透明液体是椰子水。这里要制作的椰奶，来自成熟椰子的白色椰肉，采收只是后续加工的起点。",
+      ],
+      culture: [
+        "认识海南风物，可以从一颗椰子开始。此处把目光从树上的果实移向果实内部，沿着椰肉这条线，继续寻找杯中醇香的来处。",
+      ],
+      image: "/art/agriculture/pandan/coconut.webp",
+      caption: "先认识椰肉，再认识椰奶",
+    },
+    {
+      title: "打开果实的另一面",
+      intro: "从完整椰子，到可以加工的白色椰肉。",
+      farming: [
+        "打开椰壳，取出白色椰肉，清洗后切成小块。这一幕展示原料形态的变化，下一幕再把椰肉加工成椰奶。",
+      ],
+      culture: [
+        "原料离开树梢，并不会立刻变成饮品。开壳、取肉与整理，把农园里的收获接到了桌面的加工环节；这些中间步骤，也是食物故事的一部分。",
+      ],
+      image: "/art/agriculture/pandan/flesh.webp",
+      caption: "壳里取出的白色，是椰奶的起点",
+    },
+    {
+      title: "两份原料，一杯新味",
+      intro: "椰肉变成椰奶，再到调饮台与斑兰原液相遇。",
+      farming: [
+        "椰肉加水打浆，再过滤去除纤维，得到椰奶。完成后，两份原料会在调饮台分别加入；页面的参考用量为斑兰原液与椰奶各 120 ml。",
+      ],
+      culture: [
+        "斑兰椰奶把香料叶与椰肉放进同一杯饮品。回顾六幕，可以看见两条原料路径分别完成，再在调饮时汇合。这是本体验的现代调饮组合。",
+      ],
+      image: "/art/agriculture/pandan/coconut-half.webp",
+      caption: "叶香与椰香，在调饮台相遇",
+    },
+  ],
   tea: [
     {
       title: "山野的一片叶",

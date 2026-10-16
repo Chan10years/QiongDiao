@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 import {
   CoffeeBeans,
   CoffeeScatteredBeans,
@@ -10,28 +10,9 @@ import { COFFEE_LAYOUT } from "./coffee-layout";
 import type { CoffeeGesture } from "./use-coffee-gesture";
 
 export function CoffeeRoast({ gesture: g }: { gesture: CoffeeGesture }) {
-  const glow = useId();
   const tray = COFFEE_LAYOUT.roast.tray;
   return (
     <g className="coffee-roast-scene" data-phase={g.phase} data-accepted={g.accepted}>
-      <defs>
-        <filter
-          id={glow}
-          x="-40%"
-          y="-40%"
-          width="180%"
-          height="180%"
-          colorInterpolationFilters="sRGB"
-        >
-          <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="expanded" />
-          <feFlood floodColor="#fff4a5" result="glow" />
-          <feComposite in="glow" in2="expanded" operator="in" result="edge" />
-          <feMerge>
-            <feMergeNode in="edge" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
       <g className="coffee-roaster-entry">
         <g className="coffee-roaster-exit">
           <g
@@ -79,7 +60,7 @@ export function CoffeeRoast({ gesture: g }: { gesture: CoffeeGesture }) {
             {...g.handlers}
           >
             <ellipse rx={49} ry={44} fill="transparent" pointerEvents="all" />
-            <g filter={`url(#${glow})`}>
+            <g>
               <CoffeeSprite name="bean-single-green" x={-40} y={-34} width={80} height={68} />
             </g>
           </g>

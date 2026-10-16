@@ -374,7 +374,6 @@ export function TeaJourney({
                         {...handlers(i)}
                       >
                         <g
-                          filter={!leaf.detached ? "url(#tea-leaf-edge)" : undefined}
                           transform={
                             leaf.detached
                               ? "rotate(-15)"

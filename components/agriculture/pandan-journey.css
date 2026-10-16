@@ -141,13 +141,6 @@
 .pandan-crack-focus { transform: translate(620px, 1410px); }
 .pandan-coconut-table-shadow { transition: opacity 220ms ease-out; }
 .pandan-crack-scene.is-opening .pandan-coconut-table-shadow { opacity: 0; }
-.pandan-coconut-highlight {
-  animation: pandan-coconut-glow 1800ms ease-in-out infinite;
-}
-@keyframes pandan-coconut-glow {
-  0%, 100% { filter: brightness(1.04) drop-shadow(0 0 5px #fff4b7); }
-  50% { filter: brightness(1.14) drop-shadow(0 0 12px #ffe58c); }
-}
 .pandan-crack-scene.is-opening .pandan-crack-focus {
   pointer-events: none;
   animation: pandan-crack-focus 4200ms ease-in-out both;
@@ -312,7 +305,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pandan-coconut-highlight { animation: none; filter: brightness(1.12) drop-shadow(0 0 7px #ffe58c); }
   .pandan-crack-scene.is-opening .pandan-crack-focus,
   .pandan-crack-scene.is-opening .pandan-crack-pile,
   .pandan-crack-scene.is-opening .pandan-crack-whole,

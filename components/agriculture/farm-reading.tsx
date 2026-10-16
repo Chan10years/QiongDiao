@@ -5,6 +5,7 @@ import { Sprout, Sun } from "lucide-react";
 import { farmStories, storySources, type StoryOrigin } from "@/src/domain/agriculture/stories";
 import type { FarmExperience } from "@/src/domain/agriculture/presets";
 import "./farm-reading.css";
+import "./farm-interaction.css";
 
 const ReadingContext = createContext<(() => void) | null>(null);
 
@@ -66,7 +67,7 @@ export function FarmStoryLayout({
         event.touches.length === 1 &&
         event.target instanceof Element &&
         !!event.target.closest(
-          ".tea-pickable, .tea-kettle, .coffee-object, .origin-object:not(.origin-peel)",
+          ".tea-pickable, .tea-kettle, .coffee-object, .origin-object:not(.origin-peel), .pandan-object",
         );
       if (dragging && event.cancelable) event.preventDefault();
     };
