@@ -24,7 +24,13 @@ import { PortionControl } from "./portion-control";
 import type { ScreenProps } from "./session-client";
 
 export function Workbench({
-  session, execute, busy, run, conflictSession, onAdoptServer, onRefreshConflict,
+  session,
+  execute,
+  busy,
+  run,
+  conflictSession,
+  onAdoptServer,
+  onRefreshConflict,
 }: ScreenProps) {
   const [draft, setDraft] = useState<DraftInput>({
     cupId: session.draft.cupId,
@@ -40,9 +46,9 @@ export function Workbench({
   const [saveError, setSaveError] = useState("");
   const [localConflict, setConflict] = useState(false);
   const conflict = localConflict || conflictSession !== undefined;
-  const displayedSaveError = saveError || (conflictSession !== undefined
-    ? "其他页面已更新此配方，本地草稿已保留，请选择恢复方式。"
-    : "");
+  const displayedSaveError =
+    saveError ||
+    (conflictSession !== undefined ? "其他页面已更新此配方，本地草稿已保留，请选择恢复方式。" : "");
   const conflictRef = useRef(false);
   const [localRecovery, setLocalRecovery] = useState<VirtualSession>();
   const recoverySession = conflictSession ?? localRecovery;
@@ -108,8 +114,11 @@ export function Workbench({
         } catch (error) {
           setStatus("保存失败");
           setSaveError(error instanceof Error ? error.message : "保存失败，请重试。");
-          if (error instanceof Error && "code" in error &&
-              ["VERSION_CONFLICT", "PROPOSAL_STALE"].includes(String(error.code))) {
+          if (
+            error instanceof Error &&
+            "code" in error &&
+            ["VERSION_CONFLICT", "PROPOSAL_STALE"].includes(String(error.code))
+          ) {
             conflictRef.current = true;
             setConflict(true);
             if ("latestSession" in error && error.latestSession)
@@ -361,17 +370,32 @@ export function Workbench({
         <section className="mix-preview" aria-label="配比预览">
           {session.recipeId === "pandan-coconut" && (
             <div className="pandan-mix-guide" role="status" data-testid="pandan-mix-guide">
-              <div className="pandan-guide-heading"><span>斑兰椰奶</span><span>1 : 1</span></div>
+              <div className="pandan-guide-heading">
+                <span>斑兰椰奶</span>
+                <span>1 : 1</span>
+              </div>
               <p className="pandan-guide-status">
-              {injection
-                ? "正在注入，稍等片刻…"
-                : started
-                  ? `接着确认注入${nextIngredientName ?? "剩余原料"}，完成这一杯。`
-                  : "先确认注入斑兰原液，再加入椰奶。"}
+                {injection
+                  ? "正在注入，稍等片刻…"
+                  : started
+                    ? `接着确认注入${nextIngredientName ?? "剩余原料"}，完成这一杯。`
+                    : "先确认注入斑兰原液，再加入椰奶。"}
               </p>
               <div className="pandan-guide-steps">
-                <div className={!started ? "is-current" : "is-done"}><span className="pandan-guide-number">1</span><span>斑兰原液</span><strong>120 <small>ml</small></strong></div>
-                <div className={started ? "is-current" : ""}><span className="pandan-guide-number">2</span><span>椰奶</span><strong>120 <small>ml</small></strong></div>
+                <div className={!started ? "is-current" : "is-done"}>
+                  <span className="pandan-guide-number">1</span>
+                  <span>斑兰原液</span>
+                  <strong>
+                    120 <small>ml</small>
+                  </strong>
+                </div>
+                <div className={started ? "is-current" : ""}>
+                  <span className="pandan-guide-number">2</span>
+                  <span>椰奶</span>
+                  <strong>
+                    120 <small>ml</small>
+                  </strong>
+                </div>
               </div>
             </div>
           )}
@@ -463,33 +487,78 @@ export function Workbench({
             <p>{displayedSaveError}</p>
             {conflict ? (
               <>
-                <p>本地草稿已保留：{draft.portions.map((p) => `${session.materials.find((m) => m.id === p.materialId)?.name ?? p.materialId} ${p.amountMl} ml`).join("、")}。</p>
+                <p>
+                  本地草稿已保留：
+                  {draft.portions
+                    .map(
+                      (p) =>
+                        `${session.materials.find((m) => m.id === p.materialId)?.name ?? p.materialId} ${p.amountMl} ml`,
+                    )
+                    .join("、")}
+                  。
+                </p>
                 {!recoverySession && onRefreshConflict && (
-                  <button disabled={busy} onClick={() => run(onRefreshConflict)}>重新获取服务器内容</button>
+                  <button disabled={busy} onClick={() => run(onRefreshConflict)}>
+                    重新获取服务器内容
+                  </button>
                 )}
                 {recoverySession && (
                   <>
-                    <p>服务器当前饮品：{recoverySession.materials.map((m) => `${m.name} ${recoverySession.draft.portions.find((p) => p.materialId === m.id)?.amountMl ?? 0} ml`).join("、")}。</p>
-                    {draft.portions.filter((p) => !recoverySession.materials.some((m) => m.id === p.materialId)).map((p) => (
-                      <p key={p.materialId}>{session.materials.find((m) => m.id === p.materialId)?.name ?? p.materialId} {p.amountMl} ml 已被服务器移除，重新应用时不会重新加入。</p>
-                    ))}
-                    <p>{recoverySession.state === "WORKBENCH"
-                      ? "重新应用仅修改仍在服务器中的同 ID 饮品用量及本地改过的杯型；新饮品和未修改的项目保留服务器内容。"
-                      : "服务器已离开调饮台，请采用服务器内容；当前草稿仍保留在这里供核对。"}</p>
+                    <p>
+                      服务器当前饮品：
+                      {recoverySession.materials
+                        .map(
+                          (m) =>
+                            `${m.name} ${recoverySession.draft.portions.find((p) => p.materialId === m.id)?.amountMl ?? 0} ml`,
+                        )
+                        .join("、")}
+                      。
+                    </p>
+                    {draft.portions
+                      .filter((p) => !recoverySession.materials.some((m) => m.id === p.materialId))
+                      .map((p) => (
+                        <p key={p.materialId}>
+                          {session.materials.find((m) => m.id === p.materialId)?.name ??
+                            p.materialId}{" "}
+                          {p.amountMl} ml 已被服务器移除，重新应用时不会重新加入。
+                        </p>
+                      ))}
+                    <p>
+                      {recoverySession.state === "WORKBENCH"
+                        ? "重新应用仅修改仍在服务器中的同 ID 饮品用量及本地改过的杯型；新饮品和未修改的项目保留服务器内容。"
+                        : "服务器已离开调饮台，请采用服务器内容；当前草稿仍保留在这里供核对。"}
+                    </p>
                   </>
                 )}
                 <button
-                  disabled={busy || !recoverySession || recoverySession.state !== "WORKBENCH" || !onAdoptServer}
+                  disabled={
+                    busy ||
+                    !recoverySession ||
+                    recoverySession.state !== "WORKBENCH" ||
+                    !onAdoptServer
+                  }
                   onClick={() => {
-                    if (!recoverySession || recoverySession.state !== "WORKBENCH" || !onAdoptServer) return;
+                    if (!recoverySession || recoverySession.state !== "WORKBENCH" || !onAdoptServer)
+                      return;
                     const latest = recoverySession;
                     const next: DraftInput = {
-                      cupId: draft.cupId !== baseDraft.current.cupId ? draft.cupId : latest.draft.cupId,
-                      preferences: JSON.stringify(draft.preferences) !== JSON.stringify(baseDraft.current.preferences) ? draft.preferences : latest.draft.preferences,
+                      cupId:
+                        draft.cupId !== baseDraft.current.cupId ? draft.cupId : latest.draft.cupId,
+                      preferences:
+                        JSON.stringify(draft.preferences) !==
+                        JSON.stringify(baseDraft.current.preferences)
+                          ? draft.preferences
+                          : latest.draft.preferences,
                       portions: latest.draft.portions.map((serverPortion) => {
-                        const edited = draft.portions.find((p) => p.materialId === serverPortion.materialId);
-                        const original = baseDraft.current.portions.find((p) => p.materialId === serverPortion.materialId);
-                        return edited && original && edited.amountMl !== original.amountMl ? edited : serverPortion;
+                        const edited = draft.portions.find(
+                          (p) => p.materialId === serverPortion.materialId,
+                        );
+                        const original = baseDraft.current.portions.find(
+                          (p) => p.materialId === serverPortion.materialId,
+                        );
+                        return edited && original && edited.amountMl !== original.amountMl
+                          ? edited
+                          : serverPortion;
                       }),
                     };
                     // Commit the new materials and matching draft in the same React event.

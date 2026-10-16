@@ -238,4 +238,3 @@ it("failed draft flush stops the AI chain before enrichment and preserves the lo
   expect(screen.getByRole("button", { name: /高杯/ })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("button", { name: "重试保存" })).toBeEnabled();
 });
-
