@@ -2,8 +2,12 @@ import { z } from "zod";
 import type { IngredientCategory } from "@/src/domain/ingredient";
 import type { SafetyDecision } from "@/src/safety/types";
 import type { PresetId } from "@/src/domain/agriculture/presets";
+import type { LegacyPreparation, LegacyTasteFeedback } from "./legacy-snapshot";
 
 export const FLOW_VERSION = "hainan_virtual_v1" as const;
+export const MAX_CAPTURED_DRINKS = 50;
+export const MAX_CATALOG_DRINKS = 5;
+export const MAX_MATERIALS = MAX_CAPTURED_DRINKS + MAX_CATALOG_DRINKS;
 export const cups = [
   { id: "straight_300", name: "直身杯", capacityMl: 300, height: 230, width: 142, version: 1 },
   { id: "tall_400", name: "高杯", capacityMl: 400, height: 260, width: 126, version: 1 },
@@ -33,7 +37,7 @@ export const PreferencesSchema = z
 export const DraftInputSchema = z
   .object({
     cupId: CupIdSchema,
-    portions: z.array(PortionSchema).max(55),
+    portions: z.array(PortionSchema).max(MAX_MATERIALS),
     preferences: PreferencesSchema,
   })
   .strict();
@@ -52,15 +56,7 @@ export const portionUnit = (portion: Portion) => {
 // Playback and the actual making guide use the same selected-liquid order.
 export const preparationPortions = (portions: Portion[]) =>
   portions.filter((portion) => portion.amountMl > 0);
-export const PreparationSchema = z.enum(["raw", "dry", "ready"]);
-export type State =
-  | "SCAN"
-  | "CONFIRM"
-  | "LOCAL_SELECTION"
-  | "WORKBENCH"
-  | "RESULT"
-  | "TASTE_FEEDBACK"
-  | "TASTE_PROPOSAL";
+export type State = "SCAN" | "CONFIRM" | "LOCAL_SELECTION" | "WORKBENCH" | "RESULT";
 export interface Attributes {
   color: string | null;
   opacity: number | null;
@@ -76,7 +72,8 @@ export interface Drink {
   source: "captured" | "manual" | "hainan_catalog";
   catalogId: string | null;
   liquid: boolean | null;
-  preparation?: z.infer<typeof PreparationSchema>;
+  /** Historical solid preparation metadata; not used by current liquid commands. */
+  preparation?: LegacyPreparation;
   preparationNote?: string;
   alcohol: boolean | null;
   abv: number | null;
@@ -126,24 +123,6 @@ export interface MixResult extends Estimate {
   source: Draft["source"];
   engineVersion: string;
 }
-export const DeltasSchema = z
-  .object({
-    sweetness: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
-    acidity: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
-    body: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
-    alcoholIntensity: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
-  })
-  .strict();
-export interface TasteFeedback {
-  id: string;
-  resultId: string;
-  recipeId: string;
-  tasted: true;
-  consistency: "same" | "changed" | "uncertain";
-  deltas: z.infer<typeof DeltasSchema>;
-  notes: string;
-  satisfied: boolean;
-}
 export interface Proposal {
   id: string;
   baseDraftVersion: number;
@@ -174,8 +153,9 @@ export interface VirtualSession {
   draft: Draft;
   result: MixResult | null;
   proposal: Proposal | null;
-  feedback: TasteFeedback | null;
-  feedbackHistory: TasteFeedback[];
+  /** Retained in the response contract for reading historical snapshots. */
+  feedback: LegacyTasteFeedback | null;
+  feedbackHistory: LegacyTasteFeedback[];
   imageId: string | null;
 }
 export class VirtualError extends Error {

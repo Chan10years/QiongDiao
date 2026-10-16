@@ -1,13 +1,13 @@
 import { drinkRecipes, type DrinkRecipe } from "@/src/domain/agriculture/experience";
 import { randomUUID } from "node:crypto";
-import { z } from "zod";
 import { recommendDrinks, drinkCatalog } from "@/src/domain/virtual/catalog";
 import { estimateMix, validatePortions } from "@/src/domain/virtual/estimate";
+import { applyEstimatedAttributes, needsAttributes } from "@/src/domain/virtual/attributes";
 import {
   portionAmount,
-  DraftInputSchema,
   getCup,
   unknownAttributes,
+  MAX_CAPTURED_DRINKS,
   VirtualError,
   type CatalogDrink,
   type Drink,
@@ -18,51 +18,9 @@ import {
 import type { VirtualProvider, ProposalOutput } from "@/src/providers/virtual-provider";
 import type { VirtualRepository } from "@/src/repositories/virtual-repository";
 
-const meta = { requestId: z.string().uuid(), expectedVersion: z.number().int().min(0) };
-const base = z.object(meta).strict();
-const answer = z
-  .object({
-    id: z.string().uuid(),
-    liquid: z.boolean().optional(),
-    alcohol: z.boolean().optional(),
-    abv: z.number().min(0).max(100).optional(),
-  })
-  .strict();
-const commands = {
-  manual: base,
-  "estimate-attributes": base,
-  "add-drink": base.extend({
-    name: z.string().trim().min(1).max(120),
-    liquid: z.literal(true),
-    alcohol: z.boolean(),
-    abv: z.number().min(0).max(100).nullable(),
-    energy: z.boolean().default(false),
-  }),
-  ingredients: base.extend({
-    snapshotId: z.string().uuid(),
-    retainedItemIds: z.array(z.string().uuid()).max(50),
-    edits: z
-      .array(z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120) }).strict())
-      .max(50),
-    answers: z.array(answer).max(50),
-  }),
-  "material-selection": base.extend({
-    recommendationSetId: z.string().uuid(),
-    selectedCatalogIds: z.array(z.string()).max(5),
-  }),
-  "load-recipe": base.extend({ recipeId: z.string(), replaceDraft: z.boolean().default(false) }),
-  "mix-draft": base.extend(DraftInputSchema.shape),
-  "mix-proposals": base.extend({ draftVersion: z.number().int() }),
-  simulations: base.extend({
-    draftVersion: z.number().int(),
-    proposalId: z.string().uuid().optional(),
-    acknowledgedWarningIds: z.array(z.string()).default([]),
-  }),
-  navigate: base.extend({
-    target: z.enum(["SCAN", "CONFIRM", "LOCAL_SELECTION", "WORKBENCH", "RESULT"]),
-  }),
-} as const;
-export type VirtualAction = keyof typeof commands;
+import { VirtualCommandSchemas as commands, type VirtualAction } from "./commands";
+export type { VirtualAction } from "./commands";
+
 function requireState(s: VirtualSession, ...states: State[]) {
   if (!states.includes(s.state))
     throw new VirtualError("INVALID_STATE", "当前步骤不能执行此操作。", 409);
@@ -139,7 +97,7 @@ export class VirtualSessionService {
     private recipes: readonly DrinkRecipe[] = drinkRecipes,
   ) {}
   async execute(id: string, action: string, body: unknown) {
-    if (!(action in commands)) throw new VirtualError("NOT_FOUND", "没有此操作。", 404);
+    if (!Object.hasOwn(commands, action)) throw new VirtualError("NOT_FOUND", "没有此操作。", 404);
     const input = commands[action as VirtualAction].parse(body);
     return this.repository.mutate(
       id,
@@ -169,14 +127,7 @@ export class VirtualSessionService {
         switch (action as VirtualAction) {
           case "estimate-attributes": {
             requireState(s, "WORKBENCH");
-            const missing = s.materials.filter(
-              (item) =>
-                item.source !== "hainan_catalog" &&
-                (item.attributes.color === null ||
-                  item.attributes.opacity === null ||
-                  item.attributes.flavors === null) &&
-                !item.attributes.provenance?.startsWith("ai-attributes:"),
-            );
+            const missing = s.materials.filter(needsAttributes);
             if (!missing.length) break;
             const appearance = await this.provider.estimateAttributes(missing);
             const estimates = new Map(appearance.items.map((item) => [item.materialId, item]));
@@ -185,11 +136,7 @@ export class VirtualSessionService {
               for (const item of list) {
                 const estimate = estimates.get(item.id);
                 if (!estimate) continue;
-                item.attributes.color ??= estimate.color?.toLowerCase() ?? null;
-                item.attributes.opacity ??= estimate.opacity;
-                item.attributes.flavors ??= estimate.flavors;
-                item.attributes.provenance = `ai-attributes:${estimate.basis}`;
-                item.attributes.version++;
+                applyEstimatedAttributes(item.attributes, estimate);
               }
             break;
           }
@@ -200,8 +147,12 @@ export class VirtualSessionService {
           case "add-drink": {
             requireState(s, "CONFIRM");
             const p = commands["add-drink"].parse(input);
-            if (s.candidates.length >= 50)
-              throw new VirtualError("INVALID_REQUEST", "最多保留 50 项饮品。", 400);
+            if (s.candidates.length >= MAX_CAPTURED_DRINKS)
+              throw new VirtualError(
+                "INVALID_REQUEST",
+                `最多保留 ${MAX_CAPTURED_DRINKS} 项饮品。`,
+                400,
+              );
             s.candidates.push({
               id: randomUUID(),
               name: p.name,
@@ -447,6 +398,7 @@ export class VirtualSessionService {
         }
         return s;
       },
+      { ai: action === "estimate-attributes" || action === "mix-proposals" },
     );
   }
   private validateProposal(s: VirtualSession, p: ProposalOutput | Proposal) {

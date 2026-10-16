@@ -7,7 +7,7 @@ import sharp from "sharp";
 import { createSession } from "@/src/application/create-session";
 import { savePreferences } from "@/src/application/save-preferences";
 import { createSessionUnitOfWork } from "@/src/application/unit-of-work";
-import { createImageRouteHandlers } from "@/app/api/sessions/[sessionId]/images/route";
+import { createImageRouteHandlers } from "@/src/infrastructure/http/handlers/legacy/images";
 import { LocalImageStore } from "@/src/infrastructure/uploads/local-image-store";
 import { makeDomainFixtures } from "@/tests/fixtures/domain";
 import { createTestDatabase } from "@/tests/helpers/test-database";

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { v4 as randomUUID } from "uuid";
 import { z } from "zod";
 
 export type SessionId = string & { readonly __brand: "SessionId" };

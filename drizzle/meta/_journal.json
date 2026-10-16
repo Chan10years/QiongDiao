@@ -64,6 +64,13 @@
       "when": 1790730000000,
       "tag": "0008_experience_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1791867194109,
+      "tag": "0009_hainan_ai_leases",
+      "breakpoints": true
     }
   ]
 }

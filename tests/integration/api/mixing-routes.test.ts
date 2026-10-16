@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createMixingAdvanceRouteHandlers } from "@/app/api/sessions/[sessionId]/mixing/advance/route";
+import { createMixingAdvanceRouteHandlers } from "@/src/infrastructure/http/handlers/legacy/mixing-advance";
 import type { AdvanceMixingDependencies } from "@/src/application/advance-mixing";
 import { RecipeCandidateSchema } from "@/src/domain/recipe";
 import type { RecipeRecord } from "@/src/repositories/recipe-repository";

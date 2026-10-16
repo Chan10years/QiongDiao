@@ -6,8 +6,8 @@ import { createSession } from "@/src/application/create-session";
 import { savePreferences } from "@/src/application/save-preferences";
 import { recognizeIngredients } from "@/src/application/recognize-ingredients";
 import { confirmIngredients } from "@/src/application/confirm-ingredients";
-import { createRecipeGenerationRouteHandlers } from "@/app/api/sessions/[sessionId]/recipes/route";
-import { createRecipeSelectionRouteHandlers } from "@/app/api/sessions/[sessionId]/selection/route";
+import { createRecipeGenerationRouteHandlers } from "@/src/infrastructure/http/handlers/legacy/recipes";
+import { createRecipeSelectionRouteHandlers } from "@/src/infrastructure/http/handlers/legacy/selection";
 import { createSessionUnitOfWork } from "@/src/application/unit-of-work";
 import type {
   GenerateRecipeSetDependencies,

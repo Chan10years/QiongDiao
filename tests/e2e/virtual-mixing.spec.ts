@@ -3,6 +3,7 @@ import { createServer, type Server } from "node:http";
 import sharp from "sharp";
 import { randomUUID } from "node:crypto";
 import type { VirtualSession } from "@/src/domain/virtual/model";
+import { farmPresets } from "@/src/domain/agriculture/presets";
 let mock: Server;
 let mockUrl: string;
 test.beforeAll(async () => {
@@ -167,12 +168,17 @@ test("unlocked liquid can be used without photography; direct locked requests fa
     },
   });
   expect(denied.ok()).toBe(false);
-  for (let step = 0; step < 5; step++) {
+  const steps = farmPresets.find((preset) => preset.id === "coffee")!.steps.length;
+  for (let step = 0; step < steps; step++) {
     const res = await request.post("/api/virtual/experiences", {
       data: { id: s.experienceId, originId: "coffee", step },
     });
     expect(res.ok()).toBe(true);
   }
+  const beyondFinal = await request.post("/api/virtual/experiences", {
+    data: { id: s.experienceId, originId: "coffee", step: steps },
+  });
+  expect(beyondFinal.status()).toBe(409);
   await page.goto("/mix");
   await expect(page.getByRole("button", { name: /兴隆咖啡液/ })).toBeVisible();
   await page.getByRole("button", { name: /兴隆咖啡液/ }).click();

@@ -415,6 +415,13 @@ export const virtualRequests = sqliteTable("virtual_requests", {
   expiresAt: integer("expires_at").notNull(),
   responseJson: text("response_json"),
 });
+export const virtualAiLeases = sqliteTable("virtual_ai_leases", {
+  sessionId: text("session_id")
+    .primaryKey()
+    .references(() => virtualSessions.id),
+  owner: text("owner").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+});
 export const virtualResults = sqliteTable("virtual_results", {
   id: text("id").primaryKey(),
   sessionId: text("session_id")
@@ -437,6 +444,7 @@ export const schema = {
   experienceSessions,
   virtualSessions,
   virtualRequests,
+  virtualAiLeases,
   virtualResults,
   virtualImages,
   sessions,

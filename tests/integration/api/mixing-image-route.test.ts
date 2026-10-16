@@ -7,9 +7,9 @@ import sharp from "sharp";
 
 import { createSession } from "@/src/application/create-session";
 import { createSessionUnitOfWork } from "@/src/application/unit-of-work";
-import { createImageRouteHandlers } from "@/app/api/sessions/[sessionId]/images/route";
-import { createImageReadRouteHandler } from "@/app/api/sessions/[sessionId]/images/[imageId]/route";
-import { createSessionDetailRouteHandlers } from "@/app/api/sessions/[sessionId]/route";
+import { createImageRouteHandlers } from "@/src/infrastructure/http/handlers/legacy/images";
+import { createImageReadRouteHandler } from "@/src/infrastructure/http/handlers/legacy/image-read";
+import { createSessionDetailRouteHandlers } from "@/src/infrastructure/http/handlers/legacy/session-detail";
 import { images, sessions } from "@/src/infrastructure/db/schema";
 import { DrizzleRecipeRepository } from "@/src/infrastructure/repositories/drizzle-recipe-repository";
 import { LocalImageStore } from "@/src/infrastructure/uploads/local-image-store";

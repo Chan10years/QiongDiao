@@ -1,5 +1,12 @@
 import type { VirtualSession } from "@/src/domain/virtual/model";
 import type { PresetId } from "@/src/domain/agriculture/presets";
+export type VirtualMutationResult = {
+  session: VirtualSession;
+  image?: { imageId: string; objectKey: string };
+};
+export type VirtualMutationOperation = (
+  session: VirtualSession,
+) => VirtualSession | VirtualMutationResult | Promise<VirtualSession | VirtualMutationResult>;
 export interface VirtualRepository {
   get(id: string): VirtualSession;
   getRecipeUnlocks(experienceId?: string): string[];
@@ -10,8 +17,8 @@ export interface VirtualRepository {
     requestId: string,
     expectedVersion: number,
     input: unknown,
-    operation: (session: VirtualSession) => Promise<VirtualSession> | VirtualSession,
+    operation: VirtualMutationOperation,
+    options?: { ai?: boolean },
   ): Promise<VirtualSession>;
-  saveImage(sessionId: string, imageId: string, objectKey: string): void;
   findImage(sessionId: string, imageId: string): string;
 }

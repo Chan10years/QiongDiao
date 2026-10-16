@@ -8,6 +8,9 @@ const mobileDevOrigins = (process.env.MOBILE_DEV_ORIGINS ?? "")
   .filter((origin) => origin.length > 0);
 
 const nextConfig: NextConfig = {
+  ...(process.env.NEXT_TSCONFIG_PATH
+    ? { typescript: { tsconfigPath: process.env.NEXT_TSCONFIG_PATH } }
+    : {}),
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   allowedDevOrigins: ["127.0.0.1", "localhost", ...mobileDevOrigins],
 };

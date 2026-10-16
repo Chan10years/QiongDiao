@@ -1,6 +1,7 @@
 "use client";
 import { CircleLink, useCircleNavigation } from "../agriculture/circle-transition";
 import { useRef, useState } from "react";
+import { createRequestId } from "@/src/domain/id";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
@@ -38,7 +39,7 @@ export function Capture({
     const request =
       uploadRequest.current?.file === file
         ? uploadRequest.current
-        : { file, requestId: crypto.randomUUID(), version: session.version };
+        : { file, requestId: createRequestId(), version: session.version };
     uploadRequest.current = request;
     const form = new FormData();
     form.set("file", file);

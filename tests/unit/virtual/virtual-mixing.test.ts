@@ -8,6 +8,7 @@ import { VirtualSessionService } from "@/src/application/virtual/session-service
 import { estimateMix, shrinkToCapacity } from "@/src/domain/virtual/estimate";
 import { unknownAttributes, type Drink, type VirtualSession } from "@/src/domain/virtual/model";
 import type { VirtualProvider } from "@/src/providers/virtual-provider";
+import type { LegacyVirtualSessionSnapshot } from "@/src/domain/virtual/legacy-snapshot";
 
 function drink(id: string, abv = 0): Drink {
   return {
@@ -348,14 +349,41 @@ describe("virtual session transactions and iteration", () => {
   });
   it("normalizes legacy taste state without rewriting the original", async () => {
     const c = setup();
-    const s = await result(c);
-    s.state = "TASTE_FEEDBACK";
+    const s: LegacyVirtualSessionSnapshot = { ...(await result(c)), state: "TASTE_FEEDBACK" };
     delete s.experienceId;
     expect(normalizeSession(s).state).toBe("RESULT");
     expect(s.state).toBe("TASTE_FEEDBACK");
     s.materials[0].liquid = false;
     expect(normalizeSession(s).recoveryRequired).toBe(true);
   });
+  it.each(["TASTE_FEEDBACK", "TASTE_PROPOSAL"] as const)(
+    "reads stored %s snapshots without rewriting history",
+    async (state) => {
+      const c = setup();
+      const stored = { ...(await result(c)), state };
+      const original = JSON.stringify(stored);
+      c.db.sqlite
+        .prepare("UPDATE virtual_sessions SET snapshot_json=? WHERE id=?")
+        .run(original, stored.id);
+      expect(c.repo.get(stored.id).state).toBe("RESULT");
+      expect(
+        c.db.sqlite
+          .prepare("SELECT snapshot_json AS raw FROM virtual_sessions WHERE id=?")
+          .get(stored.id),
+      ).toEqual({ raw: original });
+      stored.draft.portions[0].amountGrams = 5;
+      const grams = JSON.stringify(stored);
+      c.db.sqlite
+        .prepare("UPDATE virtual_sessions SET snapshot_json=? WHERE id=?")
+        .run(grams, stored.id);
+      expect(c.repo.get(stored.id).recoveryRequired).toBe(true);
+      expect(
+        c.db.sqlite
+          .prepare("SELECT snapshot_json AS raw FROM virtual_sessions WHERE id=?")
+          .get(stored.id),
+      ).toEqual({ raw: grams });
+    },
+  );
   it("removes obsolete allergen notices from historical results only on read", async () => {
     const s = await result(setup());
     s.result!.missingAttributes = ["牛奶：过敏原资料未知", "牛奶：颜色未知"];

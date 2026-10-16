@@ -4,8 +4,10 @@ import { z } from "zod";
 import type { AppEnvironment } from "@/src/config/env";
 import { isDeepSeekBaseUrl } from "@/src/infrastructure/providers/deepseek-compatibility";
 import { IngredientCategorySchema } from "@/src/domain/ingredient";
+import { applyEstimatedAttributes } from "@/src/domain/virtual/attributes";
 import {
   unknownAttributes,
+  MAX_CAPTURED_DRINKS,
   VirtualError,
   type VirtualSession,
   type Drink,
@@ -33,7 +35,7 @@ const RecognitionSchema = z
           .strict(),
       )
       .min(1)
-      .max(50),
+      .max(MAX_CAPTURED_DRINKS),
   })
   .strict();
 export class QwenVirtualProvider implements VirtualProvider {
@@ -102,11 +104,7 @@ export class QwenVirtualProvider implements VirtualProvider {
           const estimates = new Map(appearance.items.map((item) => [item.materialId, item]));
           for (const drink of drinks) {
             const estimate = estimates.get(drink.id)!;
-            drink.attributes.color = estimate.color?.toLowerCase() ?? null;
-            drink.attributes.opacity = estimate.opacity;
-            drink.attributes.flavors = estimate.flavors;
-            drink.attributes.provenance = `ai-attributes:${estimate.basis}`;
-            drink.attributes.version++;
+            applyEstimatedAttributes(drink.attributes, estimate);
           }
         } catch {
           // Appearance failure must not discard a valid product recognition.
@@ -133,6 +131,8 @@ export class QwenVirtualProvider implements VirtualProvider {
         const requested = new Set(materials.map((item) => item.id));
         const returned = new Set(output.items.map((item) => item.materialId));
         if (
+          output.items.length !== materials.length ||
+          returned.size !== output.items.length ||
           returned.size !== requested.size ||
           output.items.some((item) => !requested.has(item.materialId))
         )

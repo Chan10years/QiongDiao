@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createRequestId } from "@/src/domain/id";
 import { getExperience } from "../agriculture/experience-client";
 import Link from "next/link";
 import { X } from "lucide-react";
@@ -86,7 +87,7 @@ export function VirtualSessionClient({
     async (action, payload = {}) => {
       const expectedVersion = current.current!.version;
       const key = JSON.stringify({ action, expectedVersion, payload });
-      const requestId = pending.current.get(key) ?? crypto.randomUUID();
+      const requestId = pending.current.get(key) ?? createRequestId();
       pending.current.set(key, requestId);
       const response = await fetch(`/api/virtual/sessions/${current.current!.id}/${action}`, {
         method: "POST",
@@ -149,7 +150,7 @@ export function VirtualSessionClient({
     starting.current = true;
     await run(async () => {
       try {
-        startRequest.current ??= crypto.randomUUID();
+        startRequest.current ??= createRequestId();
         const experience = await getExperience();
         const response = await fetch("/api/virtual/sessions", {
           method: "POST",

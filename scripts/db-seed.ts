@@ -154,6 +154,8 @@ export function seedDatabase(databasePath: string): void {
 const invokedScript = process.argv[1];
 if (invokedScript !== undefined && import.meta.url === pathToFileURL(invokedScript).href) {
   const databasePath = path.resolve(process.env.DATABASE_PATH ?? "./data/app.db");
+  // Startup prepares uploads; readiness probes must not create missing dependencies.
+  mkdirSync(path.resolve(process.env.UPLOAD_DIR ?? "./data/uploads"), { recursive: true });
   seedDatabase(databasePath);
   console.log(
     "Fallback seed catalog ready: " + fallbackSeed.recipeTemplates.length + " recipe templates.",

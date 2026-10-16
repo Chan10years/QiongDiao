@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { createFeedbackRouteHandlers } from "@/app/api/sessions/[sessionId]/feedback/route";
-import { createAdjustmentRouteHandlers } from "@/app/api/sessions/[sessionId]/adjustments/route";
-import { createAcceptAdjustmentRouteHandlers } from "@/app/api/sessions/[sessionId]/accept-adjustment/route";
-import { createCompleteSessionRouteHandlers } from "@/app/api/sessions/[sessionId]/complete/route";
+import { createFeedbackRouteHandlers } from "@/src/infrastructure/http/handlers/legacy/feedback";
+import { createAdjustmentRouteHandlers } from "@/src/infrastructure/http/handlers/legacy/adjustments";
+import { createAcceptAdjustmentRouteHandlers } from "@/src/infrastructure/http/handlers/legacy/accept-adjustment";
+import { createCompleteSessionRouteHandlers } from "@/src/infrastructure/http/handlers/legacy/complete";
 import { makeDomainFixtures } from "@/tests/fixtures/domain";
 import { createTestDatabase } from "@/tests/helpers/test-database";
 import {
