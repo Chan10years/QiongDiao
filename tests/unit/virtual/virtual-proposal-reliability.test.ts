@@ -152,6 +152,15 @@ describe("AI proposal reliability", () => {
     });
     await expect(new QwenVirtualProvider(env).propose(s, () => {})).resolves.toEqual(output(s));
     const initial = String(sdk.mock.calls[0][0].messages[1].content);
+    const second = String(sdk.mock.calls[1][0].messages[1].content);
+    expect(second.startsWith(initial)).toBe(true);
+    const correction = second.slice(initial.length);
+    for (const field of ["reason", "unusedReasons", "unmetGoals"])
+      expect(correction).toContain(field);
+    expect(correction).toContain("校验");
+    expect(correction).toContain("非空");
+    expect(correction).toContain('"unusedReasons":{}');
+    expect(correction).toContain('"unmetGoals":[]');
     expect(initial).toContain('"unusedReasons":{}');
     expect(initial).toContain('"unmetGoals":[]');
     expect(events()).toEqual(
