@@ -267,6 +267,24 @@ test("six scenes: touch/mouse, ingredient unlocks, leaf handoff, workbench mixin
   await expect(page.getByRole("heading", { name: "这一杯，会是什么味道？" })).toBeVisible({
     timeout: 15000,
   });
+  const generated = (
+    await (await page.request.get(`/api/virtual/sessions/${page.url().split("/").pop()}`)).json()
+  ).data.result;
+  expect(generated).toMatchObject({
+    totalMl: 240,
+    cup: { capacityMl: 300 },
+    referenceRecipe: { name: "斑兰椰奶" },
+  });
+  expect(generated.portions).toEqual([
+    { materialId: "hainan-pandan-liquid", amountMl: 120 },
+    { materialId: "hainan-coconut-milk", amountMl: 120 },
+  ]);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "这一杯，会是什么味道？" })).toBeVisible();
+  const restored = (
+    await (await page.request.get(`/api/virtual/sessions/${page.url().split("/").pop()}`)).json()
+  ).data.result;
+  expect(restored).toEqual(generated);
   await page.getByRole("button", { name: "按步骤实际制作" }).click();
   await expect(page.getByLabel("配方参考来源")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "斑兰原液", exact: true })).toHaveAttribute(
@@ -384,4 +402,22 @@ test("pandan reading follows all six scenes without changing progress", async ({
       await page.reload();
     }
   }
+});
+
+// The query string requests a recipe; it must never grant ingredients or bypass the farm.
+test("direct pandan recipe link stays usable but cannot bypass ingredient unlocks", async ({
+  page,
+}) => {
+  const load = page.waitForResponse(
+    (response) => response.url().endsWith("/load-recipe") && response.request().method() === "POST",
+  );
+  await page.goto("/mix?preset=pandan&recipe=pandan-coconut");
+  const denied = await load;
+  expect(denied.status()).toBe(403);
+  expect((await denied.json()).error.code).toBe("RECIPE_LOCKED");
+  await expect(page.getByRole("heading", { name: "选择调饮材料" })).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText("尚未核验或解锁");
+  await expect(page.getByTestId("pandan-mix-guide")).toHaveCount(0);
+  await page.getByRole("button", { name: "手动补充饮品", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "确认你的饮品" })).toBeVisible();
 });
