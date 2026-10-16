@@ -46,9 +46,10 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
           const bytes = await readFile(
             path.join(env.UPLOAD_DIR, repository.findImage(sessionId, p.imageId)),
           );
-          const recognized = await providerFor(p.aiConfig).recognize(
-            `data:image/jpeg;base64,${bytes.toString("base64")}`,
-          );
+          const recognized = await providerFor(p.aiConfig, {
+            sessionId,
+            requestId: p.requestId,
+          }).recognize(`data:image/jpeg;base64,${bytes.toString("base64")}`);
           if (s.confirmed.length + recognized.length > MAX_CAPTURED_DRINKS)
             throw new VirtualError(
               "INVALID_REQUEST",

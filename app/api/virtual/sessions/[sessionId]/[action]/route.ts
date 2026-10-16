@@ -15,9 +15,16 @@ export async function POST(
       .passthrough()
       .parse(await request.json());
     const { repository, providerFor, service } = virtualRuntime();
-    const selectedService = aiConfig
-      ? new VirtualSessionService(repository, providerFor(aiConfig))
-      : service;
+    const selectedService =
+      aiConfig || action === "mix-proposals" || action === "estimate-attributes"
+        ? new VirtualSessionService(
+            repository,
+            providerFor(aiConfig, {
+              sessionId,
+              requestId: typeof body.requestId === "string" ? body.requestId : undefined,
+            }),
+          )
+        : service;
     return respond(await selectedService.execute(z.string().uuid().parse(sessionId), action, body));
   });
 }

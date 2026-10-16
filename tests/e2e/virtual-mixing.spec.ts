@@ -6,6 +6,12 @@ import type { VirtualSession } from "@/src/domain/virtual/model";
 import { farmPresets } from "@/src/domain/agriculture/presets";
 let mock: Server;
 let mockUrl: string;
+let proposalMode: "valid" | "repair-once" | "invalid" = "valid";
+let proposalRequests = 0;
+test.beforeEach(() => {
+  proposalMode = "valid";
+  proposalRequests = 0;
+});
 test.beforeAll(async () => {
   mock = createServer(async (req, res) => {
     let body = "";
@@ -20,13 +26,16 @@ test.beforeAll(async () => {
         ],
       };
     else if (prompt.includes("依据：")) {
-      const data = JSON.parse(prompt.split("依据：")[1]);
+      const data = JSON.parse(prompt.split("依据：")[1].split("\n")[0]);
+      proposalRequests++;
       output = {
         portions: data.materials.map((m: { id: string }) => ({ materialId: m.id, amountMl: 100 })),
         reason: "固定测试配比",
         unusedReasons: {},
         unmetGoals: [],
       };
+      if (proposalMode === "invalid" || (proposalMode === "repair-once" && proposalRequests === 1))
+        output = { ...output, reason: null, unusedReasons: null, unmetGoals: null };
     } else {
       const data = JSON.parse(prompt.split("输入：")[1]);
       output = {
@@ -226,3 +235,39 @@ test("photo failure leaves manual entry available and capture can return to sele
   await add(page, "手动补充的果汁");
   await workbench(page);
 });
+
+for (const mode of ["repair-once", "invalid"] as const) {
+  test(`AI proposal ${mode}: real server schema repair and retry preserve the user's draft`, async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    proposalMode = mode;
+    await begin(page, true);
+    await page.getByRole("button", { name: "手动补充饮品" }).click();
+    await add(page, "测试柠檬水");
+    await workbench(page);
+    const ai = page.getByRole("button", { name: "AI 一键调饮" });
+    await expect(ai).toBeEnabled();
+    const id = page.url().split("/").at(-1)!;
+    const before = (await (await page.request.get(`/api/virtual/sessions/${id}`)).json()).data;
+    await ai.click();
+    if (mode === "invalid") {
+      await expect(
+        page.getByText("AI 返回格式未通过校验，已保留当前配方，请重试。", { exact: true }),
+      ).toBeVisible();
+      expect(proposalRequests).toBe(2);
+      const failed = (await (await page.request.get(`/api/virtual/sessions/${id}`)).json()).data;
+      expect(failed).toEqual(before);
+      proposalMode = "valid";
+      await ai.click();
+    }
+    await expect(page.getByRole("heading", { name: "这一杯，会是什么味道？" })).toBeVisible({
+      timeout: 15000,
+    });
+    const s = (await (await page.request.get(`/api/virtual/sessions/${id}`)).json()).data;
+    expect(s.result.source).toBe("ai");
+    expect(s.result.totalMl).toBe(100);
+    expect(s.proposal.reason).toBe("固定测试配比");
+    expect(proposalRequests).toBe(mode === "invalid" ? 3 : 2);
+  });
+}

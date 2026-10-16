@@ -4,7 +4,7 @@ import path from "node:path";
 import { parseEnv } from "@/src/config/env";
 import { createDatabase } from "@/src/infrastructure/db/client";
 import { DrizzleVirtualRepository } from "./repository";
-import { QwenVirtualProvider } from "./provider";
+import { QwenVirtualProvider, type AiDiagnosticContext } from "./provider";
 import { VirtualSessionService } from "@/src/application/virtual/session-service";
 import type { VirtualAiConfig } from "@/src/domain/virtual/ai-config";
 
@@ -17,17 +17,22 @@ function createRuntime() {
   handle.applyMigrations();
   const repository = new DrizzleVirtualRepository(handle.db);
   const provider = new QwenVirtualProvider(env);
-  const providerFor = (config?: VirtualAiConfig) =>
+  const providerFor = (config?: VirtualAiConfig, diagnostics?: AiDiagnosticContext) =>
     config
-      ? new QwenVirtualProvider({
-          ...env,
-          AI_MODE: "qwen",
-          DASHSCOPE_API_KEY: config.apiKey,
-          QWEN_BASE_URL: config.baseUrl,
-          QWEN_VISION_MODEL: config.visionModel,
-          QWEN_RECIPE_MODEL: config.recipeModel,
-        })
-      : provider;
+      ? new QwenVirtualProvider(
+          {
+            ...env,
+            AI_MODE: "qwen",
+            DASHSCOPE_API_KEY: config.apiKey,
+            QWEN_BASE_URL: config.baseUrl,
+            QWEN_VISION_MODEL: config.visionModel,
+            QWEN_RECIPE_MODEL: config.recipeModel,
+          },
+          diagnostics,
+        )
+      : diagnostics
+        ? new QwenVirtualProvider(env, diagnostics)
+        : provider;
   return {
     env,
     experiences: new ExperienceStore(handle.db),
