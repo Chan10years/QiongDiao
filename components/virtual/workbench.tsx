@@ -14,7 +14,9 @@ import {
   portionAmount,
   type DraftInput,
   type Portion,
+  type VirtualSession,
 } from "@/src/domain/virtual/model";
+import { needsAttributes } from "@/src/domain/virtual/attributes";
 import { estimateMix, shrinkToCapacity } from "@/src/domain/virtual/estimate";
 import { CupTransition } from "./cup-transition";
 import { Scene } from "./scene";
@@ -49,24 +51,23 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
   const finishInjection = useCallback(() => resolveInjection.current?.(), []);
   const sessionRef = useRef(session);
   const appearanceRequested = useRef(false);
+  const appearanceRunning = useRef<Promise<VirtualSession> | null>(null);
   useEffect(() => {
     sessionRef.current = session;
   }, [session]);
   useEffect(() => {
-    if (
-      appearanceRequested.current ||
-      !session.materials.some(
-        (item) =>
-          item.source !== "hainan_catalog" &&
-          (item.attributes.color === null ||
-            item.attributes.opacity === null ||
-            item.attributes.flavors === null) &&
-          !item.attributes.provenance?.startsWith("ai-attributes:"),
-      )
-    )
-      return;
+    if (appearanceRequested.current || !session.materials.some(needsAttributes)) return;
+    // Only the explicit AI action retries after this initial best-effort attempt.
     appearanceRequested.current = true;
-    run(() => execute("estimate-attributes"));
+    run(async () => {
+      const pending = execute("estimate-attributes");
+      appearanceRunning.current = pending;
+      try {
+        sessionRef.current = await pending;
+      } finally {
+        appearanceRunning.current = null;
+      }
+    });
   }, [session.materials, execute, run]);
   const save = useCallback(async () => {
     if (running.current) {
@@ -140,15 +141,40 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
       });
   }
   async function simulate(ai: boolean, selectedId?: string) {
+    // Serialize against the initial appearance request before saving or retrying it.
+    if (appearanceRunning.current) await appearanceRunning.current.catch(() => {});
     await flush();
     const startRevision = revision.current;
     let proposalId: string | undefined;
     let target: Portion[];
     if (ai) {
+      if (sessionRef.current.materials.some(needsAttributes)) {
+        try {
+          sessionRef.current = await execute("estimate-attributes");
+        } catch (error) {
+          if (
+            error instanceof Error &&
+            "code" in error &&
+            !["PROVIDER_UNAVAILABLE", "INTERNAL_ERROR"].includes(String(error.code))
+          )
+            throw error;
+          throw new Error("饮品属性补全失败，请重试 AI 一键调饮，或继续按配比手动调饮。", {
+            cause: error,
+          });
+        }
+      }
+      if (revision.current !== startRevision) throw new Error("配比已变化，请重新获取建议。");
+      if (
+        sessionRef.current.materials.some(
+          (item) => item.source !== "hainan_catalog" && !item.attributes.flavors?.length,
+        )
+      )
+        throw new Error("饮品风味资料仍不完整，请重试 AI 一键调饮，或继续按配比手动调饮。");
       const proposed = await execute("mix-proposals", {
         draftVersion: sessionRef.current.draft.version,
       });
       if (revision.current !== startRevision) throw new Error("配比已变化，请重新获取建议。");
+      sessionRef.current = proposed;
       proposalId = proposed.proposal!.id;
       target = proposed.proposal!.portions;
     } else {
