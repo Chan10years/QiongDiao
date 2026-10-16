@@ -214,6 +214,7 @@ it.each(history)(
   "reads $name without rewriting original bytes or losing unrelated unlocks",
   async (row) => {
     const id = fixture.session.experienceId;
+    if (!id) throw new Error("Pandan fixture requires an experience id");
     const old = {
       id,
       progress: { coffee: 3, pandan: row.progress },

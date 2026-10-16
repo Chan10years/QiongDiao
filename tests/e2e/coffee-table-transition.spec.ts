@@ -84,7 +84,7 @@ test("coffee: one highlighted bean centres, processes and lands in the next scen
     .evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)));
   const bean = page.getByRole("button", { name: "处理高亮咖啡豆" });
   await expect(bean).toHaveCount(1);
-  await expect(bean.locator("g[filter]")).toHaveCount(1);
+  await expect(bean).toHaveCSS("filter", /drop-shadow/);
   await expect(page.locator('[data-layer="coffee-roaster-shadow"] ellipse')).toHaveCount(0);
   const table = await page.locator('[data-layer="coffee-worktable"]').elementHandle();
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth)).toBe(

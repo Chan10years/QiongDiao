@@ -416,8 +416,8 @@ test("direct pandan recipe link stays usable but cannot bypass ingredient unlock
   expect(denied.status()).toBe(403);
   expect((await denied.json()).error.code).toBe("RECIPE_LOCKED");
   await expect(page.getByRole("heading", { name: "选择调饮材料" })).toBeVisible();
-  await expect(page.getByRole("alert")).toContainText("尚未核验或解锁");
+  await expect(page.getByRole("alert").filter({ hasText: "尚未核验或解锁" })).toBeVisible();
   await expect(page.getByTestId("pandan-mix-guide")).toHaveCount(0);
   await page.getByRole("button", { name: "手动补充饮品", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "确认你的饮品" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "是这些饮品吗？" })).toBeVisible();
 });
