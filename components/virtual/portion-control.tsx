@@ -11,6 +11,7 @@ export function PortionControl({
   onFocus,
   onConfirm,
   disabled = false,
+  confirmDisabled = false,
   confirmed = false,
 }: {
   drink: Drink;
@@ -21,6 +22,7 @@ export function PortionControl({
   onFocus?: () => void;
   onConfirm: () => void;
   disabled?: boolean;
+  confirmDisabled?: boolean;
   confirmed?: boolean;
 }) {
   const id = useId();
@@ -44,7 +46,7 @@ export function PortionControl({
       </output>
       <button
         className="icon-button confirm-portion"
-        disabled={disabled || confirmed || quantity === 0}
+        disabled={disabled || confirmDisabled || confirmed || quantity === 0}
         onClick={onConfirm}
         aria-label={`${confirmed ? "已注入" : "确认注入"}${drink.name}`}
         title={confirmed ? "已注入" : "确认注入"}

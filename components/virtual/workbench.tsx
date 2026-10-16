@@ -228,10 +228,11 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
         drink={session.materials.find((item) => item.id === portion.materialId)!}
         portion={portion}
         capacity={cup.capacityMl}
-        disabled={busy || over || conflict}
+        disabled={busy || Boolean(injection) || conflict}
+        confirmDisabled={over}
         confirmed={poured.some((p) => p.materialId === portion.materialId && portionAmount(p) > 0)}
         onConfirm={() => {
-          if (portionAmount(portion) > 0) run(() => simulate(false, portion.materialId));
+          if (!over && portionAmount(portion) > 0) run(() => simulate(false, portion.materialId));
         }}
         onChange={(ml) => amount(portion.materialId, ml)}
         onSave={() => {
