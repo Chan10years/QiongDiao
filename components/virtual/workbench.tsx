@@ -23,7 +23,9 @@ import { Scene } from "./scene";
 import { PortionControl } from "./portion-control";
 import type { ScreenProps } from "./session-client";
 
-export function Workbench({ session, execute, busy, run }: ScreenProps) {
+export function Workbench({
+  session, execute, busy, run, conflictSession, onAdoptServer, onRefreshConflict,
+}: ScreenProps) {
   const [draft, setDraft] = useState<DraftInput>({
     cupId: session.draft.cupId,
     portions: session.draft.portions,
@@ -36,7 +38,20 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [status, setStatus] = useState("已保存");
   const [saveError, setSaveError] = useState("");
-  const [conflict, setConflict] = useState(false);
+  const [localConflict, setConflict] = useState(false);
+  const conflict = localConflict || conflictSession !== undefined;
+  const displayedSaveError = saveError || (conflictSession !== undefined
+    ? "其他页面已更新此配方，本地草稿已保留，请选择恢复方式。"
+    : "");
+  const conflictRef = useRef(false);
+  const [localRecovery, setLocalRecovery] = useState<VirtualSession>();
+  const recoverySession = conflictSession ?? localRecovery;
+  const baseDraft = useRef<DraftInput>(session.draft);
+  useEffect(() => {
+    if (conflictSession === undefined) return;
+    conflictRef.current = true;
+    if (timer.current) clearTimeout(timer.current);
+  }, [conflictSession]);
   const [hint, setHint] = useState("");
   const [focusedPortion, setFocusedPortion] = useState(0);
   const [collapsed, setCollapsed] = useState(false);
@@ -70,6 +85,7 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
     });
   }, [session.materials, execute, run]);
   const save = useCallback(async () => {
+    if (conflictRef.current) throw new Error("本地编辑已保留，请先选择恢复方式。");
     if (running.current) {
       await running.current;
       if (savedRevision.current === revision.current) return;
@@ -86,13 +102,20 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
             portions: input.portions,
             preferences: input.preferences,
           });
+          baseDraft.current = sessionRef.current.draft;
           savedRevision.current = serial;
           setStatus(savedRevision.current === revision.current ? "已保存" : "未保存");
         } catch (error) {
           setStatus("保存失败");
           setSaveError(error instanceof Error ? error.message : "保存失败，请重试。");
-          if (error instanceof Error && "code" in error && error.code === "VERSION_CONFLICT")
+          if (error instanceof Error && "code" in error &&
+              ["VERSION_CONFLICT", "PROPOSAL_STALE"].includes(String(error.code))) {
+            conflictRef.current = true;
             setConflict(true);
+            if ("latestSession" in error && error.latestSession)
+              setLocalRecovery(error.latestSession as VirtualSession);
+            if (timer.current) clearTimeout(timer.current);
+          }
           throw error;
         }
       }
@@ -111,7 +134,7 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
     [],
   );
   function edit(next: DraftInput) {
-    if (busy || injection) return;
+    if (busy || injection || conflictRef.current) return;
     local.current = JSON.stringify(next);
     setDraft(next);
     revision.current++;
@@ -125,7 +148,7 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
   }
   async function flush() {
     if (timer.current) clearTimeout(timer.current);
-    if (conflict) throw new Error("本地编辑已保留，请先选择恢复方式。");
+    if (conflictRef.current) throw new Error("本地编辑已保留，请先选择恢复方式。");
     await save();
   }
   const estimate = estimateMix(session.materials, draft, false);
@@ -271,7 +294,7 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
   return (
     <Scene
       title="调一杯，试试看"
-      status={status}
+      status={conflict ? "保存冲突" : status}
       className="workbench-page"
       panelTitle="配料调整"
       collapsed={collapsed}
@@ -321,9 +344,9 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
             </button>
           </div>
           {portionCard(focusedPortion)}
-          {saveError && (
+          {displayedSaveError && (
             <p role="alert" className="peek-error">
-              {saveError}
+              {displayedSaveError}
             </p>
           )}
         </>
@@ -435,26 +458,72 @@ export function Workbench({ session, execute, busy, run }: ScreenProps) {
             重新调配
           </button>
         )}
-        {saveError && (
+        {displayedSaveError && (
           <div role="alert" className="save-error">
-            <p>{saveError}</p>
+            <p>{displayedSaveError}</p>
             {conflict ? (
               <>
+                <p>本地草稿已保留：{draft.portions.map((p) => `${session.materials.find((m) => m.id === p.materialId)?.name ?? p.materialId} ${p.amountMl} ml`).join("、")}。</p>
+                {!recoverySession && onRefreshConflict && (
+                  <button disabled={busy} onClick={() => run(onRefreshConflict)}>重新获取服务器内容</button>
+                )}
+                {recoverySession && (
+                  <>
+                    <p>服务器当前饮品：{recoverySession.materials.map((m) => `${m.name} ${recoverySession.draft.portions.find((p) => p.materialId === m.id)?.amountMl ?? 0} ml`).join("、")}。</p>
+                    {draft.portions.filter((p) => !recoverySession.materials.some((m) => m.id === p.materialId)).map((p) => (
+                      <p key={p.materialId}>{session.materials.find((m) => m.id === p.materialId)?.name ?? p.materialId} {p.amountMl} ml 已被服务器移除，重新应用时不会重新加入。</p>
+                    ))}
+                    <p>{recoverySession.state === "WORKBENCH"
+                      ? "重新应用仅修改仍在服务器中的同 ID 饮品用量及本地改过的杯型；新饮品和未修改的项目保留服务器内容。"
+                      : "服务器已离开调饮台，请采用服务器内容；当前草稿仍保留在这里供核对。"}</p>
+                  </>
+                )}
                 <button
+                  disabled={busy || !recoverySession || recoverySession.state !== "WORKBENCH" || !onAdoptServer}
                   onClick={() => {
+                    if (!recoverySession || recoverySession.state !== "WORKBENCH" || !onAdoptServer) return;
+                    const latest = recoverySession;
+                    const next: DraftInput = {
+                      cupId: draft.cupId !== baseDraft.current.cupId ? draft.cupId : latest.draft.cupId,
+                      preferences: JSON.stringify(draft.preferences) !== JSON.stringify(baseDraft.current.preferences) ? draft.preferences : latest.draft.preferences,
+                      portions: latest.draft.portions.map((serverPortion) => {
+                        const edited = draft.portions.find((p) => p.materialId === serverPortion.materialId);
+                        const original = baseDraft.current.portions.find((p) => p.materialId === serverPortion.materialId);
+                        return edited && original && edited.amountMl !== original.amountMl ? edited : serverPortion;
+                      }),
+                    };
+                    // Commit the new materials and matching draft in the same React event.
+                    onAdoptServer(latest);
+                    sessionRef.current = latest;
+                    baseDraft.current = latest.draft;
+                    local.current = JSON.stringify(next);
+                    setDraft(next);
+                    setPoured([]);
+                    setFocusedPortion(0);
+                    setLocalRecovery(undefined);
+                    conflictRef.current = false;
                     setConflict(false);
+                    revision.current++;
                     run(save);
                   }}
                 >
                   将保留的本地编辑重新应用
                 </button>
                 <button
+                  disabled={busy || !recoverySession || !onAdoptServer}
                   onClick={() => {
-                    local.current = JSON.stringify(session.draft);
-                    setDraft(session.draft);
+                    if (!recoverySession || !onAdoptServer) return;
+                    onAdoptServer(recoverySession);
+                    sessionRef.current = recoverySession;
+                    baseDraft.current = recoverySession.draft;
+                    local.current = JSON.stringify(recoverySession.draft);
+                    setDraft(recoverySession.draft);
                     setPoured([]);
+                    setFocusedPortion(0);
                     savedRevision.current = revision.current;
+                    conflictRef.current = false;
                     setConflict(false);
+                    setLocalRecovery(undefined);
                     setSaveError("");
                     setStatus("已保存");
                   }}

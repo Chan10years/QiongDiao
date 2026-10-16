@@ -20,6 +20,7 @@ export class ClientError extends Error {
     message: string,
     public code: string,
     public details?: { ruleId: string; reason: string }[],
+    public latestSession?: VirtualSession,
   ) {
     super(message);
   }
@@ -40,6 +41,8 @@ export function VirtualSessionClient({
   const starting = useRef(false);
   const [session, setSession] = useState<VirtualSession | null>(null);
   const current = useRef<VirtualSession | null>(null);
+  const pendingConflict = useRef<VirtualSession | null | undefined>(undefined);
+  const [conflictSession, setConflictSession] = useState<VirtualSession | null>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [aiConfig, setAiConfig] = useState<VirtualAiConfig | null>(null);
@@ -67,14 +70,29 @@ export function VirtualSessionClient({
     }
     return s;
   }, []);
-  const refresh = useCallback(async () => {
+  const fetchSession = useCallback(async () => {
     const response = await fetch(`/api/virtual/sessions/${current.current?.id ?? id}`, {
       cache: "no-store",
     });
     const body = await response.json();
     if (!response.ok) throw new Error(body.error.message);
-    return receive(body.data);
-  }, [id, receive]);
+    return body.data as VirtualSession;
+  }, [id]);
+  const refresh = useCallback(async () => receive(await fetchSession()), [fetchSession, receive]);
+  const onRefreshConflict = useCallback(async () => {
+    const latest = await fetchSession();
+    pendingConflict.current = latest;
+    setConflictSession(latest);
+    return latest;
+  }, [fetchSession]);
+  const onAdoptServer = useCallback(
+    (latest: VirtualSession) => {
+      pendingConflict.current = undefined;
+      setConflictSession(undefined);
+      receive(latest);
+    },
+    [receive],
+  );
   useEffect(() => {
     if (id) refresh().catch((error) => setError(error.message));
   }, [id, refresh]);
@@ -85,6 +103,13 @@ export function VirtualSessionClient({
   }, [id, session]);
   const execute: Execute = useCallback(
     async (action, payload = {}) => {
+      if (pendingConflict.current !== undefined)
+        throw new ClientError(
+          "本地编辑已保留，请先选择恢复方式。",
+          "VERSION_CONFLICT",
+          undefined,
+          pendingConflict.current ?? undefined,
+        );
       const expectedVersion = current.current!.version;
       const key = JSON.stringify({ action, expectedVersion, payload });
       const requestId = pending.current.get(key) ?? createRequestId();
@@ -104,8 +129,29 @@ export function VirtualSessionClient({
         if (body.error.code !== "REQUEST_IN_PROGRESS") pending.current.delete(key);
         if (body.error.code === "SAFETY_WARNING_REQUIRED")
           setWarning({ hits: body.error.details, action, body: payload });
-        if (["VERSION_CONFLICT", "PROPOSAL_STALE"].includes(body.error.code)) await refresh();
-        throw new ClientError(body.error.message, body.error.code, body.error.details);
+        let latestSession: VirtualSession | undefined;
+        if (["VERSION_CONFLICT", "PROPOSAL_STALE"].includes(body.error.code)) {
+          // A Workbench draft belongs to its original materials and state. Receiving
+          // the new snapshot here would either invalidate it or unmount its owner.
+          if (current.current?.state === "WORKBENCH") {
+            pendingConflict.current = null;
+            // Keep the conflict code even if refreshing fails. The user can fetch
+            // again without losing their draft or issuing another stale mutation.
+            try {
+              latestSession = await fetchSession();
+            } catch {
+              /* recover below */
+            }
+            pendingConflict.current = latestSession ?? null;
+            setConflictSession(latestSession ?? null);
+          } else latestSession = await refresh();
+        }
+        throw new ClientError(
+          body.error.message,
+          body.error.code,
+          body.error.details,
+          latestSession,
+        );
       }
       pending.current.delete(key);
       if (
@@ -130,7 +176,7 @@ export function VirtualSessionClient({
       }
       return receive(body.data);
     },
-    [aiConfig, receive, refresh],
+    [aiConfig, receive, fetchSession, refresh],
   );
   const run = useCallback(async (operation: () => Promise<unknown>) => {
     setBusy(true);
@@ -201,7 +247,15 @@ export function VirtualSessionClient({
         <Link href="/">返回地图</Link>
       </Scene>
     );
-  const props = { session: session!, execute, busy, run };
+  const props = {
+    session: session!,
+    execute,
+    busy,
+    run,
+    conflictSession,
+    onAdoptServer,
+    onRefreshConflict,
+  };
   return (
     <div ref={sceneRoot} className="virtual-session-shell">
       {(!session || session.state === "SCAN") && (
@@ -285,6 +339,11 @@ export function VirtualSessionClient({
 export interface ScreenProps {
   session: VirtualSession;
   execute: Execute;
+  /** undefined: no conflict; null: conflict snapshot could not be fetched. */
+  conflictSession?: VirtualSession | null;
+  onRefreshConflict?: () => Promise<VirtualSession>;
+  /** Atomically receive the chosen snapshot before any explicit retry. */
+  onAdoptServer?: (latest: VirtualSession) => void;
   busy: boolean;
   run: (operation: () => Promise<unknown>) => Promise<void>;
 }
