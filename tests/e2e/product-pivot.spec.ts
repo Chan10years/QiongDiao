@@ -16,7 +16,7 @@ async function createTestImage(): Promise<Buffer> {
 
 async function startSession(page: Page): Promise<void> {
   await page.goto("/legacy");
-  await page.getByRole("button", { name: "开始调饮" }).click();
+  await page.getByRole("button", { name: "开始我的风味实验" }).click();
   await expect(page.getByRole("heading", { name: "你想喝什么感觉？" })).toBeVisible();
 }
 
@@ -69,12 +69,12 @@ async function openRecipeSelection(page: Page): Promise<void> {
   const recipeBody = await recipeResponse.json();
   expect(recipeBody.data.recipeSet.recipes).toHaveLength(3);
   expect(recipeBody.data.recipeSet.sourceMode).toBe("fallback");
-  await expect(page.getByRole("heading", { name: "选择一套配方" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "配方卡片滑动区" })).toBeVisible();
 }
 
 async function openMixing(page: Page): Promise<void> {
   await page.getByRole("button", { name: "选这杯" }).click();
-  await expect(page.getByRole("heading", { name: /第 1 步：/ })).toBeVisible();
+  await expect(page.locator('[data-step-state="current"]')).toContainText("第 1 步 · 当前");
 }
 
 async function finishMixing(page: Page): Promise<void> {
@@ -95,7 +95,7 @@ test("opens a new mobile session at the preferences step", async ({ page }) => {
   await page.goto("/legacy");
 
   await expect(page.getByRole("heading", { name: "黔调" })).toBeVisible();
-  await page.getByRole("button", { name: "开始调饮" }).click();
+  await page.getByRole("button", { name: "开始我的风味实验" }).click();
 
   await expect(page).toHaveURL(/\/session\/[0-9a-f-]+$/i);
   await expect(page.getByRole("heading", { name: "你想喝什么感觉？" })).toBeVisible();
@@ -113,17 +113,17 @@ test("completes the pivot journey and restores the mixing step after refresh", a
   }
   await expect(page.getByRole("region", { name: "当前操作" })).toContainText("换一批");
   await page.getByRole("button", { name: "换一批" }).click();
-  await expect(page.getByText("第 1 / 3 套")).toBeVisible();
+  await expect(page.getByLabel("当前第 1 套，共 3 套")).toBeVisible();
 
   await openMixing(page);
   await page.getByRole("button", { name: "下一步" }).click();
-  await expect(page.getByRole("heading", { name: /第 2 步：/ })).toBeVisible();
+  await expect(page.locator('[data-step-state="current"]')).toContainText("第 2 步 · 当前");
   await page.reload();
-  await expect(page.getByRole("heading", { name: /第 2 步：/ })).toBeVisible();
+  await expect(page.locator('[data-step-state="current"]')).toContainText("第 2 步 · 当前");
   await expect(page.getByText("拍摄关键步骤")).toHaveCount(0);
 
   await page.getByRole("button", { name: "返回上一步" }).click();
-  await expect(page.getByRole("heading", { name: /第 1 步：/ })).toBeVisible();
+  await expect(page.locator('[data-step-state="current"]')).toContainText("第 1 步 · 当前");
   await finishMixing(page);
   await page.getByRole("button", { name: "满意" }).click();
   await expect(page.getByRole("heading", { name: "满意收尾" })).toBeVisible();
@@ -133,9 +133,9 @@ test("completes the pivot journey and restores the mixing step after refresh", a
     buffer: await createTestImage(),
   });
   await page.getByRole("button", { name: "上传照片并完成" }).click();
-  await expect(page.getByRole("heading", { name: "调饮完成" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "调饮完成" })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "调饮完成" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "调饮完成" })).toBeVisible();
 });
 
 test("recovers from regenerate failure and a stale mixing version", async ({ page }) => {
@@ -168,7 +168,7 @@ test("recovers from regenerate failure and a stale mixing version", async ({ pag
   await expect(page.getByText("换批服务暂时不可用", { exact: true })).toBeVisible();
   await page.unroute("**/api/sessions/*/recipes");
   await page.getByRole("button", { name: "换一批" }).click();
-  await expect(page.getByText("第 1 / 3 套")).toBeVisible();
+  await expect(page.getByLabel("当前第 1 套，共 3 套")).toBeVisible();
 
   await openMixing(page);
   let failAdvance = true;
@@ -192,11 +192,11 @@ test("recovers from regenerate failure and a stale mixing version", async ({ pag
   });
 
   await page.getByRole("button", { name: "下一步" }).click();
-  await expect(page.getByRole("heading", { name: /第 1 步：/ })).toBeVisible();
+  await expect(page.locator('[data-step-state="current"]')).toContainText("第 1 步 · 当前");
   await expect(page.locator('[role="alert"]').filter({ hasText: "版本" })).toBeVisible();
   await page.unroute("**/api/sessions/*/mixing/advance");
   await page.getByRole("button", { name: "下一步" }).click();
-  await expect(page.getByRole("heading", { name: /第 2 步：/ })).toBeVisible();
+  await expect(page.locator('[data-step-state="current"]')).toContainText("第 2 步 · 当前");
 });
 
 test("retries the V2 adjustment after final drink upload failure and can skip", async ({
@@ -211,9 +211,9 @@ test("retries the V2 adjustment after final drink upload failure and can skip", 
 
   await page.getByRole("button", { name: "还想调整" }).click();
   await page.getByRole("button", { name: "提交调整反馈" }).click();
-  await expect(page.getByText(/调整方案 · V2/)).toBeVisible();
+  await expect(page.getByText("→ V2", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "按这个继续调" }).click();
-  await expect(page.getByRole("heading", { name: /第 1 步：/ })).toBeVisible();
+  await expect(page.locator('[data-step-state="current"]')).toContainText("第 1 步 · 当前");
   await finishMixing(page);
   await page.getByRole("button", { name: "满意" }).click();
   await expect(page.getByRole("heading", { name: "满意收尾" })).toBeVisible();
@@ -241,7 +241,7 @@ test("retries the V2 adjustment after final drink upload failure and can skip", 
   await expect(page.getByText("照片上传失败，请重试", { exact: true })).toBeVisible();
   await page.unroute("**/api/sessions/*/images");
   await page.getByRole("button", { name: "跳过，直接完成" }).click();
-  await expect(page.getByRole("heading", { name: "调饮完成" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "调饮完成" })).toBeVisible();
 });
 
 test("replays a committed preference save after its response is lost", async ({ page }) => {
