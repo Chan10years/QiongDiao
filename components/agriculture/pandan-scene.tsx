@@ -11,6 +11,7 @@ import { PANDAN_LAYOUT, PANDAN_SPOUT, PANDAN_FILTER_KETTLE_SCALE } from "./panda
 import { TeaTableSetting } from "./tea-table-setting";
 import { PandanJuiceScene } from "./pandan-juice-scene";
 import { PandanCrackScene } from "./pandan-crack-scene";
+import { FarmDragGuide } from "./farm-drag-guide";
 
 export function PandanScene({
   index,
@@ -44,6 +45,7 @@ export function PandanScene({
       data-testid="pandan-stage"
       data-scene={index}
       data-accepted={g.accepted}
+      data-interacting={g.holding || g.accepted}
       data-pouring={g.pouring}
       data-pandan-ml={g.amounts[0].toFixed(2)}
       data-coconut-ml={g.amounts[1].toFixed(2)}
@@ -52,12 +54,17 @@ export function PandanScene({
     >
       {!harvest && <TeaTableSetting entering={index === 1 || index === 4} staggerShrubs />}
       {index === 1 && <PandanJuiceScene gesture={g} action={action} />}
-      {index === 5 && <PandanJuiceScene gesture={g} action={action} coconut completed={completed} />}
+      {index === 5 && (
+        <PandanJuiceScene gesture={g} action={action} coconut completed={completed} />
+      )}
       {index === 4 && <PandanCrackScene gesture={g} action={action} />}
       {harvest && (
         <>
           {index === 3 && (
-            <g data-layer="coconut-rear-basket" className={g.accepted ? "tea-harvest-basket is-leaving" : undefined}>
+            <g
+              data-layer="coconut-rear-basket"
+              className={g.accepted ? "tea-harvest-basket is-leaving" : undefined}
+            >
               <defs>
                 <radialGradient id="coconut-basket-shadow" cx="38%" cy="37%" r="67%">
                   <stop offset="0" stopColor="#8b531e" stopOpacity=".4" />
@@ -83,45 +90,51 @@ export function PandanScene({
                 />
                 <ellipse cx={533} cy={1493} rx={132} ry={19} fill="url(#coconut-basket-contact)" />
               </g>
-              <image href="/art/agriculture/pandan/coconut-basket-outlined.webp" x={365} y={1293.5} width={330} height={220} />
+              <image
+                href="/art/agriculture/pandan/coconut-basket-outlined.webp"
+                x={365}
+                y={1293.5}
+                width={330}
+                height={220}
+              />
             </g>
           )}
           {/* Enlarge the whole palm, including its attached fruit, in front of the rear basket. */}
-          <g
-            className={g.accepted ? "tea-harvest-tree is-leaving" : undefined}
-          >
+          <g className={g.accepted ? "tea-harvest-tree is-leaving" : undefined}>
             <g transform={index === 3 ? "translate(-205 -1000) scale(1.8)" : undefined}>
-            {index === 0 && (
-              <g pointerEvents="none" data-layer="pandan-ground-contact">
-                <defs>
-                  <radialGradient id="pandan-root-shadow">
-                    <stop offset="0" stopColor="#886123" stopOpacity=".38" />
-                    <stop offset=".55" stopColor="#a87327" stopOpacity=".2" />
-                    <stop offset="1" stopColor="#ba842f" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                <ellipse cx={296} cy={1335} rx={104} ry={23} fill="url(#pandan-root-shadow)" />
-                <ellipse cx={296} cy={1332} rx={39} ry={7} fill="#956b27" opacity={0.2} />
-              </g>
-            )}
-            <PandanSprite
-              name={index === 0 ? "plant" : "palm-fruited"}
-              x={index === 0 ? 15 : 40}
-              y={index === 0 ? 820 : 770}
-              width={index === 0 ? 550 : 520}
-              height={index === 0 ? 572 : 700}
-            />
+              {index === 0 && (
+                <g pointerEvents="none" data-layer="pandan-ground-contact">
+                  <defs>
+                    <radialGradient id="pandan-root-shadow">
+                      <stop offset="0" stopColor="#886123" stopOpacity=".38" />
+                      <stop offset=".55" stopColor="#a87327" stopOpacity=".2" />
+                      <stop offset="1" stopColor="#ba842f" stopOpacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <ellipse cx={296} cy={1335} rx={104} ry={23} fill="url(#pandan-root-shadow)" />
+                  <ellipse cx={296} cy={1332} rx={39} ry={7} fill="#956b27" opacity={0.2} />
+                </g>
+              )}
+              <PandanSprite
+                name={index === 0 ? "plant" : "palm-fruited"}
+                x={index === 0 ? 15 : 40}
+                y={index === 0 ? 820 : 770}
+                width={index === 0 ? 550 : 520}
+                height={index === 0 ? 572 : 700}
+              />
             </g>
           </g>
-          {index === 0 && <g className={g.accepted ? "tea-harvest-basket is-leaving" : undefined}>
-            <image
-              href="/art/agriculture/lychee/basket.png"
-              x={index === 0 ? 345 : 435}
-              y={index === 0 ? 1280 : 1320}
-              width={index === 0 ? 465 : 390}
-              height={index === 0 ? 420 : 350}
-            />
-          </g>}
+          {index === 0 && (
+            <g className={g.accepted ? "tea-harvest-basket is-leaving" : undefined}>
+              <image
+                href="/art/agriculture/lychee/basket.png"
+                x={index === 0 ? 345 : 435}
+                y={index === 0 ? 1280 : 1320}
+                width={index === 0 ? 465 : 390}
+                height={index === 0 ? 420 : 350}
+              />
+            </g>
+          )}
         </>
       )}
       {index === 2 && (
@@ -141,9 +154,15 @@ export function PandanScene({
               <feGaussianBlur stdDeviation="2" />
             </filter>
           </defs>
-          <g className={`pandan-kettle-shadow${g.accepted ? " is-resting" : g.holding ? " is-lifted" : ""}`}>
+          <g
+            className={`pandan-kettle-shadow${g.accepted ? "is-resting" : g.holding ? "is-lifted" : ""}`}
+          >
             {/* Match the sprite's opaque base (about y=1298), not its padded image bounds. */}
-            <path d="M566 1272 Q657 1255 753 1277 C784 1285 820 1303 830 1317 C837 1334 776 1344 712 1335 C655 1328 603 1307 566 1290Z" fill="url(#pandan-kettle-cast)" filter="url(#pandan-kettle-shadow-edge)" />
+            <path
+              d="M566 1272 Q657 1255 753 1277 C784 1285 820 1303 830 1317 C837 1334 776 1344 712 1335 C655 1328 603 1307 566 1290Z"
+              fill="url(#pandan-kettle-cast)"
+              filter="url(#pandan-kettle-shadow-edge)"
+            />
             <ellipse cx={666} cy={1293} rx={106} ry={14} fill="url(#pandan-kettle-contact)" />
           </g>
         </g>
@@ -180,7 +199,11 @@ export function PandanScene({
         >
           <g
             className={
-              harvest && g.accepted ? `pandan-object ${index === 0 ? "pandan-tuft-landing" : "pandan-coconut-landing"}` : index === 2 && g.accepted ? "pandan-object pandan-kettle-return" : "pandan-object"
+              harvest && g.accepted
+                ? `pandan-object ${index === 0 ? "pandan-tuft-landing" : "pandan-coconut-landing"}`
+                : index === 2 && g.accepted
+                  ? "pandan-object pandan-kettle-return"
+                  : "pandan-object"
             }
             style={
               harvest || index === 2
@@ -261,8 +284,19 @@ export function PandanScene({
         <g className="tea-harvest-basket is-leaving" pointerEvents="none">
           {/* The original basket front occludes the same coconut as it settles inside. */}
           {/* Follow the inner lip of this exact sprite, including its raised side edges. */}
-          <defs><clipPath id="coconut-basket-front"><path d="M372 1370 C392 1399 452 1412 530 1412 C608 1412 668 1399 688 1370 L695 1514 H365 V1370Z" /></clipPath></defs>
-          <image href="/art/agriculture/pandan/coconut-basket-outlined.webp" x={365} y={1293.5} width={330} height={220} clipPath="url(#coconut-basket-front)" />
+          <defs>
+            <clipPath id="coconut-basket-front">
+              <path d="M372 1370 C392 1399 452 1412 530 1412 C608 1412 668 1399 688 1370 L695 1514 H365 V1370Z" />
+            </clipPath>
+          </defs>
+          <image
+            href="/art/agriculture/pandan/coconut-basket-outlined.webp"
+            x={365}
+            y={1293.5}
+            width={330}
+            height={220}
+            clipPath="url(#coconut-basket-front)"
+          />
         </g>
       )}
       {index === 0 && (
@@ -277,11 +311,25 @@ export function PandanScene({
               <stop offset="0" stopColor="white" stopOpacity="0" />
               <stop offset=".32" stopColor="white" />
             </linearGradient>
-            <mask id="pandan-root-mask" maskUnits="userSpaceOnUse" x="210" y="1255" width="170" height="110">
+            <mask
+              id="pandan-root-mask"
+              maskUnits="userSpaceOnUse"
+              x="210"
+              y="1255"
+              width="170"
+              height="110"
+            >
               <rect x="210" y="1255" width="170" height="110" fill="url(#pandan-root-reveal)" />
             </mask>
           </defs>
-          <PandanSprite name="plant" x={15} y={820} width={550} height={572} mask="url(#pandan-root-mask)" />
+          <PandanSprite
+            name="plant"
+            x={15}
+            y={820}
+            width={550}
+            height={572}
+            mask="url(#pandan-root-mask)"
+          />
         </g>
       )}
       {index === 0 && g.accepted && (
@@ -302,20 +350,32 @@ export function PandanScene({
           />
         </g>
       )}
-      {!g.accepted && !g.holding && !pour && index !== 0 && index !== 3 && index !== 4 && index !== 1 && index !== 5 && (
-        <ellipse
-          pointerEvents="none"
-          cx={PANDAN_LAYOUT[index].target.x}
-          cy={PANDAN_LAYOUT[index].target.y}
-          rx={65}
-          ry={25}
-          fill="none"
-          stroke="#fff5b6"
-          strokeWidth={5}
-          strokeDasharray="6 12"
-          opacity={0.75}
-        />
-      )}
+      {!g.accepted &&
+        !g.holding &&
+        !pour &&
+        index !== 0 &&
+        index !== 3 &&
+        index !== 4 &&
+        index !== 1 &&
+        index !== 5 && (
+          <ellipse
+            pointerEvents="none"
+            cx={PANDAN_LAYOUT[index].target.x}
+            cy={PANDAN_LAYOUT[index].target.y}
+            rx={65}
+            ry={25}
+            fill="none"
+            stroke="#fff5b6"
+            strokeWidth={5}
+            strokeDasharray="6 12"
+            opacity={0.75}
+          />
+        )}
+      <FarmDragGuide
+        from={pour ? spout : position}
+        to={pour ? { x: 365, y: index === 2 ? 1110 : 1190 } : PANDAN_LAYOUT[index].target}
+        visible={index !== 4 && g.holding && !g.accepted && !g.pouring}
+      />
       {index === 6 && (
         <text
           x={365}

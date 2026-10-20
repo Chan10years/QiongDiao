@@ -1,5 +1,6 @@
 "use client";
 import { useId, useLayoutEffect, useRef, type CSSProperties } from "react";
+
 import { getCup, type CupId, type Drink, type Portion } from "@/src/domain/virtual/model";
 import { usePourPlayback } from "./use-pour-playback";
 import { estimateMix } from "@/src/domain/virtual/estimate";
@@ -29,6 +30,7 @@ export function Glass({
 }) {
   const id = useId().replaceAll(":", "");
   const svgRef = useRef<SVGSVGElement>(null);
+
   const cup = getCup(cupId);
   const total = portions.reduce((sum, item) => sum + item.amountMl, 0);
   const motion = usePourPlayback(play, portions, initialPortions, onFinish);
@@ -66,6 +68,36 @@ export function Glass({
   const liquidColor = pouring?.attributes.color ?? color ?? "#abcac4";
   const nozzle = top - 16;
   const ripple = (motion.elapsed % 800) / 800;
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    const stage = svg?.closest<HTMLElement>(".scene-stage");
+    if (!svg || !stage || svg.closest(".cup-leaving") || typeof svg.getScreenCTM !== "function") {
+      return;
+    }
+    const measure = () => {
+      // Scene continuity uses compositor transforms; do not mistake them for a new layout.
+      if (stage.dataset.sceneMotion === "true") return;
+      const matrix = svg.getScreenCTM();
+      if (!matrix || matrix.d <= 0) return;
+      const contactY = matrix.f + 304 * matrix.d - stage.getBoundingClientRect().top;
+      const target = `${contactY - 34}px`;
+      if (stage.style.getPropertyValue("--tabletop-top") !== target)
+        stage.style.setProperty("--tabletop-top", target);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(svg);
+    observer.observe(stage);
+    stage.addEventListener("animationend", measure);
+    stage.addEventListener("scene-motion-end", measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      stage.removeEventListener("animationend", measure);
+      stage.removeEventListener("scene-motion-end", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [injectionSpace]);
   useLayoutEffect(() => {
     if (!play || !svgRef.current) return;
     const svg = svgRef.current;

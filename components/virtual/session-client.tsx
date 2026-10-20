@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TabletopPosition, type SceneGeometry } from "./tabletop-position";
 import { createRequestId } from "@/src/domain/id";
 import { getExperience } from "../agriculture/experience-client";
 import Link from "next/link";
@@ -14,6 +15,8 @@ import { VirtualAiConfigSchema, type VirtualAiConfig } from "@/src/domain/virtua
 import { getFarmPreset, type PresetId } from "@/src/domain/agriculture/presets";
 const AI_CONFIG_STORAGE_KEY = "virtual-ai-config";
 const aiActions = new Set(["recognition", "estimate-attributes", "mix-proposals"]);
+// Scenes that raise their sheet when the user arrives from another scene.
+const raisedOnEntry = new Set(["CONFIRM", "LOCAL_SELECTION", "WORKBENCH"]);
 export type Execute = (action: string, body?: Record<string, unknown>) => Promise<VirtualSession>;
 export class ClientError extends Error {
   constructor(
@@ -34,7 +37,8 @@ export function VirtualSessionClient({
   presetId?: PresetId;
   initialRecipeId?: string;
 }) {
-  const sceneRoot = useRef<HTMLDivElement>(null);
+  const tabletopPosition = useRef<SceneGeometry | null>(null);
+  const attributeAttempts = useRef(new Set<string>());
   const [entered, setEntered] = useState(true);
   const autoStarted = useRef(false);
   const startRequest = useRef<string | null>(null);
@@ -45,6 +49,11 @@ export function VirtualSessionClient({
   const [conflictSession, setConflictSession] = useState<VirtualSession | null>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const runningOperations = useRef(0);
+  const [sceneEntry, setSceneEntry] = useState<{ state: string; raised: boolean }>({
+    state: "",
+    raised: false,
+  });
   const [aiConfig, setAiConfig] = useState<VirtualAiConfig | null>(null);
   const [warning, setWarning] = useState<{
     hits: { ruleId: string; reason: string }[];
@@ -154,31 +163,12 @@ export function VirtualSessionClient({
         );
       }
       pending.current.delete(key);
-      if (
-        current.current?.state !== body.data.state &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
-        const layers = sceneRoot.current?.querySelectorAll<HTMLElement>(
-          ".scene-stage, .scene-panel",
-        );
-        // Table and controls leave together; keep both mounted until they clear the viewport.
-        const exits = Array.from(layers ?? [], (layer) =>
-          layer.animate([{ transform: "translateY(0)" }, { transform: "translateY(100dvh)" }], {
-            duration: 450,
-            easing: "cubic-bezier(0.55, 0, 0.85, 0.4)",
-            fill: "forwards",
-          }),
-        );
-        if (exits.length) {
-          await Promise.all(exits.map((exit) => exit.finished.catch(() => {})));
-          requestAnimationFrame(() => exits.forEach((exit) => exit.cancel()));
-        }
-      }
       return receive(body.data);
     },
     [aiConfig, receive, fetchSession, refresh],
   );
   const run = useCallback(async (operation: () => Promise<unknown>) => {
+    runningOperations.current++;
     setBusy(true);
     setError("");
     try {
@@ -186,7 +176,8 @@ export function VirtualSessionClient({
     } catch (error) {
       setError(error instanceof Error ? error.message : "网络中断，请重试。");
     } finally {
-      setBusy(false);
+      runningOperations.current--;
+      setBusy(runningOperations.current > 0);
     }
   }, []);
   const start = useCallback(async () => {
@@ -247,7 +238,13 @@ export function VirtualSessionClient({
         <Link href="/">返回地图</Link>
       </Scene>
     );
+  if (session.state !== sceneEntry.state)
+    setSceneEntry({
+      state: session.state,
+      raised: sceneEntry.state !== "" && raisedOnEntry.has(session.state),
+    });
   const props = {
+    attributeAttempts: attributeAttempts.current,
     session: session!,
     execute,
     busy,
@@ -257,41 +254,45 @@ export function VirtualSessionClient({
     onRefreshConflict,
   };
   return (
-    <div ref={sceneRoot} className="virtual-session-shell">
-      {(!session || session.state === "SCAN") && (
-        <IslandHome
-          presetName={getFarmPreset(session?.presetId ?? presetId)?.name}
-          capture={entered}
-          hasPhoto={Boolean(session?.imageId)}
-          busy={busy || Boolean(session && session.state !== "SCAN")}
-          onStart={start}
-          onBack={() => {
-            run(() => execute("navigate", { target: "LOCAL_SELECTION" }));
-            setError("");
-          }}
-          aiConfig={aiConfig}
-          onSaveAiConfig={(config) => {
-            sessionStorage.setItem(AI_CONFIG_STORAGE_KEY, JSON.stringify(config));
-            setAiConfig(config);
-          }}
-          onResetAiConfig={() => {
-            sessionStorage.removeItem(AI_CONFIG_STORAGE_KEY);
-            setAiConfig(null);
-          }}
-        >
-          {session?.state === "SCAN" && <Capture {...props} receive={receive} />}
-          {session && session.state !== "SCAN" && (
-            <p className="entry-preparing" role="status">
-              正在确认饮品
-            </p>
-          )}
-        </IslandHome>
-      )}
-      {session?.state === "CONFIRM" && <Confirm {...props} />}
-      {session?.state === "LOCAL_SELECTION" && <Selection {...props} />}
-      {session?.state === "WORKBENCH" && <Workbench {...props} />}
-      {session?.state === "RESULT" && <ResultView {...props} />}
-
+    <div
+      className="virtual-session-shell"
+      data-scene-entry={sceneEntry.raised ? "raise" : undefined}
+    >
+      <TabletopPosition.Provider value={tabletopPosition}>
+        {(!session || session.state === "SCAN") && (
+          <IslandHome
+            presetName={getFarmPreset(session?.presetId ?? presetId)?.name}
+            capture={entered}
+            hasPhoto={Boolean(session?.imageId)}
+            busy={busy || Boolean(session && session.state !== "SCAN")}
+            onStart={start}
+            onBack={() => {
+              run(() => execute("navigate", { target: "LOCAL_SELECTION" }));
+              setError("");
+            }}
+            aiConfig={aiConfig}
+            onSaveAiConfig={(config) => {
+              sessionStorage.setItem(AI_CONFIG_STORAGE_KEY, JSON.stringify(config));
+              setAiConfig(config);
+            }}
+            onResetAiConfig={() => {
+              sessionStorage.removeItem(AI_CONFIG_STORAGE_KEY);
+              setAiConfig(null);
+            }}
+          >
+            {session?.state === "SCAN" && <Capture {...props} receive={receive} />}
+            {session && session.state !== "SCAN" && (
+              <p className="entry-preparing" role="status">
+                正在确认饮品
+              </p>
+            )}
+          </IslandHome>
+        )}
+        {session?.state === "CONFIRM" && <Confirm {...props} />}
+        {session?.state === "LOCAL_SELECTION" && <Selection {...props} />}
+        {session?.state === "WORKBENCH" && <Workbench {...props} />}
+        {session?.state === "RESULT" && <ResultView {...props} />}
+      </TabletopPosition.Provider>
       {error && (
         <aside className="island-toast" role="alert">
           <span>{error}</span>
@@ -337,6 +338,7 @@ export function VirtualSessionClient({
   );
 }
 export interface ScreenProps {
+  attributeAttempts?: Set<string>;
   session: VirtualSession;
   execute: Execute;
   /** undefined: no conflict; null: conflict snapshot could not be fetched. */

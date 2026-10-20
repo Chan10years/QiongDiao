@@ -1,3 +1,4 @@
+import { FarmTapGuide } from "./farm-tap-guide";
 import { useId } from "react";
 import { OriginSprite } from "./origin-art";
 import { LycheeAutoPeel } from "./lychee-auto-peel";
@@ -237,6 +238,7 @@ export function LycheePeelScene({ gesture: g }: { gesture: OriginGesture }) {
           </g>
         </g>
       )}
+      <FarmTapGuide x={x + 95} y={y + 65} visible={!g.busy} />
       {g.accepted && <LycheeAutoPeel />}
     </g>
   );

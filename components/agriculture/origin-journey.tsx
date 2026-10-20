@@ -1,16 +1,17 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import type { FarmExperience, FarmStep } from "@/src/domain/agriculture/presets";
 import { CircleLink } from "./circle-transition";
-import { FarmReadingLink } from "./farm-reading";
 import { TeaBird, TeaPerch, TeaSpeechFrame } from "./tea-art";
+import { markFarmBirdHintSeen } from "./farm-tap-hint";
 import { LycheeScene } from "./lychee-scene";
 import { LYCHEE_PEEL_LAYOUT } from "./lychee-peel-scene";
 import { LYCHEE_HARVEST_LAYOUT } from "./lychee-harvest-scene";
 import { LYCHEE_JUICE_LAYOUT } from "./lychee-juice-art";
 import { useOriginGesture, type OriginAction } from "./use-origin-gesture";
+import { FarmDragGuide } from "./farm-drag-guide";
 import "./tea-journey.css";
 import "./origin-journey.css";
 import "./farm-finish.css";
@@ -88,20 +89,19 @@ export function OriginJourney({
             aria-label="小鸟讲解"
             aria-expanded={speaking}
             aria-controls="origin-speech"
-            onClick={() => setSpeaking((v) => !v)}
+            onClick={() => {
+              markFarmBirdHintSeen();
+              setSpeaking((v) => !v);
+            }}
           >
             <TeaBird />
           </button>
           {speaking && (
             <div className="tea-speech" id="origin-speech">
               <TeaSpeechFrame />
-              <button aria-label="关闭讲解" onClick={() => setSpeaking(false)}>
-                <X />
-              </button>
               <p>
                 {lycheeHarvest && g.phase < 0 ? "一穗荔枝，藏着果农的心意。" : displayStep.culture}
               </p>
-              <FarmReadingLink />
             </div>
           )}
         </section>
@@ -116,11 +116,17 @@ export function OriginJourney({
           data-scene={index}
           data-origin={preset.id}
           data-accepted={g.accepted}
+          data-interacting={g.holding || g.busy}
           data-water={g.water.toFixed(3)}
           data-phase={g.phase}
           aria-label={step.title}
         >
           <LycheeScene index={index} completed={completed} gesture={g} />
+          <FarmDragGuide
+            from={g.position}
+            to={lycheeHarvest ? LYCHEE_HARVEST_LAYOUT.target : LYCHEE_JUICE_LAYOUT.target}
+            visible={action !== "peel" && g.holding && !g.busy}
+          />
         </svg>
         {error && (
           <div className="origin-save-error" role="alert">

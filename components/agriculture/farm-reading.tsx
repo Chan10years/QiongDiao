@@ -30,6 +30,7 @@ export function FarmReadingLink() {
         open();
       }}
     >
+      <Sprout className="farm-reading-leaf" aria-hidden="true" />
       了解这一幕 <span aria-hidden="true">↓</span>
     </a>
   );
@@ -45,7 +46,9 @@ export function FarmStoryLayout({
   children: ReactNode;
 }) {
   const [choice, setChoice] = useState<{ scene: number; article: number } | null>(null);
+  const [readingVisible, setReadingVisible] = useState(false);
   const sceneTop = useRef<HTMLDivElement>(null);
+  const reading = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const origin = preset.id as StoryOrigin;
   const stories = farmStories[origin];
@@ -53,6 +56,15 @@ export function FarmStoryLayout({
   if (choice && choice.scene !== index) setChoice(null);
   const selected = choice?.scene === index ? choice.article : index;
   const story = stories[selected];
+  useEffect(() => {
+    if (!reading.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setReadingVisible(entry.isIntersecting),
+      { rootMargin: "0px 0px -80px 0px" },
+    );
+    observer.observe(reading.current);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     sceneTop.current?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [index]);
@@ -98,18 +110,15 @@ export function FarmStoryLayout({
         <div id="farm-scene-top" ref={sceneTop} tabIndex={-1}>
           {children}
         </div>
-        <div className="farm-reading-cue">
-          <a
-            href="#farm-reading-heading"
-            onClick={(event) => {
-              event.preventDefault();
-              openCurrent();
-            }}
-          >
-            向下读一读 · 农事与风土 <span aria-hidden="true">↓</span>
-          </a>
+        <div
+          className="farm-reading-cue"
+          data-visible={!readingVisible}
+          aria-hidden={readingVisible}
+          inert={readingVisible}
+        >
+          <FarmReadingLink />
         </div>
-        <section className="farm-reading" aria-label="农事与文化详细讲解">
+        <section ref={reading} className="farm-reading" aria-label="农事与文化详细讲解">
           <nav className="farm-reading-chapters" aria-label="讲解章节">
             {stories.slice(0, index + 1).map((item, chapter) => (
               <button
@@ -140,9 +149,11 @@ export function FarmStoryLayout({
               <p className="farm-reading-intro">{story.intro}</p>
             </header>
             <figure className="farm-reading-figure">
-              {/* Existing transparent illustrations are decorative; the caption carries their meaning. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={story.image} alt="" width={140} height={140} loading="lazy" />
+              <div className="farm-reading-art">
+                {/* Existing transparent illustrations are decorative; the caption carries their meaning. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={story.image} alt="" width={140} height={140} loading="lazy" />
+              </div>
               <figcaption>{story.caption}</figcaption>
             </figure>
             <section className="farm-reading-prose" aria-labelledby="farm-reading-farming">

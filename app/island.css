@@ -1353,7 +1353,7 @@
   overflow: clip;
 }
 .island-scene .island-background {
-  background-image: url("/art/island-background.webp");
+  background-image: url("/art/island-scene-background.webp");
   background-position: center;
   background-size: cover;
 }
@@ -1400,18 +1400,16 @@
   content: "";
   position: absolute;
   pointer-events: none;
-  left: calc(50% - 90vw);
-  bottom: -80dvh;
-  width: 180vw;
+  left: -15%;
+  top: calc(var(--tabletop-top, calc(100% - 85px)) + var(--tabletop-drop, 0px));
+  width: 130%;
   height: calc(80dvh + 85px);
-  border-radius: 50% 50% 0 0 / 90px 90px 0 0;
+  border-radius: 50% 50% 0 0 / 72px 72px 0 0;
   border-top: 6px solid #d7f4df;
   background: #b5e7d4;
-  animation: tabletop-enter 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .scene-stage > * {
   position: relative;
-  animation: stage-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) 600ms both;
 }
 .island-scene .island-header {
   position: relative;
@@ -1431,6 +1429,13 @@
   align-items: center;
   justify-content: flex-end;
   padding-bottom: 26px;
+}
+/* Collapsed: the sheet is out of the way, so let the cup and its tabletop settle lower. */
+.island-scene[data-panel-collapsed="true"] .scene-stage {
+  --tabletop-drop: 12px;
+}
+.island-scene[data-panel-collapsed="true"] .scene-stage :is(.mix-preview, .result-visual, .taste-preview) {
+  padding-bottom: 8px;
 }
 .scene-stage :is(.glass-scene, .cup-transition) {
   flex: 1;
@@ -1505,7 +1510,13 @@
   border-radius: 22px 22px 14px 14px;
   background: #e0f7ec;
   box-shadow: 0 -4px 22px #0c635a14;
-  animation: tabletop-enter 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Only the capture → confirm hand-off raises the sheet; the mixing steps keep the shell still. */
+.virtual-session-shell[data-scene-entry="capture"] .scene-panel {
+  animation: sheet-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.virtual-session-shell[data-scene-entry="capture"] .island-header {
+  animation: header-enter 420ms ease-out 100ms both;
 }
 .island-app .sheet-handle {
   flex: 0 0 44px;
@@ -2019,7 +2030,7 @@
   border-width: 1.5px;
 }
 .result-page .result-information .island-actions > .primary {
-  grid-column: 1 / -1;
+  grid-column: auto;
   font-size: 16px;
 }
 .result-page .result-information .island-actions svg {
@@ -2059,14 +2070,6 @@
     opacity: 1;
   }
 }
-@keyframes tabletop-enter {
-  from {
-    transform: translateY(100dvh);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
 @keyframes cup-exit-left {
   from {
     transform: translateX(0);
@@ -2088,6 +2091,16 @@
   65% {
     transform: translateY(-3px);
     opacity: 1;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes header-enter {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
   }
   to {
     transform: translateY(0);

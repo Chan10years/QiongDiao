@@ -3,6 +3,7 @@
   --story-wash: #dff0b3;
   --story-ink: #365344;
   --story-line: #9bb978;
+  --farm-scene-width: min(100%, var(--farm-content-max-width, 630px));
   background: #bcebdc;
   color: var(--story-ink);
   font-family: var(--font-app);
@@ -33,62 +34,103 @@
   left: 15%;
   top: 14.2%;
   width: 57%;
-  /* The SVG tail occupies the top of the stretched frame, above its text body. */
-  padding-top: 6cqw;
-  padding-bottom: 3cqw;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  padding: 2.5cqw 4cqw;
 }
 .farm-story-layout .tea-page.tea-page--illustrated .tea-speech > p {
   font-size: max(12px, 2.95cqw);
   line-height: 1.6;
 }
-.farm-story-layout .tea-speech .farm-reading-link {
-  position: relative;
-  z-index: 1;
-  grid-column: 1;
-  grid-row: 2;
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding-top: 4px;
-  color: #08777e;
-  font-size: max(12px, 2.8cqw);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  white-space: nowrap;
-}
 .farm-reading-cue {
-  max-width: 520px;
-  margin: auto;
-  background: #dff0b3;
-  border-top: 3px solid #57965c;
-  border-bottom: 3px solid #57965c;
-  text-align: center;
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 14px) scale(0.96);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 220ms ease,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 280ms;
+}
+.farm-reading-cue[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0) scale(1);
+  transition-delay: 0s;
+}
+@starting-style {
+  .farm-reading-cue[data-visible="true"] {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.96);
+  }
 }
 .farm-reading-cue a {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 16px;
-  min-height: 64px;
-  color: #326b42;
+  gap: 9px;
+  min-height: 48px;
+  padding: 8px 12px 8px 16px;
+  box-sizing: border-box;
+  border: 2px solid var(--story-accent);
+  border-radius: 28px 22px 28px 22px;
+  background: #fff9e7;
+  box-shadow:
+    0 4px 0 var(--story-accent),
+    0 7px 16px #254b3c26;
+  color: var(--story-accent);
   font-size: 14px;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+.farm-reading-cue a:hover {
+  background: #fffdf4;
+  transform: translateY(-2px);
+}
+.farm-reading-cue a:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--story-accent);
+}
+.farm-reading-cue a:focus-visible {
+  outline: 3px solid var(--story-accent);
+  outline-offset: 5px;
+}
+.farm-reading-leaf {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2;
 }
 .farm-reading-cue a span {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 2px solid #57965c;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--story-line);
   border-radius: 50%;
-  background: #fffbe7;
-  font-size: 19px;
+  background: var(--story-wash);
+  font-size: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .farm-reading-cue,
+  .farm-reading-cue a {
+    transition: none;
+  }
 }
 .farm-reading {
-  max-width: 520px;
+  width: var(--farm-scene-width);
+  max-width: none;
   margin: auto;
   padding: 28px 24px 40px;
   box-sizing: border-box;
@@ -174,7 +216,8 @@
 }
 .farm-reading-figure {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 140px) minmax(0, 10em);
   align-items: center;
   justify-content: center;
   gap: 16px;
@@ -182,20 +225,27 @@
   padding: 12px 0 22px;
   border-bottom: 2px dashed var(--story-line);
 }
-.farm-reading-figure::before {
+.farm-reading-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.farm-reading-art::before {
   content: "";
   position: absolute;
-  left: 4%;
-  bottom: 30px;
-  width: 130px;
-  height: 80px;
+  left: 50%;
+  bottom: 6%;
+  width: 94%;
+  height: 57%;
+  transform: translateX(-50%);
   border-radius: 50%;
   background: var(--story-wash);
 }
-.farm-reading-figure img {
+.farm-reading-art img {
   position: relative;
-  width: 140px;
-  height: 140px;
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 .farm-reading-figure figcaption {
@@ -295,4 +345,16 @@
   .farm-reading {
     padding-inline: 38px;
   }
+}
+
+/* Preserve the approved portrait width; the document scrolls through the full scene. */
+.farm-story-layout #farm-scene-top {
+  width: var(--farm-scene-width);
+  margin-inline: auto;
+}
+.farm-story-layout #farm-scene-top .tea-page--illustrated {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  aspect-ratio: 862 / 1824;
 }

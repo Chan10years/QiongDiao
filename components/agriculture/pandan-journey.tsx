@@ -1,11 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import type { FarmExperience } from "@/src/domain/agriculture/presets";
 import { getExperience, advanceExperience } from "./experience-client";
 import { CircleLink, useCircleNavigation, useCircleSceneAction } from "./circle-transition";
 import { TeaBird, TeaPerch, TeaSpeechFrame } from "./tea-art";
-import { FarmReadingLink, FarmStoryLayout } from "./farm-reading";
+import { markFarmBirdHintSeen } from "./farm-tap-hint";
+import { FarmStoryLayout } from "./farm-reading";
 import { PandanScene } from "./pandan-scene";
 import "./tea-journey.css";
 import "./farm-finish.css";
@@ -100,18 +101,17 @@ export function PandanJourney({ preset }: { preset: FarmExperience }) {
               className="tea-bird"
               aria-label="小鸟讲解"
               aria-expanded={speaking}
-              onClick={() => setSpeaking(!speaking)}
+              onClick={() => {
+                markFarmBirdHintSeen();
+                setSpeaking(!speaking);
+              }}
             >
               <TeaBird />
             </button>
             {speaking && (
               <div className="tea-speech" id="pandan-speech">
                 <TeaSpeechFrame />
-                <button aria-label="关闭讲解" onClick={() => setSpeaking(false)}>
-                  <X />
-                </button>
                 <p>{step.culture}</p>
-                <FarmReadingLink />
               </div>
             )}
           </section>

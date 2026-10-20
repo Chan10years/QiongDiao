@@ -1,0 +1,167 @@
+/* Shared portrait viewport and three user-selectable illustrated frames. */
+.portrait-shell {
+  --portrait-width: min(100vw, var(--farm-content-max-width));
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  background: #f3e6ca;
+}
+.portrait-content {
+  position: relative;
+  z-index: 1;
+  width: var(--portrait-width);
+  min-height: 100svh;
+  margin-inline: auto;
+  box-shadow: 0 0 20px #67401925;
+}
+.portrait-side-panels,
+.background-picker {
+  display: none;
+}
+.farm-map-page {
+  container-type: inline-size;
+  min-height: calc(var(--portrait-width) * 1.7);
+}
+/* The shared backdrop stays in place while the leaves cover only the portrait content. */
+.circle-transition::before,
+.circle-transition::after {
+  display: none;
+}
+@media (min-width: 760px) {
+  .portrait-side-panels {
+    --post-width: clamp(24px, 2.3vw, 38px);
+    display: block;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+  .portrait-side-panels > span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: max(0px, calc((100% - var(--farm-content-max-width)) / 2));
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+  .portrait-side-panels > span:first-child {
+    left: 0;
+  }
+  .portrait-side-panels > span:last-child {
+    right: 0;
+  }
+  .background-layer {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 550ms ease-in-out;
+  }
+  .background-layer[data-active="true"] {
+    opacity: 1;
+  }
+  .portrait-side-panels > span:first-child .background-layer {
+    background-position: left center;
+  }
+  .portrait-side-panels > span:last-child .background-layer {
+    background-position: right center;
+  }
+  .portrait-side-panels > span::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    width: var(--post-width);
+    background: #cb8b3f url("/art/backgrounds/timber-post.webp") center / 100% 100% no-repeat;
+    box-shadow:
+      inset 2px 0 1px #ffe2a580,
+      inset -2px 0 1px #74451855,
+      0 0 8px #64421d40;
+  }
+  .portrait-side-panels > span:first-child::after {
+    right: 0;
+  }
+  .portrait-side-panels > span:last-child::after {
+    left: 0;
+    transform: scaleX(-1);
+  }
+  .background-picker {
+    display: grid;
+    gap: 8px;
+    position: fixed;
+    right: 18px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    z-index: 90;
+    font-family: var(--font-app);
+  }
+  .background-toggle,
+  .background-options button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: #61411f;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+  }
+  .background-toggle {
+    justify-self: end;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1.5px solid #a47538;
+    border-radius: 24px;
+    background: #fff8e8f2;
+    box-shadow: 0 3px 10px #68461f20;
+  }
+  .background-options {
+    padding: 6px;
+    border: 1.5px solid #bd945d;
+    border-radius: 16px;
+    background: #fff9ed;
+    box-shadow: 0 6px 24px #583d2526;
+  }
+  .background-options button {
+    width: 172px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    text-align: left;
+  }
+  .background-options button[aria-pressed="true"] {
+    background: #efdfb8;
+  }
+  .background-options button:hover {
+    background: #f5e9cc;
+  }
+  .background-options button > svg {
+    margin-left: auto;
+  }
+  .background-swatch {
+    width: 28px;
+    height: 28px;
+    border: 1px solid #9f7a4a66;
+    border-radius: 7px;
+    background: url("/art/backgrounds/wood-left.webp") center / cover;
+  }
+  .background-swatch[data-background="botanical"] {
+    background-image: url("/art/backgrounds/botanical-left.webp");
+  }
+  .background-swatch[data-background="coast"] {
+    background-image: url("/art/backgrounds/coast-left.webp");
+  }
+  .background-picker button:focus-visible {
+    outline: 3px solid #24766c;
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .background-layer {
+    transition: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { FarmTapGuide } from "./farm-tap-guide";
 import { MaterialDish } from "./origin-art";
 import { PandanSprite } from "./pandan-art";
 import type { PandanGesture } from "./use-pandan-gesture";
@@ -74,6 +75,7 @@ export function PandanCrackScene({
               </g>
             )}
           </g>
+          <FarmTapGuide x={75} y={45} visible={!g.accepted && !g.holding} />
         </g>
       </g>
     </g>

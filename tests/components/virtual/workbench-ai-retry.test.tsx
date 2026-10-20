@@ -110,6 +110,10 @@ function setup({
       }
       // Force the consumer to use the returned draft version, rather than captured initial props.
       current.draft.version++;
+    } else if (action === "navigate") {
+      current.state = body.target;
+    } else if (action === "material-selection") {
+      current.state = "WORKBENCH";
     } else if (action === "mix-draft") {
       if (saveFails)
         return {
@@ -237,4 +241,19 @@ it("failed draft flush stops the AI chain before enrichment and preserves the lo
   expect(screen.getByRole("slider", { name: "测试果汁用量滑杆" })).toHaveValue("123");
   expect(screen.getByRole("button", { name: /高杯/ })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("button", { name: "重试保存" })).toBeEnabled();
+});
+
+it("returning to the same materials does not repeat the automatic attribute request", async () => {
+  const app = setup({ alwaysFail: true });
+  await screen.findByText("临时服务不可用");
+  fireEvent.click(screen.getByRole("button", { name: "返回" }));
+  await screen.findByRole("heading", { name: "选择调饮材料" });
+  fireEvent.click(screen.getByRole("button", { name: "仅使用我的饮品" }));
+  await screen.findByRole("heading", { name: "调一杯，试试看" });
+  expect(app.commands.map((command) => command.action)).toEqual([
+    "estimate-attributes",
+    "navigate",
+    "material-selection",
+  ]);
+  expect(screen.getByRole("button", { name: "返回" })).toBeEnabled();
 });

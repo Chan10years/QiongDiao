@@ -1,3 +1,4 @@
+import { FarmTapGuide } from "./farm-tap-guide";
 import { type CSSProperties } from "react";
 import {
   CoffeeBeans,
@@ -66,6 +67,11 @@ export function CoffeeRoast({ gesture: g }: { gesture: CoffeeGesture }) {
           </g>
         </g>
       )}
+      <g
+        transform={`translate(${COFFEE_LAYOUT.roast.start.x} ${COFFEE_LAYOUT.roast.start.y}) scale(.8)`}
+      >
+        <FarmTapGuide x={65} y={40} visible={!g.busy && !g.holding} />
+      </g>
       {g.accepted && (
         <>
           <g className="coffee-next-station" pointerEvents="none">

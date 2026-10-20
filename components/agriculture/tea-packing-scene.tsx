@@ -1,5 +1,7 @@
 "use client";
 
+import { FarmTapGuide } from "./farm-tap-guide";
+
 import { useEffect, useState } from "react";
 import { TeaCup, TeaKettle } from "./tea-art";
 import {
@@ -110,6 +112,7 @@ export function TeaPackingScene({ packed, onPack }: { packed: boolean; onPack: (
               />
             </g>
           </g>
+          <FarmTapGuide x={105} y={85} visible={ready && !packed} />
         </g>
       </g>
       {packed && (

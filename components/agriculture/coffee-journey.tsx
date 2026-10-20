@@ -2,17 +2,18 @@
 
 import { useRef, useState, type RefObject } from "react";
 import { preload } from "react-dom";
-import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import type { FarmExperience } from "@/src/domain/agriculture/presets";
 import { CircleLink } from "./circle-transition";
-import { FarmReadingLink } from "./farm-reading";
 import { TeaBird, TeaPerch, TeaSpeechFrame } from "./tea-art";
+import { markFarmBirdHintSeen } from "./farm-tap-hint";
 import { CoffeeSprite } from "./coffee-art";
 import { COFFEE_PRELOAD } from "./coffee-assets";
 import { CoffeeHarvest } from "./coffee-harvest";
 import { CoffeeRoast } from "./coffee-roast";
 import { CoffeePour } from "./coffee-pour";
-import { type CoffeeSceneIndex } from "./coffee-layout";
+import { COFFEE_LAYOUT, coffeeSpout, type CoffeeSceneIndex } from "./coffee-layout";
+import { FarmDragGuide } from "./farm-drag-guide";
 import { useCoffeeGesture } from "./use-coffee-gesture";
 import "./tea-journey.css";
 import "./coffee-journey.css";
@@ -122,18 +123,17 @@ export function CoffeeJourney({
             aria-label="小鸟讲解"
             aria-expanded={speaking}
             aria-controls="coffee-speech"
-            onClick={() => setClosedFor(speaking ? index : null)}
+            onClick={() => {
+              markFarmBirdHintSeen();
+              setClosedFor(speaking ? index : null);
+            }}
           >
             <TeaBird />
           </button>
           {speaking && (
             <div className="tea-speech" id="coffee-speech">
               <TeaSpeechFrame />
-              <button aria-label="关闭讲解" onClick={() => setClosedFor(index)}>
-                <X />
-              </button>
               <p>{step.culture}</p>
-              <FarmReadingLink />
             </div>
           )}
         </section>
@@ -186,6 +186,7 @@ function CoffeeAct({
       className="coffee-act"
       data-testid="coffee-act"
       data-accepted={g.accepted}
+      data-interacting={g.holding || g.busy}
       data-water={g.water.toFixed(3)}
       data-phase={g.phase}
     >
@@ -196,6 +197,17 @@ function CoffeeAct({
       ) : (
         <CoffeePour gesture={g} completed={completed} />
       )}
+      <FarmDragGuide
+        from={index === 2 ? coffeeSpout(g.position) : g.position}
+        to={
+          index === 0
+            ? COFFEE_LAYOUT.harvest.target
+            : index === 1
+              ? COFFEE_LAYOUT.roast.target
+              : COFFEE_LAYOUT.filter
+        }
+        visible={g.holding && !g.busy && !g.pouring}
+      />
       <text className="coffee-sr-status" role="status" aria-live="polite">
         {g.hint}
       </text>

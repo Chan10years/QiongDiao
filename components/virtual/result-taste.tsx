@@ -1,11 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { RotateCcw, ArrowLeft, ArrowRight, House } from "lucide-react";
+import { RotateCcw, ArrowLeft, House } from "lucide-react";
 import { Glass } from "./glass";
 import { Scene } from "./scene";
 import type { ScreenProps } from "./session-client";
 import { portionAmount, portionUnit, type MixResult } from "@/src/domain/virtual/model";
-import { MakingGuide } from "./making-guide";
 import { getFarmPreset } from "@/src/domain/agriculture/presets";
 import { useCircleNavigation } from "../agriculture/circle-transition";
 export function PortionTable({ result }: { result: MixResult }) {
@@ -38,7 +37,6 @@ export function ResultView({ session, execute, busy, run }: ScreenProps) {
   const [animation, setAnimation] = useState(0);
   const [play, setPlay] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [making, setMaking] = useState(false);
   useEffect(() => {
     const key = `animate:${session.id}`;
     if (sessionStorage.getItem(key) === result.id) {
@@ -54,8 +52,6 @@ export function ResultView({ session, execute, busy, run }: ScreenProps) {
     setPlay(false);
     setCollapsed(false);
   }, []);
-  if (making)
-    return <MakingGuide key={result.id} result={result} onClose={() => setMaking(false)} />;
   return (
     <Scene
       title="这一杯，会是什么味道？"
@@ -142,11 +138,8 @@ export function ResultView({ session, execute, busy, run }: ScreenProps) {
           </p>
         ))}
         <div className="island-actions">
-          <button className="primary" disabled={busy || play} onClick={() => setMaking(true)}>
-            按步骤实际制作 <ArrowRight />
-          </button>
-
           <button
+            className="primary"
             disabled={busy || play}
             onClick={() => run(() => execute("navigate", { target: "WORKBENCH" }))}
           >
@@ -154,6 +147,7 @@ export function ResultView({ session, execute, busy, run }: ScreenProps) {
             返回调整
           </button>
           <button
+            className="primary"
             disabled={busy || play}
             onClick={() => navigate("/")}
           >

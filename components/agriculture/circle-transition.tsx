@@ -61,15 +61,17 @@ export function CircleTransition({ children }: { children: ReactNode }) {
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const animate = useCallback((from: number, to: number, done: () => void) => {
     animations.current.forEach((animation) => animation.cancel());
-    const width = innerWidth,
-      height = innerHeight;
+    const stage = overlay.current?.querySelector<HTMLElement>(".transition-stage");
+    const bounds = stage?.getBoundingClientRect();
+    const width = bounds?.width || innerWidth,
+      height = bounds?.height || innerHeight;
     const pixels = (value: string) =>
       parseFloat(value) *
-      (value.includes("vmax")
+      (value.includes("cqmax") || value.includes("vmax")
         ? Math.max(width, height) / 100
-        : value.includes("vh")
+        : value.includes("cqh") || value.includes("vh")
           ? height / 100
-          : value.includes("vw")
+          : value.includes("cqw") || value.includes("vw")
             ? width / 100
             : 1);
     const running: Animation[] = [];
@@ -197,30 +199,32 @@ export function CircleTransition({ children }: { children: ReactNode }) {
         aria-hidden="true"
         data-testid="circle-transition"
       >
-        {leaves.map((leaf, i) => (
-          <div
-            key={i}
-            className={`transition-leaf transition-leaf-side-${leaf.side} transition-plant-${leaf.kind} transition-plant-lane-${leaf.lane}`}
-            style={
-              {
-                "--lane": leaf.lane,
-                "--angle": `${leaf.angle}deg`,
-                "--swing": `${leaf.swing}deg`,
-                "--travel": 1,
-                "--bend": 0,
-                "--plant-x": `${leaf.x}%`,
-                "--plant-y": `${leaf.y}%`,
-                "--plant-scale": leaf.scale,
-                "--arc-x": `${leaf.arcX}vw`,
-                "--arc-y": `${leaf.arcY}dvh`,
-                "--mirror": leaf.mirror,
-              } as CSSProperties
-            }
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/art/agriculture/transition-${leaf.art}.webp`} alt="" draggable={false} />
-          </div>
-        ))}
+        <div className="transition-stage">
+          {leaves.map((leaf, i) => (
+            <div
+              key={i}
+              className={`transition-leaf transition-leaf-side-${leaf.side} transition-plant-${leaf.kind} transition-plant-lane-${leaf.lane}`}
+              style={
+                {
+                  "--lane": leaf.lane,
+                  "--angle": `${leaf.angle}deg`,
+                  "--swing": `${leaf.swing}deg`,
+                  "--travel": 1,
+                  "--bend": 0,
+                  "--plant-x": `${leaf.x}%`,
+                  "--plant-y": `${leaf.y}%`,
+                  "--plant-scale": leaf.scale,
+                  "--arc-x": `${leaf.arcX}cqw`,
+                  "--arc-y": `${leaf.arcY}cqh`,
+                  "--mirror": leaf.mirror,
+                } as CSSProperties
+              }
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/art/agriculture/transition-${leaf.art}.webp`} alt="" draggable={false} />
+            </div>
+          ))}
+        </div>
       </div>
     </Navigation.Provider>
   );

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("selection sheet stays open and enters with the tabletop", async ({ page }) => {
+test("selection sheet stays open and the tabletop stays still", async ({ page }) => {
   await page.goto("/mix");
   await expect(page.getByRole("heading", { name: "选择调饮材料" })).toBeVisible();
   const stage = page.locator(".scene-stage");
@@ -11,11 +11,12 @@ test("selection sheet stays open and enters with the tabletop", async ({ page })
     return [table, panel].map((style) => ({
       name: style.animationName,
       duration: style.animationDuration,
-      delay: style.animationDelay,
     }));
   });
-  expect(timing[0]).toEqual(timing[1]);
-  expect(timing[0].name).toBe("tabletop-enter");
+  expect(timing).toEqual([
+    { name: "none", duration: "0s" },
+    { name: "none", duration: "0s" },
+  ]);
   await page.evaluate(() =>
     Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))),
   );

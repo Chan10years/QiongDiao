@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { farmPresets, getFarmPreset, type PresetId } from "@/src/domain/agriculture/presets";
 import { CircleLink } from "./circle-transition";
@@ -36,6 +37,16 @@ export function FarmMap() {
       <OceanMotion />
       <div className="farm-frame farm-frame-top" aria-hidden="true" />
       <div className="farm-frame farm-frame-bottom" aria-hidden="true" />
+      <h1 className="farm-map-brand">
+        <Image
+          src="/art/agriculture/qiongdiao-logo.webp"
+          alt="琼调 QiongDiao"
+          width={1000}
+          height={402}
+          sizes="28vw"
+          loading="eager"
+        />
+      </h1>
       <nav className="farm-map" aria-label="选择农园">
         {/* Art and accessible hit targets share one aspect ratio across viewport sizes. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -31,6 +31,7 @@ export function Workbench({
   conflictSession,
   onAdoptServer,
   onRefreshConflict,
+  attributeAttempts,
 }: ScreenProps) {
   const [draft, setDraft] = useState<DraftInput>({
     cupId: session.draft.cupId,
@@ -78,6 +79,15 @@ export function Workbench({
   }, [session]);
   useEffect(() => {
     if (appearanceRequested.current || !session.materials.some(needsAttributes)) return;
+    const attemptKey = JSON.stringify([
+      session.id,
+      session.materials
+        .filter(needsAttributes)
+        .map((item) => item.id)
+        .sort(),
+    ]);
+    if (attributeAttempts?.has(attemptKey)) return;
+    attributeAttempts?.add(attemptKey);
     // Only the explicit AI action retries after this initial best-effort attempt.
     appearanceRequested.current = true;
     run(async () => {
@@ -89,7 +99,7 @@ export function Workbench({
         appearanceRunning.current = null;
       }
     });
-  }, [session.materials, execute, run]);
+  }, [session.id, session.materials, execute, run, attributeAttempts]);
   const save = useCallback(async () => {
     if (conflictRef.current) throw new Error("本地编辑已保留，请先选择恢复方式。");
     if (running.current) {

@@ -328,6 +328,7 @@ export function Confirm({ session, execute, busy, run }: ScreenProps) {
   return (
     <Scene
       title="是这些饮品吗？"
+      locked={busy}
       className="confirm-page"
       onBack={() => run(() => execute("navigate", { target: "SCAN" }))}
     >
@@ -427,6 +428,7 @@ export function Selection({ session, execute, busy, run }: ScreenProps) {
   return (
     <Scene
       title="选择调饮材料"
+      locked={busy}
       className="selection-page"
       panelTitle="调饮材料"
       collapsible={false}

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { PortraitShell } from "@/components/agriculture/portrait-shell";
 import { CircleTransition } from "@/components/agriculture/circle-transition";
 
 import "./globals.css";
@@ -7,6 +8,7 @@ import "./final-ui-polish.css";
 import "../public/fonts/noto-sans-sc/font.css";
 import "./island.css";
 import "./agriculture.css";
+import "./portrait-shell.css";
 
 export const metadata: Metadata = {
   title: "海南风味 · 从农园到杯中",
@@ -23,7 +25,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="zh-CN">
       <body>
-        <CircleTransition>{children}</CircleTransition>
+        <CircleTransition>
+          <PortraitShell>{children}</PortraitShell>
+        </CircleTransition>
       </body>
     </html>
   );

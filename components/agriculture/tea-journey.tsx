@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } fr
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import type { FarmStep } from "@/src/domain/agriculture/presets";
 import { CircleLink } from "./circle-transition";
-import { FarmReadingLink } from "./farm-reading";
 import {
   TeaBird,
   TeaPerch,
@@ -32,6 +31,8 @@ import {
   TEA_BUNDLE_BOTTOM_Y,
 } from "./tea-table-setting";
 import { TeaLiquid, TeaWaterStream, TeaSteam } from "./tea-pour-effects";
+import { FarmDragGuide } from "./farm-drag-guide";
+import { markFarmBirdHintSeen } from "./farm-tap-hint";
 import "./tea-journey.css";
 
 type Point = { x: number; y: number };
@@ -277,20 +278,17 @@ export function TeaJourney({
             aria-label="小鸟讲解"
             aria-expanded={speaking}
             aria-controls="tea-speech"
-            onClick={() => setSpeaking((v) => !v)}
+            onClick={() => {
+              markFarmBirdHintSeen();
+              setSpeaking((v) => !v);
+            }}
           >
             <TeaBird />
           </button>
           {speaking && (
             <div className="tea-speech" id="tea-speech">
               <TeaSpeechFrame />
-              <button aria-label="关闭讲解" onClick={() => setSpeaking(false)}>
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="m4 4 8 8M12 4l-8 8" />
-                </svg>
-              </button>
               <p>{step.culture}</p>
-              <FarmReadingLink />
             </div>
           )}
         </section>
@@ -306,6 +304,7 @@ export function TeaJourney({
           data-scene={index}
           data-water={water.toFixed(3)}
           data-packed={packed}
+          data-interacting={holding || Boolean(transition) || completed}
           data-collected={leaves.filter((l) => l.collected).length}
         >
           <defs>
@@ -390,6 +389,13 @@ export function TeaJourney({
               )}
             </>
           )}
+          {index === 0 && (
+            <FarmDragGuide
+              from={leaves[activeLeaf ?? 0]}
+              to={{ x: 663 + TEA_BASKET_OFFSET_X, y: 1325 }}
+              visible={holding && !transition && !completed}
+            />
+          )}
           {index === 1 && <TeaPackingScene packed={packed} onPack={() => setPacked(true)} />}
           {index === 2 && (
             <>
@@ -461,6 +467,14 @@ export function TeaJourney({
                 <TeaCup front />
               </g>
               <TeaTableForeground />
+              <FarmDragGuide
+                from={{
+                  x: (kettle.x + TEA_KETTLE_SPOUT.x * TEA_KETTLE_SCALE) * 2.1 + TEA_POUR_OFFSET_X,
+                  y: (kettle.y + TEA_KETTLE_SPOUT.y * TEA_KETTLE_SCALE) * 2.1 + 650,
+                }}
+                to={{ x: 181 * 2.1 + TEA_POUR_OFFSET_X, y: 218 * 2.1 + 650 }}
+                visible={holding && !pouring && !transition && !completed}
+              />
             </>
           )}
         </svg>

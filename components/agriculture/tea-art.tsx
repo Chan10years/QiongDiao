@@ -1,3 +1,5 @@
+import { FarmTapGuide } from "./farm-tap-guide";
+import { useFarmBirdHintSeen } from "./farm-tap-hint";
 import Image from "next/image";
 const art = (name: string) => `/art/agriculture/tea/${name}.png`;
 // Move both basket layers, deposited leaves and drop bounds together.
@@ -41,16 +43,27 @@ export function TeaBasket({ front = false }: { front?: boolean }) {
   );
 }
 export function TeaBird() {
+  const seen = useFarmBirdHintSeen();
   return (
-    <Image
-      src={art("bird-reference")}
-      width={160}
-      height={160}
-      alt=""
-      draggable={false}
-      loading="eager"
-      unoptimized
-    />
+    <>
+      <Image
+        src={art("bird-reference")}
+        width={160}
+        height={160}
+        alt=""
+        draggable={false}
+        loading="eager"
+        unoptimized
+      />
+      <svg
+        className="farm-tap-bird-hint"
+        viewBox="-50 -50 100 120"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <FarmTapGuide visible dismissed={seen} label="" />
+      </svg>
+    </>
   );
 }
 export function TeaPerch() {
@@ -84,15 +97,16 @@ export function TeaSpeechFrame() {
   );
 }
 
-/** Reference scene uses the original 862 × 1824 artboard, including transparent margins. */
+/** Complete shrub extends offstage; its petiole stays at the shared picking anchor. */
 export function TeaHarvestShrub() {
   return (
     <g pointerEvents="none" data-layer="shrub-back">
       <image
-        href={art("shrub-reference")}
-        y={294}
-        width={562}
-        height={1276}
+        href={art("shrub-complete-v2")}
+        x={-442}
+        y={311}
+        width={947}
+        height={1382}
         preserveAspectRatio="none"
       />
     </g>

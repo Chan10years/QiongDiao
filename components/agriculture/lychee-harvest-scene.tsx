@@ -102,26 +102,6 @@ export function LycheeHarvestScene({ gesture: g }: { gesture: OriginGesture }) {
             </g>
           </g>
         </g>
-        {!g.detached && !g.holding && (
-          <g className="lychee-drag-guide" pointerEvents="none" aria-hidden="true">
-            <path
-              d="M478 960Q565 1080 465 1175"
-              fill="none"
-              stroke="#fff4b0"
-              strokeWidth={12}
-              strokeLinecap="round"
-              strokeDasharray="13 23"
-            />
-            <path
-              d="m444 1150 17 38 35-24"
-              fill="none"
-              stroke="#fff4b0"
-              strokeWidth={13}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </g>
-        )}
         {!g.accepted && (
           <g
             role="button"

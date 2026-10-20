@@ -1,5 +1,5 @@
 import { useId, type CSSProperties } from "react";
-import { CoffeeGuide, CoffeeSprite } from "./coffee-art";
+import { CoffeeSprite } from "./coffee-art";
 import { COFFEE_LAYOUT } from "./coffee-layout";
 import type { CoffeeGesture } from "./use-coffee-gesture";
 
@@ -73,9 +73,6 @@ export function CoffeeHarvest({ gesture: g }: { gesture: CoffeeGesture }) {
             </g>
           </g>
         </g>
-        {!g.detached && !g.holding && (
-          <CoffeeGuide from={{ x: 445, y: 1090 }} to={{ x: 476, y: 1245 }} />
-        )}
         {!g.accepted && (
           <g
             role="button"

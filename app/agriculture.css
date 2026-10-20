@@ -1,3 +1,11 @@
+:root {
+  --farm-content-max-width: 630px;
+}
+@media (min-width: 760px) {
+  :root {
+    --farm-content-max-width: min(630px, max(360px, 50svh));
+  }
+}
 .farm-page .island-content {
   --sheet-height: min(43dvh, 380px);
 }
@@ -827,7 +835,8 @@
   place-items: center;
   width: 100%;
   height: 100dvh;
-  min-height: 170vw;
+  min-height: calc(var(--portrait-width, 100vw) * 1.7);
+  container-type: inline-size;
   overflow: hidden;
   isolation: isolate;
   background: #27cbe8;
@@ -853,6 +862,23 @@
   top: 0;
   aspect-ratio: var(--frame-top-ratio);
   background-image: url("/art/agriculture/map-frame-top.webp");
+}
+.farm-map-brand {
+  position: absolute;
+  z-index: 4;
+  top: 3cqw;
+  left: 50%;
+  width: 28%;
+  margin: 0;
+  line-height: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.farm-map-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
 }
 .farm-frame-bottom {
   bottom: 0;
@@ -928,8 +954,8 @@
   width: 96%;
   position: absolute;
   left: 2%;
-  top: calc(50% - 3vw);
-  margin-top: -43.636vw;
+  top: calc(50% - 3cqw);
+  margin-top: -43.636cqw;
   transform: none;
   height: auto;
   /* The source sprite is square; this restores the reference coastline's width/height. */
@@ -1029,10 +1055,36 @@
   overflow: hidden;
   isolation: isolate;
 }
+.transition-stage {
+  position: relative;
+  width: min(100%, var(--farm-content-max-width));
+  height: 100%;
+  margin-inline: auto;
+  container-type: size;
+  overflow: hidden;
+}
+/* Fade the decorative margins while the portrait canopy changes the central scene. */
+.circle-transition::before,
+.circle-transition::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: max(0px, calc((100% - var(--farm-content-max-width)) / 2));
+  background: #f4f5e7;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+.circle-transition::before { left: 0; }
+.circle-transition::after { right: 0; }
+.circle-transition:is([data-phase="closing"], [data-phase="covered"])::before,
+.circle-transition:is([data-phase="closing"], [data-phase="covered"])::after {
+  opacity: 1;
+}
 .transition-leaf {
   position: absolute;
-  width: max(100vw, 70dvh);
-  height: max(140vw, 100dvh);
+  width: max(100cqw, 70cqh);
+  height: max(140cqw, 100cqh);
   transform: translate(-50%, -50%)
     translate(
       calc(var(--exit-x) * var(--travel) + var(--arc-x) * var(--bend)),
@@ -1057,38 +1109,38 @@
 .transition-leaf-side-0 {
   left: 15%;
   top: calc(5% + var(--lane) * 45%);
-  --exit-x: -125vmax;
+  --exit-x: -125cqmax;
   --exit-y: 0px;
 }
 .transition-leaf-side-1 {
   left: 85%;
   top: calc(5% + var(--lane) * 45%);
-  --exit-x: 125vmax;
+  --exit-x: 125cqmax;
   --exit-y: 0px;
 }
 .transition-leaf-side-2 {
   left: calc(5% + var(--lane) * 45%);
   top: 80%;
   --exit-x: 0px;
-  --exit-y: 125vmax;
+  --exit-y: 125cqmax;
 }
 .transition-leaf-side-3 {
   left: calc(5% + var(--lane) * 45%);
   top: 20%;
   --exit-x: 0px;
-  --exit-y: -125vmax;
+  --exit-y: -125cqmax;
 }
 /* Hanging crowns pivot from stems above; grasses hinge at their roots below. */
 .transition-plant-hanging {
   --leaf-shadow-x: 6px;
   --leaf-shadow-y: 12px;
   --leaf-shadow-blur: 8px;
-  width: 100vw;
-  height: 76dvh;
+  width: 100cqw;
+  height: 76cqh;
   left: calc(18% + var(--lane) * 64%);
   top: 24%;
   --exit-x: 0px;
-  --exit-y: -85dvh;
+  --exit-y: -85cqh;
   z-index: 3;
 }
 .transition-plant-hanging img {
@@ -1098,12 +1150,12 @@
   --leaf-shadow-x: 4px;
   --leaf-shadow-y: 10px;
   --leaf-shadow-blur: 7px;
-  width: 115vw;
-  height: 76dvh;
+  width: 115cqw;
+  height: 76cqh;
   left: calc(10% + var(--lane) * 80%);
   top: 85%;
   --exit-x: 0px;
-  --exit-y: 80dvh;
+  --exit-y: 80cqh;
   z-index: 4;
 }
 .transition-plant-grass img {
@@ -1113,11 +1165,11 @@
   --leaf-shadow-x: 7px;
   --leaf-shadow-y: 13px;
   --leaf-shadow-blur: 8px;
-  width: 120vw;
-  height: 66dvh;
+  width: 120cqw;
+  height: 66cqh;
   left: -3%;
   top: 48%;
-  --exit-x: -100vw;
+  --exit-x: -100cqw;
   --exit-y: 0px;
   z-index: 2;
 }
@@ -1127,7 +1179,7 @@
 .transition-plant-branch.transition-plant-lane-1 {
   left: 103%;
   top: 58%;
-  --exit-x: 100vw;
+  --exit-x: 100cqw;
 }
 .circle-transition .transition-leaf {
   left: var(--plant-x);
@@ -1244,7 +1296,7 @@
 /* A shop chalkboard sits inside the wood frontage; only its menu header peeks out. */
 .farm-frame-bottom {
   aspect-ratio: auto;
-  height: calc(100vw * 810 / 1313 + 56px);
+  height: calc(100cqw * 810 / 1313 + 56px);
 }
 .map-menu {
   position: absolute;
@@ -1500,7 +1552,7 @@
   color: #254d3a;
 }
 .map-collection-card strong {
-  font: clamp(12px, 3.5vw, 14px) var(--island-body);
+  font: clamp(12px, 3.5cqw, 14px) var(--island-body);
   white-space: nowrap;
 }
 .map-collection-status {

@@ -72,7 +72,7 @@ for (const origin of ["tea", "lychee"] as const) {
 }
 
 for (const journey of journeys) {
-  test(`${journey.id}: nine-scene reading, bird link, history, completion and restart`, async ({
+  test(`${journey.id}: nine-scene reading, bottom link, history, completion and restart`, async ({
     page,
     context,
   }) => {
@@ -121,7 +121,7 @@ for (const journey of journeys) {
         });
         const geometry = await page.locator(".tea-speech").evaluate((element) => {
           const paragraph = element.querySelector("p")!;
-          const link = element.querySelector("a")!;
+
           const frame = element.querySelector("svg")!.getBoundingClientRect();
           const title = element
             .closest(".tea-page")!
@@ -137,14 +137,12 @@ for (const journey of journeys) {
               parseFloat(getComputedStyle(paragraph).lineHeight),
             titleGap: frame.top + frame.height / 8 - title.bottom,
             birdGap: bird.left - (frame.left + (frame.width * 300) / 330),
-            linkWidth: link.scrollWidth,
-            linkBoxWidth: link.clientWidth,
           };
         });
         expect(geometry.lines, `${journey.id}/${index} at ${width}px`).toBeLessThanOrEqual(3.05);
         expect(geometry.titleGap).toBeGreaterThanOrEqual(8);
         expect(geometry.birdGap).toBeGreaterThanOrEqual(8);
-        expect(geometry.linkWidth).toBeLessThanOrEqual(geometry.linkBoxWidth);
+        await expect(page.locator(".tea-speech a")).toHaveCount(0);
         if (index === 2 && process.env.READING_QA_DIR) {
           await page.screenshot({
             path: path.join(process.env.READING_QA_DIR, `${journey.id}-bubble-${width}.png`),
