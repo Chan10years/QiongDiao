@@ -163,7 +163,7 @@ test("six scenes: touch/mouse, ingredient unlocks, leaf handoff, workbench mixin
   await expect(page.getByTestId("pandan-stage")).toHaveAttribute("data-pouring", "true");
   await expect(page.locator('[data-layer="pandan-filter-stream"]')).toBeVisible();
   await snapshot(page, "pandan-03-filter");
-  await expect(page.getByRole("heading", { name: "斑兰原液已解锁" })).toBeVisible({
+  await expect(page.getByRole("heading", { name: "斑斓原液已解锁" })).toBeVisible({
     timeout: 10000,
   });
   await page.mouse.up();
@@ -258,7 +258,7 @@ test("six scenes: touch/mouse, ingredient unlocks, leaf handoff, workbench mixin
     120, 120,
   ]);
   await expect(page.getByTestId("pandan-mix-guide")).toContainText("120 ml");
-  await page.getByRole("button", { name: "确认注入斑兰原液", exact: true }).first().click();
+  await page.getByRole("button", { name: "确认注入斑斓原液", exact: true }).first().click();
   await expect(page.getByTestId("pandan-mix-guide")).toContainText("接着确认注入椰奶", {
     timeout: 15000,
   });
@@ -273,7 +273,7 @@ test("six scenes: touch/mouse, ingredient unlocks, leaf handoff, workbench mixin
   expect(generated).toMatchObject({
     totalMl: 240,
     cup: { capacityMl: 300 },
-    referenceRecipe: { name: "斑兰椰奶" },
+    referenceRecipe: { name: "斑斓椰奶" },
   });
   expect(generated.portions).toEqual([
     { materialId: "hainan-pandan-liquid", amountMl: 120 },
@@ -287,7 +287,7 @@ test("six scenes: touch/mouse, ingredient unlocks, leaf handoff, workbench mixin
   expect(restored).toEqual(generated);
   await page.getByRole("button", { name: "按步骤实际制作" }).click();
   await expect(page.getByLabel("配方参考来源")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "斑兰原液", exact: true })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "斑斓原液", exact: true })).toHaveAttribute(
     "href",
     /homemade-pandan-juice/,
   );
@@ -330,7 +330,7 @@ test("360px keyboard/reduced motion: retry saving, resume next scene, interrupt 
   await expect(page.getByRole("button", { name: "重试保存进度" })).toBeVisible({ timeout: 10000 });
   await page.keyboard.up("Enter");
   await page.getByRole("button", { name: "重试保存进度" }).click();
-  await expect(page.getByRole("heading", { name: "斑兰原液已解锁" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "斑斓原液已解锁" })).toBeVisible();
   await page.reload();
   await scene(page, 3);
   await page.goto("/");

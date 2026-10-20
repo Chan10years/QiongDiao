@@ -109,7 +109,7 @@ it("HTTP preserves edited pandan quantities and recipe reference through result 
       { materialId: "hainan-coconut-milk", amountMl: 120 },
     ],
     referenceRecipe: {
-      name: "斑兰椰奶",
+      name: "斑斓椰奶",
       sourceUrl: "https://www.greedygirlgourmet.com/pandan-milk/",
     },
   });

@@ -4,7 +4,7 @@
 
 **Goal:** 保留 hzbj 最新视觉与农园流程，整合完整两轮后端修复，并通过独立生产包的流程回归。
 
-**Architecture:** 从 `feature/virtual-mixing@7510d93` 建立整合分支，合并 `codex/hainan-backend-round2@81c7c2e`。使用共同起点做三方合并，保留新版农业、斑兰和配方元数据；不将旧前端整目录覆盖过来。
+**Architecture:** 从 `feature/virtual-mixing@7510d93` 建立整合分支，合并 `codex/hainan-backend-round2@81c7c2e`。使用共同起点做三方合并，保留新版农业、斑斓和配方元数据；不将旧前端整目录覆盖过来。
 
 **Tech Stack:** Node 24 / Next 16.3.2 / SQLite / Drizzle / Vitest / Playwright。仅复用两条分支现有依赖；后端带入的 uuid 为 MIT、无运行时依赖，处理浏览器和 HTTP IP 来源的 UUID 兼容。
 
@@ -14,17 +14,17 @@
 
 - 新版视觉基准 SHA `7510d93246ffe5d2b00b8b37950e22040eb04431`；完整后端 SHA `81c7c2e99445772cc7c81c16e668e36e2e0f8f1b`；共同起点 `47eac8f581e5c4ffae78814b1424131fda70f9d4`。
 - 原始视觉基准分支不修改；已使用整合分支 `codex/hzbj-backend-integration`，不推 main。执行时先确认远端是否更新，重新固定并记录 SHA。
-- 保留新版地图、SVG／图片／CSS、手势、阅读往返、页面遮罩转场、六幕斑兰与工作台混合，不恢复旧“未开放斑兰”或旧第七幕。
+- 保留新版地图、SVG／图片／CSS、手势、阅读往返、页面遮罩转场、六幕斑斓与工作台混合，不恢复旧“未开放斑斓”或旧第七幕。
 - 手边饮品上限 50、目录液体 5、全部材料 55；会话 AI 租约 90 秒；上传额外请求开销 65536 字节；原文件上限 12582912 字节。
 - 不使用真实密钥和个人数据做自动测试；不删除历史快照或图片。数据库升级在备份／临时副本上验证。
 - 实际制作步骤恢复、旧白酒调整、自动清理、商业访问控制仍不借本次整合扩展实现。
 
 ## Review Focus
 
-- 斑兰第 3 幕完成只解锁原液，第 6 幕才解锁椰奶与配方；重复提交不得重复推进。
+- 斑斓第 3 幕完成只解锁原液，第 6 幕才解锁椰奶与配方；重复提交不得重复推进。
 - `initialRecipeId` 自动加载配方不丢失，旧的请求标识／UUID 修复不能使其重复加载或卡在空白页。
 - 已编辑的草稿、实际注入和结果必须一致；固定 1:1 文案不能冒充当前配比。
-- 历史体验的 flowVersions、未完成／已完成斑兰记录及既有结果，升级后按新版规则读取且不丢可信资料。
+- 历史体验的 flowVersions、未完成／已完成斑斓记录及既有结果，升级后按新版规则读取且不丢可信资料。
 - 浏览器直接 HTTP IP 来源、AI 失败后重试、租约过期旧请求、无 Content-Length 上传和数据库实际写失败，仍保留已修行为。
 
 ## Task 1：建立可构建的整合分支
@@ -49,11 +49,11 @@
 - [x] 核对自动合并服务同时包含 `needsAttributes`／只填缺失资料、会话 AI 锁、材料总上限，以及新版 `makeResult(..., recipes)` 的来源元数据。
 - [x] 保留新版 `src/domain/agriculture/{experience,presets,stories}.ts`、`src/domain/virtual/catalog.ts`、`experience-store.ts` 的中途液体解锁和 flowVersions 兼容。
 - [x] 运行已有五项修复测试：attributes-retry、ai-concurrency、image-routes、material-limit、health-route；不以降低数量限制、延长无限等待或跳过错误测试使其通过。
-- [x] 扩展 `tests/integration/db/virtual-ai-migration.test.ts`：迁移前写入当前六幕斑兰记录、既有图片和结果，应用 0009 后原始内容不变，租约表为空。
+- [x] 扩展 `tests/integration/db/virtual-ai-migration.test.ts`：迁移前写入当前六幕斑斓记录、既有图片和结果，应用 0009 后原始内容不变，租约表为空。
 - [x] 扩展后端整链用例，断言结果仍保留 `referenceRecipe`，每个 portion.materialId 能对应原材料，120+120=240 且小于 300 ml。
 - [x] 测试全部通过后提交；不重写已工作的农业服务或复制旧目录覆盖新功能。
 
-## Task 3：补齐斑兰与旧数据结合处的回归
+## Task 3：补齐斑斓与旧数据结合处的回归
 
 **Files:** 扩展 `tests/integration/api/virtual-flow-recovery.test.ts`、`tests/unit/virtual/pandan-experience.test.ts`、`tests/e2e/pandan-journey.spec.ts`、`farm-reading.spec.ts`、`virtual-mixing.spec.ts`；必要时新增小型专用用例文件，避免重建业务实现。
 
@@ -87,10 +87,10 @@
 ## 计划自检
 
 - [x] 两端提交、三处冲突、发布阻塞均有实际证据。
-- [x] 覆盖视觉基调、已有后端修复、斑兰新增契约、数据兼容与生产回归。
+- [x] 覆盖视觉基调、已有后端修复、斑斓新增契约、数据兼容与生产回归。
 - [x] 每项有明确文件、接口、测试与完成条件；没有新增未经确认的产品功能。
 - [x] 前端协作、未测设备和延期事项独立列出；没有将自动文本合并当成运行成功。
 
 ## 执行收尾记录
 
-2026-10-16 晚从断点继续，源码与测试保持 d0898fa。全量 Vitest 581 通过 / 2 项既有 Windows 符号链接环境跳过；全源码 tsc、改动范围 lint 均 exit 0；隔离生产构建与 31 项选定 E2E 全部通过（6.8 分钟）。另补拍地图与斑兰首幕生产截图，四宽度文档不横向溢出；不代表所有页面全尺寸检查。独立整分支审查及主执行者裁决已完成。Review Focus 的固定数量提示仍为已知前端 P2，桌面首屏入口等边界也保留，详见最终报告；勾选表示本轮范围完成，不表示这些前端待办已修复。
+2026-10-16 晚从断点继续，源码与测试保持 d0898fa。全量 Vitest 581 通过 / 2 项既有 Windows 符号链接环境跳过；全源码 tsc、改动范围 lint 均 exit 0；隔离生产构建与 31 项选定 E2E 全部通过（6.8 分钟）。另补拍地图与斑斓首幕生产截图，四宽度文档不横向溢出；不代表所有页面全尺寸检查。独立整分支审查及主执行者裁决已完成。Review Focus 的固定数量提示仍为已知前端 P2，桌面首屏入口等边界也保留，详见最终报告；勾选表示本轮范围完成，不表示这些前端待办已修复。

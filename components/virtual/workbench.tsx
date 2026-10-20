@@ -381,7 +381,7 @@ export function Workbench({
           {session.recipeId === "pandan-coconut" && (
             <div className="pandan-mix-guide" role="status" data-testid="pandan-mix-guide">
               <div className="pandan-guide-heading">
-                <span>斑兰椰奶</span>
+                <span>斑斓椰奶</span>
                 <span>1 : 1</span>
               </div>
               <p className="pandan-guide-status">
@@ -389,12 +389,12 @@ export function Workbench({
                   ? "正在注入，稍等片刻…"
                   : started
                     ? `接着确认注入${nextIngredientName ?? "剩余原料"}，完成这一杯。`
-                    : "先确认注入斑兰原液，再加入椰奶。"}
+                    : "先确认注入斑斓原液，再加入椰奶。"}
               </p>
               <div className="pandan-guide-steps">
                 <div className={!started ? "is-current" : "is-done"}>
                   <span className="pandan-guide-number">1</span>
-                  <span>斑兰原液</span>
+                  <span>斑斓原液</span>
                   <strong>
                     120 <small>ml</small>
                   </strong>

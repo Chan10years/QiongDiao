@@ -79,7 +79,7 @@ export function MakingGuide({ result, onClose }: { result: MixResult; onClose: (
               target="_blank"
               rel="noreferrer"
             >
-              斑兰原液
+              斑斓原液
             </a>
             指叶片加水打浆过滤的汁液，不是糖浆或浓缩香精；
             <a

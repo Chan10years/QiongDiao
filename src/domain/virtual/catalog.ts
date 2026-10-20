@@ -30,11 +30,11 @@ const entries = [
   },
   {
     id: "hainan-pandan-liquid",
-    name: "斑兰原液",
+    name: "斑斓原液",
     origin: "pandan",
     image: "/art/agriculture/drink-pandan.webp",
     color: "#a8c978",
-    flavors: ["斑兰香"],
+    flavors: ["斑斓香"],
     opacity: 0.65,
   },
   {

@@ -52,7 +52,7 @@ export function FarmMap() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/art/agriculture/map-hainan-v3.png"
-          alt="海南农业地图：荔枝园、斑兰园、茶园与咖啡园"
+          alt="海南农业地图：荔枝园、斑斓园、茶园与咖啡园"
           fetchPriority="high"
         />
         {farmPresets.map((preset) => (

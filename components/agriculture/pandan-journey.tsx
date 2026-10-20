@@ -69,14 +69,14 @@ export function PandanJourney({ preset }: { preset: FarmExperience }) {
   const final = done && index === 5;
   const title = done
     ? index === 2
-      ? "斑兰原液已解锁"
+      ? "斑斓原液已解锁"
       : index === 5
         ? "椰奶已解锁"
-        : "斑兰椰奶已完成"
+        : "斑斓椰奶已完成"
     : step.title;
   return (
     <FarmStoryLayout preset={preset} index={index}>
-      <main className="tea-world pandan-world" aria-label="斑兰椰奶互动体验">
+      <main className="tea-world pandan-world" aria-label="斑斓椰奶互动体验">
         <div
           className="tea-page tea-page--illustrated pandan-page"
           data-scene={index}
@@ -89,7 +89,7 @@ export function PandanJourney({ preset }: { preset: FarmExperience }) {
             <div>
               <h1>{title}</h1>
               <span>
-                {index < 3 ? "屯昌 · 林下香料园" : index < 6 ? "椰肉的醇香" : "饮料预设 · 斑兰椰奶"}
+                {index < 3 ? "屯昌 · 林下香料园" : index < 6 ? "椰肉的醇香" : "饮料预设 · 斑斓椰奶"}
               </span>
             </div>
           </header>
@@ -175,7 +175,7 @@ export function PandanJourney({ preset }: { preset: FarmExperience }) {
                     else nextScene();
                   }}
                 >
-                  继续制作{index === 2 ? "椰奶" : "斑兰椰奶"}
+                  继续制作{index === 2 ? "椰奶" : "斑斓椰奶"}
                   <ArrowRight size={18} />
                 </button>
               )}

@@ -109,7 +109,7 @@ it("adds AI leases without rewriting six-scene unlocks, actual saved recipe resu
         { materialId: "hainan-coconut-milk", amountMl: 120 },
       ],
       referenceRecipe: {
-        name: "斑兰椰奶",
+        name: "斑斓椰奶",
         sourceUrl: "https://www.greedygirlgourmet.com/pandan-milk/",
       },
     });

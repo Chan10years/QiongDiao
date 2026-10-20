@@ -36,7 +36,7 @@ export function PandanScene({
     y: position.y + PANDAN_SPOUT.y * kettleScale,
   };
   const total = g.amounts[0] + g.amounts[1];
-  const currentAction = index === 6 ? `倒入${g.active ? "椰奶" : "斑兰原液"}` : action;
+  const currentAction = index === 6 ? `倒入${g.active ? "椰奶" : "斑斓原液"}` : action;
   return (
     <svg
       ref={svg}
@@ -183,7 +183,7 @@ export function PandanScene({
         <g transform="translate(155 1320) scale(.7)" opacity={0.78} pointerEvents="none">
           <PandanKettle coconut={g.active === 0} />
           <text x={0} y={115} textAnchor="middle" fontSize={29} fill="#28695e">
-            {g.active === 0 ? "椰奶 · 待加入" : "斑兰 · 120 ml"}
+            {g.active === 0 ? "椰奶 · 待加入" : "斑斓 · 120 ml"}
           </text>
         </g>
       )}
@@ -385,7 +385,7 @@ export function PandanScene({
           fill="#27655b"
           data-testid="pandan-volume"
         >
-          {g.accepted ? "斑兰椰奶 · 240 ml" : `杯中 ${Math.round(total)} / 240 ml · 1∶1`}
+          {g.accepted ? "斑斓椰奶 · 240 ml" : `杯中 ${Math.round(total)} / 240 ml · 1∶1`}
         </text>
       )}
     </svg>

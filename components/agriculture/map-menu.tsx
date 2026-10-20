@@ -104,7 +104,7 @@ export function MapMenu({ liquidIds, recipeIds }: { liquidIds: string[]; recipeI
               <span>
                 饮料配方
                 <small>
-                  斑兰椰奶 · {recipeIds.includes("pandan-coconut") ? "已解锁" : "原料备齐后解锁"}
+                  斑斓椰奶 · {recipeIds.includes("pandan-coconut") ? "已解锁" : "原料备齐后解锁"}
                 </small>
               </span>
               {recipeIds.includes("pandan-coconut") ? (

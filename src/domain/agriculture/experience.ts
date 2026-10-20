@@ -69,18 +69,18 @@ export interface DrinkRecipe {
 export const drinkRecipes: readonly DrinkRecipe[] = [
   {
     id: "pandan-coconut",
-    name: "斑兰椰奶",
+    name: "斑斓椰奶",
     verified: true,
     sourceUrl: "https://www.greedygirlgourmet.com/pandan-milk/",
     sourceNote:
-      "项目参考配方，未经实饮验证。参考斑兰奶饮食谱的 1∶1 比例，以椰奶替换奶基底，不另加糖；为项目改编，并非行业标准。",
+      "项目参考配方，未经实饮验证。参考斑斓奶饮食谱的 1∶1 比例，以椰奶替换奶基底，不另加糖；为项目改编，并非行业标准。",
     portions: [
       { catalogId: "hainan-pandan-liquid", amountMl: 120 },
       { catalogId: "hainan-coconut-milk", amountMl: 120 },
     ],
     steps: [
-      "备好可用于饮品的斑兰原液与椰奶；斑兰糖浆、浓缩香精、椰子水不能直接替代。",
-      "使用 300 ml 直身杯，先量取并倒入斑兰原液 120 ml。",
+      "备好可用于饮品的斑斓原液与椰奶；斑斓糖浆、浓缩香精、椰子水不能直接替代。",
+      "使用 300 ml 直身杯，先量取并倒入斑斓原液 120 ml。",
       "再量取并倒入椰奶 120 ml，轻轻混匀，共 240 ml，不另加糖。",
     ],
   },
