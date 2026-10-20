@@ -9,9 +9,10 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
-    ".next-e2e/**",
-    ".next-e2e-*/**",
+    // Custom Next.js build directories contain generated code as well.
+    ".next-*/**",
     "out/**",
+    "dist/**",
     "build/**",
     "coverage/**",
     "data/**",

@@ -95,6 +95,18 @@ pnpm dev --hostname 0.0.0.0 --port 3000
 
 手机与电脑连接同一 Wi-Fi 或热点后，用电脑的局域网 IPv4 地址访问，例如 `http://192.168.1.5:3000`。Windows 可通过 `ipconfig` 查询；手机上的 localhost 指向手机自身。
 
+## Windows exe 本地版
+
+在 Windows x64、Node.js 24.x 环境运行 `pnpm package:desktop`，生成目录见
+`dist/latest-desktop.json`。再运行 `node scripts/verify-desktop.mjs` 验证实际发布包。
+
+将生成目录整体压缩分发，接收者解压后双击“琼调.exe”，无需安装 Node.js。
+启动器会打开默认浏览器，关闭启动窗口会停止服务。exe 必须与 `app`、`runtime`
+文件夹一起保留。支持 Windows 10/11 x64，使用系统 .NET Framework 4.x。
+数据与日志写入 `%LOCALAPPDATA%\\QiongDiao`，发布包只包含新初始化的数据库，
+不会复制开发环境的 `.env.local`、用户记录或上传。AI 仍需联网并通过页面配置。
+本地服务仅绑定 `127.0.0.1:43821`；端口被占用时会报告启动失败。
+
 ## 配置真实 AI
 
 服务端默认模型通过 `.env.local` 配置：

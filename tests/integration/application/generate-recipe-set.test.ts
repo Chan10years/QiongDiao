@@ -953,6 +953,37 @@ describe("generateRecipeSet", () => {
     }
   });
 
+  it("persists repeated model recipe IDs as separate batches", async () => {
+    const context = await createReadyContext();
+    const modelResponse = JSON.stringify(baseCandidateSet());
+    const provider = new QwenRecipeProvider({
+      client: { complete: async () => modelResponse },
+      model: "repeat-id-fixture",
+    });
+    const dependencies = createGenerateDependencies(context.database, provider, provider);
+    try {
+      const first = await generateRecipeSet(dependencies, {
+        sessionId: context.sessionId,
+        requestId: randomUUID(),
+        expectedVersion: context.expectedVersion,
+      });
+      const input = {
+        sessionId: context.sessionId,
+        requestId: randomUUID(),
+        expectedVersion: first.response.session.version,
+      };
+      const second = await generateRecipeSet(dependencies, input);
+      const replay = await generateRecipeSet(dependencies, input);
+      const firstIds = first.response.data.recipeSet.recipes.map((item) => item.id);
+      const secondIds = second.response.data.recipeSet.recipes.map((item) => item.id);
+      expect(secondIds.every((id) => !firstIds.includes(id))).toBe(true);
+      expect(secondIds).toContain(second.response.data.recipeSet.recommendedRecipeId);
+      expect(replay.response).toEqual(second.response);
+      expect(context.database.db.select().from(recipes).all()).toHaveLength(6);
+    } finally {
+      context.database.cleanup();
+    }
+  });
   it("regenerates a new three-card batch while staying in recipe selection", async () => {
     const context = await createReadyContext();
     const firstBatch = baseCandidateSet();

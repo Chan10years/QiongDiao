@@ -1,3 +1,4 @@
+import { createRecipeId } from "@/src/domain/id";
 import {
   RecipeCandidateSetSchema,
   type RecipeCandidate,
@@ -54,9 +55,18 @@ function parseCandidateSet(
   response: string,
   allowedMaterialNames: readonly string[],
 ): RecipeCandidateSet {
-  return validateCandidateSet(RecipeCandidateSetSchema.parse(parseJsonResponse(response)), {
-    allowedMaterialNames,
-  });
+  const validated = validateCandidateSet(
+    RecipeCandidateSetSchema.parse(parseJsonResponse(response)),
+    {
+      allowedMaterialNames,
+    },
+  );
+  // Model IDs may repeat across requests; persisted identities belong to the server.
+  const ids = new Map(validated.recipes.map((recipe) => [recipe.id, createRecipeId()]));
+  return {
+    recipes: validated.recipes.map((recipe) => ({ ...recipe, id: ids.get(recipe.id)! })),
+    recommendedRecipeId: ids.get(validated.recommendedRecipeId)!,
+  };
 }
 
 function confirmedMaterialNames(input: RecipeGenerationInput): readonly string[] {

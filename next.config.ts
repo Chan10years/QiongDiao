@@ -8,6 +8,7 @@ const mobileDevOrigins = (process.env.MOBILE_DEV_ORIGINS ?? "")
   .filter((origin) => origin.length > 0);
 
 const nextConfig: NextConfig = {
+  ...(process.env.DESKTOP_BUILD === "1" ? { output: "standalone" as const } : {}),
   ...(process.env.NEXT_TSCONFIG_PATH
     ? { typescript: { tsconfigPath: process.env.NEXT_TSCONFIG_PATH } }
     : {}),
